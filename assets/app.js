@@ -1,0 +1,662 @@
+/* ============================================================
+   背题助手 · 前端逻辑（纯静态 / localStorage）
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const BANKS = window.QUESTION_BANKS || { courses: [], questions: [] };
+  const NS = 'beanti.v1.';
+  const KEY_IDS = ['cw-01', 'cw-07', 'cw-14', 'cw-16', 'cw-22'];
+  const KEY_HINTS = {
+    'cw-01': '固态电池 · 产业化路径',
+    'cw-07': '瑞幸造假 · 文化诊断',
+    'cw-14': '字节跳动 · 全球本土化',
+    'cw-16': '未来产业 · 文化创新',
+    'cw-22': '医疗 AI · 负责任创新'
+  };
+  const TYPES = {
+    single: { label: '单选题', short: '单选' },
+    multiple: { label: '多选题', short: '多选' },
+    blank: { label: '填空题', short: '填空' },
+    essay: { label: '解答题', short: '解答' }
+  };
+
+  const ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16.5l9 5 9-5"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+    circle: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>',
+    square: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    alert: '<path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4m0 3h.01"/>',
+    eye: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+    eyeoff: '<path d="M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.7M6.5 7.6C3.8 9.3 2 12 2 12s3.6 6 10 6a9.7 9.7 0 0 0 3.4-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    note: '<path d="M5 3h14v18l-7-4-7 4z"/><path d="M9 8h6M9 12h4"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    up: '<path d="M12 20V8m0 0 4 4m-4-4-4 4M4 4h16"/>',
+    down: '<path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2M6 3v2m4-2v2m4-2v2"/>'
+  };
+  const svg = (name) => '<svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg>';
+
+  /* ---------- storage ---------- */
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); } catch (e) { /* quota / privacy mode */ }
+  }
+
+  const state = {
+    view: 'dashboard',
+    courseId: null,
+    type: 'all',
+    category: 'all',
+    query: '',
+    onlyWrong: false,
+    answersShown: false,
+    answerOverrides: load('answerOverrides', {}),
+    wrong: new Set(load('wrong', [])),
+    mastered: new Set(load('mastered', [])),
+    notes: load('notes', {}),
+    custom: load('custom', []),
+    theme: load('theme', 'light')
+  };
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+  const rich = (q, field) => q.html === false ? '<p>' + esc(q[field]) + '</p>' : (q[field] || '');
+  const isKey = (q) => q.key === true || KEY_IDS.indexOf(q.id) >= 0;
+  const allQuestions = () => BANKS.questions.concat(state.custom);
+  const getQ = (id) => allQuestions().find((q) => q.id === id);
+  const courses = () => BANKS.courses.slice();
+  function allCourses() {
+    const list = courses();
+    const seen = new Set(list.map((c) => c.id));
+    state.custom.forEach((q) => {
+      const id = q.courseId || 'custom';
+      if (!seen.has(id)) {
+        seen.add(id);
+        list.push({ id, name: q.courseName || id, subtitle: '自定义导入', desc: '通过导入功能添加的题目。', color: '#a78bfa', count: 0, custom: true });
+      }
+    });
+    list.forEach((c) => { c.count = allQuestions().filter((q) => q.courseId === c.id).length || c.count; });
+    return list;
+  }
+  const courseName = (id) => {
+    if (id === 'all') return '全部课程';
+    const c = allCourses().find((x) => x.id === id);
+    return c ? c.name : id;
+  };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function counts(list) {
+    const out = { all: list.length, essay: 0, blank: 0, single: 0, multiple: 0 };
+    list.forEach((q) => { if (out[q.type] !== undefined) out[q.type]++; });
+    return out;
+  }
+  function answerVisible(q) {
+    return state.answerOverrides[q.id] === undefined ? state.answersShown : !!state.answerOverrides[q.id];
+  }
+
+  /* ---------- rendering: shell ---------- */
+  function titleFor() {
+    if (state.view === 'dashboard') return '总览';
+    if (state.view === 'key') return '企业文化 · 课堂重点五题';
+    if (state.view === 'wrong') return '错题本';
+    if (state.view === 'course') return courseName(state.courseId);
+    return '背题助手';
+  }
+  function renderSidebar() {
+    const qs = allQuestions();
+    const wrongN = state.wrong.size;
+    const coursesHtml = allCourses().map((co) =>
+      navItem('course', 'book', co.name, qs.filter((q) => q.courseId === co.id).length,
+        state.view === 'course' && state.courseId === co.id, 'data-course="' + esc(co.id) + '"')
+    ).join('');
+    document.getElementById('sidebar').innerHTML = `
+      <div class="brand">
+        <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 4h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H5z"/><path d="M19 4h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6z"/></svg></div>
+        <div><div class="brand-title">背题助手</div><div class="brand-sub">期末题库 · 背诵与记录</div></div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">工作台</div>
+        ${navItem('dashboard', 'grid', '学习总览', '', state.view === 'dashboard')}
+        ${navItem('wrong', 'alert', '错题本', wrongN || '', state.view === 'wrong', '', 'key-item')}
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">课程题库</div>
+        ${coursesHtml}
+        <button class="nav-item" data-act="open-import"><span class="ico">${svg('plus')}</span><span class="txt">导入更多课程</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">专题专栏</div>
+        ${navItem('key', 'star', '企业文化 · 课堂重点五题', '5', state.view === 'key', 'title="产业前沿与企业文化 · 课堂重点五题专栏"', 'key-item')}
+      </div>
+      <div class="sidebar-foot">
+        <b>小提示</b><br>点击题卡上的「答案」可单独显隐；标记错题后可在错题本集中复习。数据只保存在本机浏览器。
+      </div>`;
+  }
+  function navItem(view, icon, label, badge, active, attrs, extra) {
+    return `<button class="nav-item ${active ? 'active' : ''} ${extra || ''}" data-act="nav" data-view="${view}" ${attrs || ''}>
+      <span class="ico">${svg(icon)}</span><span class="txt">${esc(label)}</span>
+      ${badge !== '' && badge !== 0 ? `<span class="nav-count">${badge}</span>` : ''}</button>`;
+  }
+
+  /* ---------- hash routing ---------- */
+  function hashFor() {
+    if (state.view === 'course') return '#/course/' + encodeURIComponent(state.courseId || 'all') + '/' + state.type;
+    if (state.view === 'key') return '#/key/' + state.type;
+    if (state.view === 'wrong') return '#/wrong/' + state.type;
+    return '#/';
+  }
+  function syncHash() {
+    const h = hashFor();
+    if (location.hash !== h) { state._skipHash = true; location.hash = h; }
+  }
+  function readHash() {
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    if (!parts.length) return { view: 'dashboard' };
+    if (parts[0] === 'course') return { view: 'course', courseId: parts[1] || 'all', type: TYPES[parts[2]] ? parts[2] : 'all' };
+    const t = TYPES[parts[1]] ? parts[1] : 'all';
+    if (parts[0] === 'key') return { view: 'key', type: t };
+    if (parts[0] === 'wrong') return { view: 'wrong', type: t };
+    return { view: 'dashboard' };
+  }
+
+  function render() {
+    syncHash();
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('topbarTitle').textContent = titleFor();
+    document.getElementById('wrongCount').textContent = state.wrong.size;
+    renderSidebar();
+    const main = document.getElementById('main');
+    if (state.view === 'dashboard') main.innerHTML = renderDashboard();
+    else if (state.view === 'course') main.innerHTML = renderCourse();
+    else if (state.view === 'key') main.innerHTML = renderKey();
+    else if (state.view === 'wrong') main.innerHTML = renderWrong();
+  }
+  function navigate(view, opts) {
+    Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, opts || {}, { view });
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeSidebar();
+  }
+
+  /* ---------- views ---------- */
+  function renderDashboard() {
+    const qs = allQuestions();
+    const mastered = qs.filter((q) => state.mastered.has(q.id)).length;
+    const hour = new Date().getHours();
+    const hello = hour < 11 ? '早上好' : (hour < 18 ? '下午好' : '晚上好');
+    const courseCards = allCourses().map((co) => `
+      <button class="course-card" data-act="nav" data-view="course" data-course="${esc(co.id)}">
+        <span class="course-accent" style="background:${esc(co.color)}"></span>
+        <div class="course-sub">${esc(co.subtitle)}</div>
+        <div class="course-name">${esc(co.name)}</div>
+        <div class="course-desc">${esc(co.desc)}</div>
+        <div class="course-meta"><span class="tag">${co.count} 道题</span>
+          ${Object.keys(TYPES).filter((t) => qs.some((q) => q.courseId === co.id && q.type === t)).map((t) => `<span class="tag">${TYPES[t].short}</span>`).join('')}
+          ${co.id === 'culture' ? '<span class="tag" style="color:var(--amber)">★ 重点五题</span>' : ''}
+        </div>
+      </button>`).join('');
+    const keyChips = KEY_IDS.map((id) => {
+      const q = getQ(id);
+      return `<button class="key-chip" data-act="goto-q" data-id="${id}">
+        <b>${id.slice(-2)}</b><small>${esc(KEY_HINTS[id] || (q ? q.category : ''))}</small></button>`;
+    }).join('');
+    return `
+      <div class="hero">
+        <div class="hero-text">
+          <div class="eyebrow">Exam Review Workspace</div>
+          <h1 class="hero-title">${hello}，开始今天的背诵吧</h1>
+          <p class="hero-sub">按课程与题型进入题库，点击卡片即可显隐答案；做错的题一键收进错题本，随时导入导出，数据跟着你走。</p>
+          <div class="row">
+            <button class="btn btn-primary" data-act="nav" data-view="course" data-course="culture" data-type="all">进入企业文化题库 ${svg('book')}</button>
+            <button class="btn btn-amber" data-act="nav" data-view="key">${svg('star')} 只看企业文化重点五题</button>
+            <button class="btn btn-ghost" data-act="open-import">${svg('up')} 导入题库</button>
+          </div>
+        </div>
+        <div class="hero-art">${svg('cup')}</div>
+      </div>
+      <div class="stats">
+        ${statCard('indigo', 'book', qs.length, '题库总量')}
+        ${statCard('green', 'check', mastered, '已掌握')}
+        ${statCard('red', 'alert', state.wrong.size, '错题待复习')}
+        ${statCard('amber', 'star', KEY_IDS.length, '课堂重点题')}
+      </div>
+      <div class="section-head"><h2>课程题库</h2><span>已收录 ${allCourses().length} 门，可持续添加</span><span class="spacer"></span></div>
+      <div class="course-grid">
+        ${courseCards}
+        <button class="course-card placeholder-card" data-act="open-import">
+          ${svg('plus')}<b>更多课程筹备中</b><small>点击导入新题库 / 章节</small>
+        </button>
+      </div>
+      <div class="section-head"><h2>企业文化 · 课堂重点五题专栏</h2><span>《产业前沿与企业文化》课上提到的 01 / 07 / 14 / 16 / 22</span></div>
+      <div class="spotlight">
+        <div class="spotlight-head">${svg('star')}<h2>老师课上点名的五道题</h2><span class="spacer"></span>
+          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key">进入专栏 ${svg('book')}</button></div>
+        <p class="spotlight-desc">这五题在题卡上带有醒目的「课堂重点」标记，专栏内只展示它们，方便考前快速过一遍。</p>
+        <div class="spotlight-grid">${keyChips}</div>
+      </div>`;
+  }
+  function statCard(color, icon, value, label) {
+    return `<div class="stat-card"><div class="stat-icon ${color}">${svg(icon)}</div>
+      <div><div class="stat-value">${value}</div><div class="stat-label">${esc(label)}</div></div></div>`;
+  }
+
+  function filterQuestions(list, opts) {
+    opts = opts || {};
+    let out = list.slice();
+    if (!opts.ignoreType && state.type !== 'all') out = out.filter((q) => q.type === state.type);
+    if (!opts.ignoreCategory && state.category !== 'all') out = out.filter((q) => q.category === state.category);
+    if (state.onlyWrong) out = out.filter((q) => state.wrong.has(q.id));
+    const kw = state.query.trim().toLowerCase();
+    if (kw) out = out.filter((q) => {
+      const plain = (s) => String(s || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+      return plain(q.stem).includes(kw) || plain(q.answer).includes(kw) || String(q.no).includes(kw);
+    });
+    return out;
+  }
+
+  function renderCourse() {
+    const course = state.courseId === 'all'
+      ? { id: 'all', name: '全部课程', subtitle: '跨课程浏览', desc: '所有已收录课程的题目汇总，可继续按题型筛选。', color: '#6366f1' }
+      : allCourses().find((c) => c.id === state.courseId);
+    if (!course) return renderDashboard();
+    const base = course.id === 'all' ? allQuestions() : allQuestions().filter((q) => q.courseId === course.id);
+    const byType = filterQuestions(base, { ignoreCategory: true });
+    const c = counts(base);
+    const categories = Array.from(new Set(base.map((q) => q.category).filter(Boolean)));
+    const shown = filterQuestions(base);
+    const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
+    return `
+      <div class="page-head">
+        <div class="eyebrow">Course Bank</div>
+        <h1 class="page-title">${esc(course.name)}</h1>
+        <p class="page-desc">${esc(course.desc)}</p>
+      </div>
+      ${toolbarHtml(tabs, categories, shown.length)}
+      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试，也可以导入题库。')}</div>`;
+  }
+
+  function renderKey() {
+    const list = KEY_IDS.map(getQ).filter(Boolean);
+    const shown = filterQuestions(list, { ignoreCategory: true });
+    const c = counts(list);
+    const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
+    return `
+      <div class="page-head">
+        <div class="eyebrow" style="color:var(--amber)">产业前沿与企业文化 · 课堂重点专栏</div>
+        <h1 class="page-title">课堂重点五题</h1>
+        <p class="page-desc">《产业前沿与企业文化》第 01、07、14、16、22 题 —— 课上提到过，单独拎出来集中背诵。</p>
+      </div>
+      ${toolbarHtml(tabs, [], shown.length)}
+      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
+  }
+
+  function renderWrong() {
+    let list = allQuestions().filter((q) => state.wrong.has(q.id));
+    if (state.courseId && state.courseId !== 'all') list = list.filter((q) => q.courseId === state.courseId);
+    const shown = filterQuestions(list, { ignoreType: false });
+    const categories = Array.from(new Set(list.map((q) => q.category).filter(Boolean)));
+    const c = counts(list);
+    const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
+    return `
+      <div class="page-head">
+        <div class="eyebrow">Mistake Notebook</div>
+        <h1 class="page-title">错题本</h1>
+        <p class="page-desc">在任意题卡上点击「加入错题」即可收录到这里。掌握后可以移除，也可以一键导出备份。</p>
+      </div>
+      <div class="toolbar">
+        <div class="tabs">${tabs.map(([t, label, n]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${n}</i></button>`).join('')}</div>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
+        <button class="btn btn-sm btn-danger" data-act="clear-wrong">${svg('trash')} 清空错题本</button>
+      </div>
+      ${categories.length ? `<div class="chip-row"><button class="chip ${state.category === 'all' ? 'active' : ''}" data-act="set-cat" data-cat="all">全部章节</button>${categories.map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-act="set-cat" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}</div>` : ''}
+      <p class="filter-note">共 ${shown.length} 道错题</p>
+      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('错题本还是空的', '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。')}</div>`;
+  }
+
+  function toolbarHtml(tabs, categories, n) {
+    return `
+      <div class="toolbar">
+        <div class="tabs">${tabs.map(([t, label, num]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${num}</i></button>`).join('')}</div>
+        <span class="spacer"></span>
+        <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
+        <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
+      </div>
+      ${categories.length ? `<div class="chip-row"><button class="chip ${state.category === 'all' ? 'active' : ''}" data-act="set-cat" data-cat="all">全部章节</button>${categories.map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-act="set-cat" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}</div>` : ''}
+      <p class="filter-note">当前显示 ${n} 道题 · 点击「答案」单独显隐，标记后可进入错题本</p>`;
+  }
+  function emptyHtml(title, desc) {
+    return `<div class="empty-state"><div class="empty-icon">${svg('book')}</div>
+      <div class="empty-title">${esc(title)}</div><div class="empty-desc">${esc(desc)}</div>
+      <button class="btn btn-primary" data-act="open-import">${svg('up')} 导入题库</button></div>`;
+  }
+
+  function qcardHtml(q) {
+    const wrong = state.wrong.has(q.id);
+    const master = state.mastered.has(q.id);
+    const key = isKey(q);
+    const visible = answerVisible(q);
+    const note = state.notes[q.id] || '';
+    const type = TYPES[q.type] || TYPES.essay;
+    const options = (q.options || []).map((o, i) => `<li class="option"><i>${String.fromCharCode(65 + i)}.</i><span>${esc(o)}</span></li>`).join('');
+    return `<article class="qcard ${key ? 'key' : ''} ${wrong ? 'wrong' : ''} ${master ? 'mastered' : ''}" data-qid="${esc(q.id)}">
+      <div class="qhead">
+        <div class="qno">${esc(q.no || '·')}</div>
+        <div class="qtags">
+          <span class="qtag type-${q.type}">${type.label}</span>
+          ${q.category ? `<span class="qtag">${esc(q.category)}</span>` : ''}
+          ${key ? `<span class="qtag key-tag">★ 课堂重点</span>` : ''}
+          ${wrong ? `<span class="qtag wrong-tag">错题</span>` : ''}
+          ${master ? `<span class="qtag">已掌握</span>` : ''}
+        </div>
+        <div class="qactions">
+          <button class="qaction ${visible ? 'on' : ''}" data-act="toggle-answer" data-id="${esc(q.id)}" title="显示/隐藏答案">${svg(visible ? 'eyeoff' : 'eye')}<span>${visible ? '隐藏答案' : '显示答案'}</span></button>
+          <button class="qaction ${wrong ? 'wrong-on' : ''}" data-act="toggle-wrong" data-id="${esc(q.id)}" title="加入/移出错题本">${svg('alert')}<span>${wrong ? '已收录' : '加入错题'}</span></button>
+          <button class="qaction ${master ? 'master-on' : ''}" data-act="toggle-master" data-id="${esc(q.id)}" title="标记已掌握">${svg('check')}<span>${master ? '已掌握' : '标记掌握'}</span></button>
+          <button class="qaction" data-act="copy-q" data-id="${esc(q.id)}" title="复制题目与答案">${svg('copy')}</button>
+        </div>
+      </div>
+      <div class="qbody">
+        <div class="qstem">${rich(q, 'stem')}${options ? `<ul class="options">${options}</ul>` : ''}</div>
+        <div class="answer-panel ${visible ? 'show' : ''}">
+          <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '点击隐藏' : '点击展开'}</span></button>
+          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案）</p>'}</div>
+        </div>
+      </div>
+      <div class="qfooter"><button class="note-toggle" data-act="toggle-note" data-id="${esc(q.id)}">${svg('note')} ${note ? '查看/编辑笔记' : '写一句背诵笔记'}</button></div>
+      <div class="note-box ${note ? 'show' : ''}" data-notebox="${esc(q.id)}">
+        <textarea class="note-input" data-note="${esc(q.id)}" placeholder="记下易错点、关键词或自己的记忆口诀…">${esc(note)}</textarea>
+      </div>
+    </article>`;
+  }
+
+  /* ---------- actions ---------- */
+  function toggleSet(set, id, key) {
+    if (set.has(id)) set.delete(id); else set.add(id);
+    save(key, Array.from(set));
+  }
+  function handleAction(el) {
+    const act = el.dataset.act;
+    const id = el.dataset.id;
+    if (act === 'nav') {
+      state.type = 'all'; state.category = 'all'; state.onlyWrong = false;
+      navigate(el.dataset.view, {
+        courseId: el.dataset.course || (el.dataset.view === 'course' ? state.courseId : null),
+        type: el.dataset.type || 'all'
+      });
+    } else if (act === 'set-type') {
+      state.type = el.dataset.type;
+      render();
+      document.querySelector('.toolbar') && document.querySelector('.toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'set-cat') {
+      state.category = el.dataset.cat;
+      render();
+    } else if (act === 'only-wrong') {
+      state.onlyWrong = !state.onlyWrong;
+      render();
+    } else if (act === 'toggle-all') {
+      state.answersShown = el.dataset.mode === 'show';
+      state.answerOverrides = {};
+      save('answerOverrides', {});
+      render();
+    } else if (act === 'toggle-answer' && id) {
+      state.answerOverrides[id] = !answerVisible(getQ(id));
+      save('answerOverrides', state.answerOverrides);
+      render();
+    } else if (act === 'toggle-wrong' && id) {
+      toggleSet(state.wrong, id, 'wrong');
+      render();
+      toast(state.wrong.has(id) ? '已加入错题本' : '已从错题本移除');
+    } else if (act === 'toggle-master' && id) {
+      toggleSet(state.mastered, id, 'mastered');
+      render();
+      toast(state.mastered.has(id) ? '已标记掌握' : '已取消掌握标记');
+    } else if (act === 'toggle-note' && id) {
+      const box = document.querySelector('[data-notebox="' + CSS.escape(id) + '"]');
+      if (box) { box.classList.toggle('show'); const ta = box.querySelector('textarea'); if (box.classList.contains('show')) ta.focus(); }
+    } else if (act === 'copy-q' && id) {
+      const q = getQ(id);
+      if (!q) return;
+      const plain = (s) => String(s || '').replace(/<[^>]+>/g, '\n').replace(/\n{2,}/g, '\n').trim();
+      const text = '【' + (q.no || '') + ' ' + (TYPES[q.type] || {}).label + '】\n' + plain(q.stem) + '\n\n参考答案：\n' + plain(q.answer);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
+      else toast('当前浏览器不支持一键复制');
+    } else if (act === 'goto-q' && id) {
+      navigate('key');
+      setTimeout(() => {
+        const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
+        if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 3px var(--amber-border)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600); }
+      }, 80);
+    } else if (act === 'clear-wrong') {
+      if (state.wrong.size === 0) { toast('错题本已经是空的'); return; }
+      if (confirm('确定清空错题本吗？此操作不可撤销（建议先导出备份）。')) {
+        state.wrong.clear(); save('wrong', []); render(); toast('错题本已清空');
+      }
+    } else if (act === 'open-import') {
+      openImportModal();
+    } else if (act === 'open-export') {
+      openExportModal();
+    } else if (act === 'export-full') {
+      exportData(true); closeModal();
+    } else if (act === 'export-bank') {
+      exportData(false); closeModal();
+    } else if (act === 'close-modal') {
+      closeModal();
+    } else if (act === 'pick-file') {
+      document.getElementById('fileInput').click();
+    }
+  }
+
+  /* ---------- import / export ---------- */
+  function download(name, text) {
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+  function exportData(full) {
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (!full) {
+      download('题库备份_' + stamp + '.json', JSON.stringify({
+        version: 1, courses: courses(), questions: BANKS.questions.concat(state.custom).map((q) => {
+          const c = Object.assign({}, q);
+          delete c.key;
+          return c;
+        })
+      }, null, 2));
+      toast('题库 JSON 已导出');
+      return;
+    }
+    download('背题助手_完整备份_' + stamp + '.json', JSON.stringify({
+      app: 'beanti', version: 1, exportedAt: new Date().toISOString(),
+      courses: courses(), questions: BANKS.questions,
+      custom: state.custom, wrong: Array.from(state.wrong),
+      mastered: Array.from(state.mastered), notes: state.notes,
+      answerOverrides: state.answerOverrides, theme: state.theme
+    }, null, 2));
+    toast('完整备份已导出');
+  }
+  function resolveCourseId(name) {
+    const hit = courses().find((c) => c.name === name || c.id === name);
+    if (hit) return hit.id;
+    return 'u-' + String(name || '自定义').replace(/\s+/g, '-').slice(0, 24);
+  }
+  function importData(raw) {
+    let data;
+    try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; }
+    catch (e) { toast('JSON 解析失败，请检查文件格式'); return; }
+    let added = 0;
+    if (Array.isArray(data)) {
+      // 简洁题库格式
+      data.forEach((item, i) => {
+        if (!item || !item.stem) return;
+        const course = item.course || '自定义课程';
+        const cid = resolveCourseId(course);
+        const type = TYPES[item.type] ? item.type : 'essay';
+        state.custom.push({
+          id: 'u-' + Date.now() + '-' + i, no: item.no || String(i + 1).padStart(2, '0'),
+          courseId: cid, courseName: course, type, category: item.category || '自定义',
+          stem: String(item.stem), answer: String(item.answer || ''),
+          options: Array.isArray(item.options) ? item.options : [],
+          key: !!item.key, html: false
+        });
+        added++;
+      });
+    } else if (data && typeof data === 'object') {
+      if (Array.isArray(data.custom)) {
+        data.custom.forEach((q) => {
+          if (q && q.id && !getQ(q.id)) { state.custom.push(Object.assign({ html: false }, q)); added++; }
+        });
+      }
+      if (Array.isArray(data.wrong)) data.wrong.forEach((id) => state.wrong.add(id));
+      if (Array.isArray(data.mastered)) data.mastered.forEach((id) => state.mastered.add(id));
+      if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
+      if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
+      if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
+    } else { toast('未识别的导入格式'); return; }
+    save('custom', state.custom); save('wrong', Array.from(state.wrong));
+    save('mastered', Array.from(state.mastered)); save('notes', state.notes);
+    save('answerOverrides', state.answerOverrides); save('theme', state.theme);
+    closeModal(); render();
+    toast(added ? '导入成功，新增 ' + added + ' 道题' : '导入成功，已同步进度与标记');
+  }
+
+  /* ---------- modals ---------- */
+  function openModal(html) {
+    const root = document.getElementById('modalRoot');
+    root.innerHTML = '<div class="modal-backdrop" data-act="close-modal"></div><div class="modal">' + html + '</div>';
+    root.classList.add('show'); root.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    const root = document.getElementById('modalRoot');
+    root.classList.remove('show'); root.setAttribute('aria-hidden', 'true'); root.innerHTML = '';
+  }
+  function openImportModal() {
+    openModal(`
+      <div class="modal-head"><div class="modal-title">导入题库 / 备份</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
+      <div class="modal-body">
+        <p style="margin-top:0">支持两种文件，导入采用<b>合并</b>方式，不会覆盖已有的错题与笔记：</p>
+        <ol style="padding-left:20px;margin:8px 0">
+          <li>本站导出的完整备份 / 题库 JSON（自动识别）</li>
+          <li>简洁题目数组，可用来添加<b>更多课程</b>与单选、多选、填空、解答题</li>
+        </ol>
+        <code class="format-code">[
+  {
+    "course": "高等数学",
+    "type": "single",
+    "category": "第一章",
+    "stem": "题目内容（单选题把选项写在 options）",
+    "options": ["选项A", "选项B", "选项C", "选项D"],
+    "answer": "A"
+  }
+]</code>
+        <p class="small muted">type 可选：single / multiple / blank / essay；同一 course 的题目会自动归到同一门课程。</p>
+      </div>
+      <div class="modal-foot"><button class="btn" data-act="close-modal">取消</button>
+        <button class="btn btn-primary" data-act="pick-file">${svg('up')} 选择 JSON 文件</button></div>`);
+  }
+  function openExportModal() {
+    openModal(`
+      <div class="modal-head"><div class="modal-title">导出数据</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
+      <div class="modal-body">
+        <p style="margin-top:0">下载的文件可保存在 U 盘或云盘，换设备时再导入即可继续复习。</p>
+        <p><b>完整备份</b>：包含全部题目、错题、已掌握标记、笔记与主题设置。<br>
+        <b>仅题库</b>：只包含题目 JSON，方便分享给同学。</p>
+      </div>
+      <div class="modal-foot"><button class="btn" data-act="close-modal">取消</button>
+        <button class="btn" data-act="export-bank">${svg('down')} 仅题库</button>
+        <button class="btn btn-primary" data-act="export-full">${svg('down')} 完整备份</button></div>`);
+  }
+
+  /* ---------- events ---------- */
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+  function bind() {
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (el) { e.preventDefault(); handleAction(el); return; }
+      const sb = document.getElementById('sidebar');
+      if (!e.target.closest('.topbar') && !e.target.closest('.sidebar')) closeSidebar();
+    });
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('show');
+    });
+    document.getElementById('overlay').addEventListener('click', closeSidebar);
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      save('theme', state.theme); render();
+      toast(state.theme === 'dark' ? '已切换到黑夜模式' : '已切换到白天模式');
+    });
+    document.getElementById('importBtn').addEventListener('click', openImportModal);
+    document.getElementById('exportBtn').addEventListener('click', openExportModal);
+    document.getElementById('wrongTopBtn').addEventListener('click', () => navigate('wrong'));
+
+    const search = document.getElementById('searchInput');
+    let timer;
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { state.query = search.value; render(); }, 120);
+    });
+    search.addEventListener('focus', () => search.parentElement.classList.add('expand'));
+    search.addEventListener('blur', () => { if (!search.value) search.parentElement.classList.remove('expand'); });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.matches('[data-note]')) {
+        state.notes[e.target.dataset.note] = e.target.value;
+        clearTimeout(bind._note);
+        bind._note = setTimeout(() => save('notes', state.notes), 300);
+      }
+    });
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => importData(String(reader.result));
+      reader.onerror = () => toast('文件读取失败');
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeSidebar(); }
+      if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) {
+        e.preventDefault(); search.focus();
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      if (state._skipHash) { state._skipHash = false; return; }
+      Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, readHash());
+      render();
+    });
+  }
+
+  const forcedTheme = new URLSearchParams(location.search).get('theme');
+  if (forcedTheme === 'dark' || forcedTheme === 'light') state.theme = forcedTheme;
+  Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, readHash());
+  bind();
+  render();
+})();
