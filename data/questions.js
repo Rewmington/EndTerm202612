@@ -14,7 +14,7 @@ window.QUESTION_BANKS = {
       "id": "english",
       "name": "专业英语",
       "subtitle": "翻译 · 名词 · 应用",
-      "desc": "中译英、英译中、名词解释与应用题，按题型分组背诵。",
+      "desc": "中译英、英译中、名词解释与应用题；原文标红的 8 道题已标注为「标红重点」。",
       "color": "#38bdf8",
       "count": 36
     },
@@ -299,17 +299,17 @@ window.QUESTION_BANKS = {
       "courseId": "culture"
     },
     {
-      "id": "en-01",
+      "id": "en-tr-01",
       "no": "（1）",
       "type": "essay",
       "category": "中译英",
       "stem": "<p>处理硬件的常见的部件是中央处理器和主存储器。</p>",
       "answer": "<p>The most common components of processing hardware are the central processing unit and main memory.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-02",
+      "id": "en-tr-02",
       "no": "（2）",
       "type": "essay",
       "category": "中译英",
@@ -319,7 +319,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-03",
+      "id": "en-tr-03",
       "no": "（3）",
       "type": "essay",
       "category": "中译英",
@@ -329,7 +329,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-04",
+      "id": "en-tr-04",
       "no": "（4）",
       "type": "essay",
       "category": "中译英",
@@ -339,7 +339,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-05",
+      "id": "en-tr-05",
       "no": "（5）",
       "type": "essay",
       "category": "中译英",
@@ -349,7 +349,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-06",
+      "id": "en-tr-06",
       "no": "（06）",
       "type": "essay",
       "category": "中译英",
@@ -359,7 +359,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-07",
+      "id": "en-tr-07",
       "no": "（07）",
       "type": "essay",
       "category": "中译英",
@@ -369,7 +369,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-08",
+      "id": "en-tr-08",
       "no": "（08）",
       "type": "essay",
       "category": "中译英",
@@ -379,7 +379,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-09",
+      "id": "en-tr-09",
       "no": "（09）",
       "type": "essay",
       "category": "中译英",
@@ -389,7 +389,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-10",
+      "id": "en-tr-10",
       "no": "（5）",
       "type": "essay",
       "category": "中译英",
@@ -399,17 +399,17 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-01",
+      "id": "en-et-01",
       "no": "（1）",
       "type": "essay",
       "category": "英译中",
       "stem": "<p>Big data is a term that describes datasets that are too large to be processed with the help of conventional tools and it is also sometimes used to call a field of study that concerns those datasets.</p>",
       "answer": "<p>大数据是一个术语，用来描述那些太大而无法用传统工具处理的数据集，它有时也被用来称呼与这些数据集有关的研究领域。</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-02",
+      "id": "en-et-02",
       "no": "（2）",
       "type": "essay",
       "category": "英译中",
@@ -419,7 +419,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-03",
+      "id": "en-et-03",
       "no": "（3）",
       "type": "essay",
       "category": "英译中",
@@ -429,7 +429,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-04",
+      "id": "en-et-04",
       "no": "（04）",
       "type": "essay",
       "category": "英译中",
@@ -439,7 +439,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-05",
+      "id": "en-et-05",
       "no": "（5）",
       "type": "essay",
       "category": "英译中",
@@ -449,7 +449,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-06",
+      "id": "en-et-06",
       "no": "（1）",
       "type": "essay",
       "category": "英译中",
@@ -459,7 +459,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-07",
+      "id": "en-et-07",
       "no": "（2）",
       "type": "essay",
       "category": "英译中",
@@ -469,7 +469,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-08",
+      "id": "en-et-08",
       "no": "（3）",
       "type": "essay",
       "category": "英译中",
@@ -479,7 +479,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-09",
+      "id": "en-et-09",
       "no": "（4）",
       "type": "essay",
       "category": "英译中",
@@ -489,7 +489,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-10",
+      "id": "en-et-10",
       "no": "（5）",
       "type": "essay",
       "category": "英译中",
@@ -499,17 +499,17 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-01",
+      "id": "en-tm-01",
       "no": "（1）",
       "type": "blank",
       "category": "名词解释",
       "stem": "<p>Standalone embedded system.</p>",
       "answer": "<p>They are not reliant on a host system. Like any embedded system, they perform a specialized task. However, they do not necessarily belong to a host system, unlike other embedded systems. A calculator or MP3 player is an example\t.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-02",
+      "id": "en-tm-02",
       "no": "（2）",
       "type": "blank",
       "category": "名词解释",
@@ -519,7 +519,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-03",
+      "id": "en-tm-03",
       "no": "（3）",
       "type": "blank",
       "category": "名词解释",
@@ -529,7 +529,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-04",
+      "id": "en-tm-04",
       "no": "（4）",
       "type": "blank",
       "category": "名词解释",
@@ -539,7 +539,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-05",
+      "id": "en-tm-05",
       "no": "（5）",
       "type": "blank",
       "category": "名词解释",
@@ -549,17 +549,17 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-06",
+      "id": "en-tm-06",
       "no": "（1）",
       "type": "blank",
       "category": "名词解释",
       "stem": "<p>A communication network covering a limited local area.</p>",
       "answer": "<p>Local Area Network</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-07",
+      "id": "en-tm-07",
       "no": "（2）",
       "type": "blank",
       "category": "名词解释",
@@ -569,7 +569,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-08",
+      "id": "en-tm-08",
       "no": "（3）",
       "type": "blank",
       "category": "名词解释",
@@ -579,7 +579,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-09",
+      "id": "en-tm-09",
       "no": "（4）",
       "type": "blank",
       "category": "名词解释",
@@ -589,7 +589,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-10",
+      "id": "en-tm-10",
       "no": "（5）",
       "type": "blank",
       "category": "名词解释",
@@ -599,47 +599,47 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-01",
+      "id": "en-ap-01",
       "no": "（1）",
       "type": "essay",
       "category": "应用题",
       "stem": "<p>Big data is often described as having “6V” characteristics. List the six Vs.</p>",
       "answer": "<p>The key hardware components and their functions are as follows: ①Volume, Velocity, Variety. ②Value, Veracity, Variability.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-02",
+      "id": "en-ap-02",
       "no": "（2）",
       "type": "essay",
       "category": "应用题",
       "stem": "<p>Explain the meaning of any three of the six Vs, and give one example for each selected V from the Netflix case above.</p>",
       "answer": "<p>①Volume: As its name suggests, big data is used to refer to enormous amounts of information. In the Netflix case, every play, pause, skip, and rating is recorded, and the data reaches the petabyte scale. ②Velocity: Velocity means that big data should be processed fast, in a stream-like manner because it just keeps coming. Netflix records the actions of 280 million users every day, and the AI must update its recommendations quickly. ③Variety: Big data is usually not homogeneous. For example, the data of an enterprise consists of its emails, documentation, images and photos, transaction records, etc.  Netflix collects not only numbers but also video and image content.                                                                                                                                       ④Value: The meaning that you extract from data using special tools must bring real value by serving a specific goal, be it improving customer experience or increasing sales. A single click seems useless, but together they help Netflix raise suggestion accuracy and keep users watching. ⑤Veracity: Veracity describes whether the data can be trusted. Hygiene of data in analytics is important because otherwise, you cannot guarantee the accuracy of your results. In Netflix, mistaken clicks or accidental skips must be removed before the data can be used. ⑥Variability: Variability describes how fast and to what extent data under investigation is changing. Users' tastes change with new films and different regions, so Netflix must keep improving its system, as the material says “keeps its suggestions accurate and improving”.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-03",
+      "id": "en-ap-03",
       "no": "（1）",
       "type": "essay",
       "category": "应用题",
       "stem": "<p>The OSI model has seven layers. Please list them from bottom to top.</p>",
       "answer": "<p>Physical, data link, network, transport, session, presentation, application.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-04",
+      "id": "en-ap-04",
       "no": "（2）",
       "type": "essay",
       "category": "应用题",
       "stem": "<p>Please introduce four main areas of Artificial Intelligence: Deep Learning, Neural Networks, Natural Language Processing and Computer Vision.</p>",
       "answer": "<p>①Deep Learning: DL is an ML technique. It teaches a machine to process inputs through layer in order to classify, infer and predict the outcome. ②Neural networks: Neural networks work on the similar principles as of human neural cells. They are a series of algorithms that capture the relationship between various underlying variables and process the data as a human brain does.\t\t ③Natural Language Processing: NLP is a science of reading, understanding, and interpreting a language by machine. Once a machine understand what the user intends to communicate, it responds accordingly. ④Computer Vision: Computer Vision algorithms tries to understand an image by breaking down an image and studying different parts of the objects. This helps the machine classify and learn from a set of images to make a better output decision based on previous observations.</p>",
-      "key": false,
+      "key": true,
       "courseId": "english"
     },
     {
-      "id": "en-05",
+      "id": "en-ap-05",
       "no": "（1）",
       "type": "essay",
       "category": "应用题",
@@ -649,7 +649,7 @@ window.QUESTION_BANKS = {
       "courseId": "english"
     },
     {
-      "id": "en-06",
+      "id": "en-ap-06",
       "no": "（2）",
       "type": "essay",
       "category": "应用题",

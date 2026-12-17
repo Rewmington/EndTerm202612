@@ -6,14 +6,42 @@
 
   const BANKS = window.QUESTION_BANKS || { courses: [], questions: [] };
   const NS = 'beanti.v1.';
-  const KEY_IDS = ['cw-01', 'cw-07', 'cw-14', 'cw-16', 'cw-22'];
-  const KEY_HINTS = {
-    'cw-01': '固态电池 · 产业化路径',
-    'cw-07': '瑞幸造假 · 文化诊断',
-    'cw-14': '字节跳动 · 全球本土化',
-    'cw-16': '未来产业 · 文化创新',
-    'cw-22': '医疗 AI · 负责任创新'
+  const KEY_COLUMNS = {
+    culture: {
+      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 课堂重点五题',
+      title: '课堂重点五题', eyebrow: '产业前沿与企业文化 · 课堂重点专栏', tag: '★ 课堂重点',
+      desc: '《产业前沿与企业文化》第 01、07、14、16、22 题 —— 课上提到过，单独拎出来集中背诵。',
+      ids: ['cw-01', 'cw-07', 'cw-14', 'cw-16', 'cw-22'],
+      hints: {
+        'cw-01': ['01', '固态电池 · 产业化路径'],
+        'cw-07': ['07', '瑞幸造假 · 文化诊断'],
+        'cw-14': ['14', '字节跳动 · 全球本土化'],
+        'cw-16': ['16', '未来产业 · 文化创新'],
+        'cw-22': ['22', '医疗 AI · 负责任创新']
+      }
+    },
+    english: {
+      courseId: 'english', courseName: '专业英语', label: '专业英语 · 标红重点',
+      title: '标红重点题', eyebrow: '专业英语 · 标红重点专栏', tag: '★ 标红重点',
+      desc: '《专业英语》题库原文中标红的 8 道题：中译英 1 题、英译中 1 题、名词解释 2 题、应用题 4 题。',
+      ids: ['en-tr-01', 'en-et-01', 'en-tm-01', 'en-tm-06', 'en-ap-01', 'en-ap-02', 'en-ap-03', 'en-ap-04'],
+      hints: {
+        'en-tr-01': ['中译英', '处理硬件常见部件'],
+        'en-et-01': ['英译中', '大数据定义'],
+        'en-tm-01': ['名词解释', '独立式嵌入式系统'],
+        'en-tm-06': ['名词解释', '局域网 LAN'],
+        'en-ap-01': ['应用题', '6V 特征'],
+        'en-ap-02': ['应用题', '6V 含义与案例'],
+        'en-ap-03': ['应用题', 'OSI 七层模型'],
+        'en-ap-04': ['应用题', 'AI 四大领域']
+      }
+    }
   };
+  const ALL_KEY_IDS = Object.keys(KEY_COLUMNS).reduce((acc, k) => acc.concat(KEY_COLUMNS[k].ids), []);
+  function keyColumnOf(q) {
+    return Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].ids.indexOf(q.id) >= 0) ||
+      (q.key ? (q.courseId === 'english' ? 'english' : 'culture') : null);
+  }
   const TYPES = {
     single: { label: '单选题', short: '单选' },
     multiple: { label: '多选题', short: '多选' },
@@ -58,6 +86,7 @@
   const state = {
     view: 'dashboard',
     courseId: null,
+    keyCol: 'culture',
     type: 'all',
     category: 'all',
     query: '',
@@ -76,7 +105,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[c]);
   const rich = (q, field) => q.html === false ? '<p>' + esc(q[field]) + '</p>' : (q[field] || '');
-  const isKey = (q) => q.key === true || KEY_IDS.indexOf(q.id) >= 0;
+  const isKey = (q) => q.key === true || ALL_KEY_IDS.indexOf(q.id) >= 0;
   const allQuestions = () => BANKS.questions.concat(state.custom);
   const getQ = (id) => allQuestions().find((q) => q.id === id);
   const courses = () => BANKS.courses.slice();
@@ -118,7 +147,7 @@
   /* ---------- rendering: shell ---------- */
   function titleFor() {
     if (state.view === 'dashboard') return '总览';
-    if (state.view === 'key') return '企业文化 · 课堂重点五题';
+    if (state.view === 'key') return (KEY_COLUMNS[state.keyCol] || KEY_COLUMNS.culture).label;
     if (state.view === 'wrong') return '错题本';
     if (state.view === 'course') return courseName(state.courseId);
     return '背题助手';
@@ -147,7 +176,9 @@
       </div>
       <div class="nav-group">
         <div class="nav-label">专题专栏</div>
-        ${navItem('key', 'star', '企业文化 · 课堂重点五题', '5', state.view === 'key', 'title="产业前沿与企业文化 · 课堂重点五题专栏"', 'key-item')}
+        ${Object.keys(KEY_COLUMNS).map((k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
+          state.view === 'key' && (state.keyCol || 'culture') === k,
+          'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item')).join('')}
       </div>
       <div class="sidebar-foot">
         <b>小提示</b><br>点击题卡上的「答案」可单独显隐；标记错题后可在错题本集中复习。数据只保存在本机浏览器。
@@ -162,7 +193,7 @@
   /* ---------- hash routing ---------- */
   function hashFor() {
     if (state.view === 'course') return '#/course/' + encodeURIComponent(state.courseId || 'all') + '/' + state.type;
-    if (state.view === 'key') return '#/key/' + state.type;
+    if (state.view === 'key') return '#/key/' + (state.keyCol || 'culture') + '/' + state.type;
     if (state.view === 'wrong') return '#/wrong/' + state.type;
     return '#/';
   }
@@ -174,8 +205,11 @@
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
     if (!parts.length) return { view: 'dashboard' };
     if (parts[0] === 'course') return { view: 'course', courseId: parts[1] || 'all', type: TYPES[parts[2]] ? parts[2] : 'all' };
+    if (parts[0] === 'key') {
+      if (KEY_COLUMNS[parts[1]]) return { view: 'key', keyCol: parts[1], type: TYPES[parts[2]] ? parts[2] : 'all' };
+      return { view: 'key', keyCol: 'culture', type: TYPES[parts[1]] ? parts[1] : 'all' };
+    }
     const t = TYPES[parts[1]] ? parts[1] : 'all';
-    if (parts[0] === 'key') return { view: 'key', type: t };
     if (parts[0] === 'wrong') return { view: 'wrong', type: t };
     return { view: 'dashboard' };
   }
@@ -205,7 +239,9 @@
     const mastered = qs.filter((q) => state.mastered.has(q.id)).length;
     const hour = new Date().getHours();
     const hello = hour < 11 ? '早上好' : (hour < 18 ? '下午好' : '晚上好');
-    const courseCards = allCourses().map((co) => `
+    const courseCards = allCourses().map((co) => {
+      const keyN = qs.filter((q) => q.courseId === co.id && isKey(q)).length;
+      return `
       <button class="course-card" data-act="nav" data-view="course" data-course="${esc(co.id)}">
         <span class="course-accent" style="background:${esc(co.color)}"></span>
         <div class="course-sub">${esc(co.subtitle)}</div>
@@ -213,14 +249,11 @@
         <div class="course-desc">${esc(co.desc)}</div>
         <div class="course-meta"><span class="tag">${co.count} 道题</span>
           ${Object.keys(TYPES).filter((t) => qs.some((q) => q.courseId === co.id && q.type === t)).map((t) => `<span class="tag">${TYPES[t].short}</span>`).join('')}
-          ${co.id === 'culture' ? '<span class="tag" style="color:var(--amber)">★ 重点五题</span>' : ''}
+          ${keyN ? `<span class="tag" style="color:var(--amber)">★ 重点 ${keyN}</span>` : ''}
         </div>
-      </button>`).join('');
-    const keyChips = KEY_IDS.map((id) => {
-      const q = getQ(id);
-      return `<button class="key-chip" data-act="goto-q" data-id="${id}">
-        <b>${id.slice(-2)}</b><small>${esc(KEY_HINTS[id] || (q ? q.category : ''))}</small></button>`;
+      </button>`;
     }).join('');
+    const keyChips = keyChipsHtml('culture');
     return `
       <div class="hero">
         <div class="hero-text">
@@ -239,7 +272,7 @@
         ${statCard('indigo', 'book', qs.length, '题库总量')}
         ${statCard('green', 'check', mastered, '已掌握')}
         ${statCard('red', 'alert', state.wrong.size, '错题待复习')}
-        ${statCard('amber', 'star', KEY_IDS.length, '课堂重点题')}
+        ${statCard('amber', 'star', ALL_KEY_IDS.length, '重点标记题')}
       </div>
       <div class="section-head"><h2>课程题库</h2><span>已收录 ${allCourses().length} 门，可持续添加</span><span class="spacer"></span></div>
       <div class="course-grid">
@@ -251,10 +284,26 @@
       <div class="section-head"><h2>企业文化 · 课堂重点五题专栏</h2><span>《产业前沿与企业文化》课上提到的 01 / 07 / 14 / 16 / 22</span></div>
       <div class="spotlight">
         <div class="spotlight-head">${svg('star')}<h2>老师课上点名的五道题</h2><span class="spacer"></span>
-          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key">进入专栏 ${svg('book')}</button></div>
+          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="culture">进入专栏 ${svg('book')}</button></div>
         <p class="spotlight-desc">这五题在题卡上带有醒目的「课堂重点」标记，专栏内只展示它们，方便考前快速过一遍。</p>
         <div class="spotlight-grid">${keyChips}</div>
+      </div>
+      <div class="section-head"><h2>专业英语 · 标红重点专栏</h2><span>原文中标红的 8 道题：中译英 1 · 英译中 1 · 名词解释 2 · 应用题 4</span></div>
+      <div class="spotlight">
+        <div class="spotlight-head">${svg('star')}<h2>专业英语标红重点</h2><span class="spacer"></span>
+          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="english">进入专栏 ${svg('book')}</button></div>
+        <p class="spotlight-desc">原卷中题号标红的题目已整理为「标红重点」，题卡上带有「★ 标红重点」标记，点下面任意一块可直达。</p>
+        <div class="spotlight-grid">${keyChipsHtml('english')}</div>
       </div>`;
+  }
+  function keyChipsHtml(colKey) {
+    const col = KEY_COLUMNS[colKey];
+    if (!col) return '';
+    return col.ids.map((id) => {
+      const h = (col.hints && col.hints[id]) || [id.slice(-2), ''];
+      return `<button class="key-chip" data-act="goto-q" data-id="${esc(id)}" data-col="${colKey}">
+        <b>${esc(h[0])}</b><small>${esc(h[1])}</small></button>`;
+    }).join('');
   }
   function statCard(color, icon, value, label) {
     return `<div class="stat-card"><div class="stat-icon ${color}">${svg(icon)}</div>
@@ -297,15 +346,16 @@
   }
 
   function renderKey() {
-    const list = KEY_IDS.map(getQ).filter(Boolean);
+    const col = KEY_COLUMNS[state.keyCol] || KEY_COLUMNS.culture;
+    const list = col.ids.map(getQ).filter(Boolean);
     const shown = filterQuestions(list, { ignoreCategory: true });
     const c = counts(list);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
     return `
       <div class="page-head">
-        <div class="eyebrow" style="color:var(--amber)">产业前沿与企业文化 · 课堂重点专栏</div>
-        <h1 class="page-title">课堂重点五题</h1>
-        <p class="page-desc">《产业前沿与企业文化》第 01、07、14、16、22 题 —— 课上提到过，单独拎出来集中背诵。</p>
+        <div class="eyebrow" style="color:var(--amber)">${esc(col.eyebrow)}</div>
+        <h1 class="page-title">${esc(col.title)}</h1>
+        <p class="page-desc">${esc(col.desc)}</p>
       </div>
       ${toolbarHtml(tabs, [], shown.length)}
       <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
@@ -356,6 +406,8 @@
     const wrong = state.wrong.has(q.id);
     const master = state.mastered.has(q.id);
     const key = isKey(q);
+    const keyCol = keyColumnOf(q);
+    const keyTag = keyCol ? KEY_COLUMNS[keyCol].tag : '★ 重点';
     const visible = answerVisible(q);
     const note = state.notes[q.id] || '';
     const type = TYPES[q.type] || TYPES.essay;
@@ -366,7 +418,7 @@
         <div class="qtags">
           <span class="qtag type-${q.type}">${type.label}</span>
           ${q.category ? `<span class="qtag">${esc(q.category)}</span>` : ''}
-          ${key ? `<span class="qtag key-tag">★ 课堂重点</span>` : ''}
+          ${key ? `<span class="qtag key-tag">${esc(keyTag)}</span>` : ''}
           ${wrong ? `<span class="qtag wrong-tag">错题</span>` : ''}
           ${master ? `<span class="qtag">已掌握</span>` : ''}
         </div>
@@ -404,7 +456,8 @@
       state.type = 'all'; state.category = 'all'; state.onlyWrong = false;
       navigate(el.dataset.view, {
         courseId: el.dataset.course || (el.dataset.view === 'course' ? state.courseId : null),
-        type: el.dataset.type || 'all'
+        type: el.dataset.type || 'all',
+        keyCol: el.dataset.col || state.keyCol || 'culture'
       });
     } else if (act === 'set-type') {
       state.type = el.dataset.type;
@@ -444,7 +497,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
       else toast('当前浏览器不支持一键复制');
     } else if (act === 'goto-q' && id) {
-      navigate('key');
+      navigate('key', { keyCol: el.dataset.col || 'culture' });
       setTimeout(() => {
         const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 3px var(--amber-border)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600); }
