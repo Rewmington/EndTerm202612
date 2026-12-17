@@ -378,10 +378,11 @@
         </div>
       </div>
       <div class="qbody">
+        ${q.title ? `<div class="qtitle">${esc(q.title)}</div>` : ''}
         <div class="qstem">${rich(q, 'stem')}${options ? `<ul class="options">${options}</ul>` : ''}</div>
         <div class="answer-panel ${visible ? 'show' : ''}">
           <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '点击隐藏' : '点击展开'}</span></button>
-          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案）</p>'}</div>
+          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}</div>
         </div>
       </div>
       <div class="qfooter"><button class="note-toggle" data-act="toggle-note" data-id="${esc(q.id)}">${svg('note')} ${note ? '查看/编辑笔记' : '写一句背诵笔记'}</button></div>

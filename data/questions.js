@@ -17,6 +17,14 @@ window.QUESTION_BANKS = {
       "desc": "中译英、英译中、名词解释与应用题，按题型分组背诵。",
       "color": "#38bdf8",
       "count": 36
+    },
+    {
+      "id": "mcu",
+      "name": "单片机系统及应用",
+      "subtitle": "单选 · 多选 · 主观题",
+      "desc": "30 道单选、30 道多选（答案已逐题复核）与 21 道主观题（暂无答案，待补充）。",
+      "color": "#10b981",
+      "count": 81
     }
   ],
   "questions": [
@@ -649,6 +657,1196 @@ window.QUESTION_BANKS = {
       "answer": "<p>①Three steps of using big data. data collection, data preprocessing, data analysis. ②Three data-mining methods. classification, prediction, clustering. ③Reason for preprocessing. Raw data often contains noise, missing values and inconsistent content. Preprocessing cleans and organizes data, so analysis results will be more accurate and reliable.</p>",
       "key": false,
       "courseId": "english"
+    },
+    {
+      "id": "mcu-single-1-01",
+      "no": "01",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>十进制数156转换为十六进制数是（　　）。</p>",
+      "options": [
+        "9CH",
+        "6CH",
+        "ABH",
+        "9BH"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-02",
+      "no": "02",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>单片机复位信号需要保持有效的最短时间为（　　）个机器周期。</p>",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "8"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-03",
+      "no": "03",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>在Keil C51中，定义位变量应使用的关键字是（　　）。</p>",
+      "options": [
+        "byte",
+        "bit",
+        "word",
+        "int"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-04",
+      "no": "04",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>51单片机的P1口作输入口使用前，应先向该口（　　）。</p>",
+      "options": [
+        "写1",
+        "写0",
+        "读一次",
+        "清零"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-05",
+      "no": "05",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>51单片机外部中断0的中断请求标志是（　　）。</p>",
+      "options": [
+        "TF0",
+        "RI",
+        "IE0",
+        "TI"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-06",
+      "no": "06",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>共阳极数码管显示数字“1”（b、c段亮）时，段码是（　　）。</p>",
+      "options": [
+        "06H",
+        "F9H",
+        "86H",
+        "C0H"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-07",
+      "no": "07",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>定时器T0工作在方式1时，是（　　）位定时/计数器。</p>",
+      "options": [
+        "8",
+        "13",
+        "16",
+        "两个8位"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-08",
+      "no": "08",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>串口方式1的一帧数据中，起始位和停止位分别为（　　）。</p>",
+      "options": [
+        "1位和1位",
+        "1位和2位",
+        "0位和1位",
+        "2位和1位"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-09",
+      "no": "09",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>I2C总线中，SCL为高电平期间SDA由低变高，该信号是（　　）。</p>",
+      "options": [
+        "起始信号",
+        "停止信号",
+        "应答信号",
+        "数据位"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-1-10",
+      "no": "10",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷一",
+      "stem": "<p>ADC0809转换后的数字量为（　　）位。</p>",
+      "options": [
+        "10位",
+        "8位",
+        "12位",
+        "16位"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-01",
+      "no": "11",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>二进制数1101 0101转换为十六进制数是（　　）。</p>",
+      "options": [
+        "D5H",
+        "E5H",
+        "C5H",
+        "B5H"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-02",
+      "no": "12",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>单片机的一个机器周期由（　　）个时钟周期组成。</p>",
+      "options": [
+        "6",
+        "12",
+        "24",
+        "1"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-03",
+      "no": "13",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>C51中无符号字符型（unsigned char）变量的取值范围是（　　）。</p>",
+      "options": [
+        "0～255",
+        "−128～127",
+        "0～65535",
+        "−32768～32767"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-04",
+      "no": "14",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>下列并行I/O口中，内部没有上拉电阻的是（　　）。</p>",
+      "options": [
+        "P1",
+        "P2",
+        "P3",
+        "P0"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-05",
+      "no": "15",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>51单片机中断允许寄存器IE中，控制总中断允许的位是（　　）。</p>",
+      "options": [
+        "EA",
+        "ES",
+        "EX0",
+        "ET0"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-06",
+      "no": "16",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>共阴极数码管显示数字“3”的段码是（　　）。</p>",
+      "options": [
+        "06H",
+        "4FH",
+        "5BH",
+        "66H"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-07",
+      "no": "17",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>定时器T0工作在方式2时，计数器的位数是（　　）。</p>",
+      "options": [
+        "8位",
+        "13位",
+        "16位",
+        "两个8位"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-08",
+      "no": "18",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>串口接收完一帧数据后，由硬件置1的标志是（　　）。</p>",
+      "options": [
+        "TI",
+        "RI",
+        "TF0",
+        "REN"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-09",
+      "no": "19",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>I2C总线中，SCL与SDA均为高电平时，总线处于（　　）。</p>",
+      "options": [
+        "空闲状态",
+        "忙状态",
+        "起始状态",
+        "停止状态"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-2-10",
+      "no": "20",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷二",
+      "stem": "<p>DAC0832是（　　）位D/A转换器。</p>",
+      "options": [
+        "10",
+        "12",
+        "8",
+        "16"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-01",
+      "no": "21",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>十进制数250转换为十六进制数是（　　）。</p>",
+      "options": [
+        "EAH",
+        "FAH",
+        "F9H",
+        "AFH"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-02",
+      "no": "22",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>AT89C51单片机正常工作时的电源电压一般为（　　）。</p>",
+      "options": [
+        "12V",
+        "24V",
+        "5V",
+        "220V"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-03",
+      "no": "23",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>C51程序中实现软件延时，通常使用（　　）。</p>",
+      "options": [
+        "printf函数",
+        "malloc函数",
+        "fopen函数",
+        "for循环"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-04",
+      "no": "24",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>51单片机中具有第二功能的并行I/O口是（　　）。</p>",
+      "options": [
+        "P1",
+        "P3",
+        "P2",
+        "P0"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-05",
+      "no": "25",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>共阳极数码管显示数字“0”的段码是（　　）。</p>",
+      "options": [
+        "C0H",
+        "3FH",
+        "F9H",
+        "80H"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-06",
+      "no": "26",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>TMOD寄存器中，C/T位的作用是（　　）。</p>",
+      "options": [
+        "定时/计数选择",
+        "启动和停止定时器",
+        "选择工作方式",
+        "存放溢出标志"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-07",
+      "no": "27",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>51单片机外部中断1的中断向量地址是（　　）。</p>",
+      "options": [
+        "0003H",
+        "000BH",
+        "0013H",
+        "001BH"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-08",
+      "no": "28",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>串口方式1的波特率由（　　）决定。</p>",
+      "options": [
+        "T0的溢出率",
+        "固定为fosc/12",
+        "T1的溢出率",
+        "外部时钟"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-09",
+      "no": "29",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>I2C总线中，主机发出起始信号后，紧接着发送的是（　　）。</p>",
+      "options": [
+        "从机地址",
+        "数据字节",
+        "停止信号",
+        "应答位"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-single-3-10",
+      "no": "30",
+      "courseId": "mcu",
+      "type": "single",
+      "category": "卷三",
+      "stem": "<p>ADC0809的模拟输入通道个数是（　　）。</p>",
+      "options": [
+        "4",
+        "8",
+        "2",
+        "16"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-01",
+      "no": "01",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于数制与编码，下列说法正确的有（　　）。</p>",
+      "options": [
+        "二进制数1011等于十进制数11",
+        "十六进制数1FH等于十进制数31",
+        "一个字节可表示256个不同数值",
+        "BCD码1010表示十进制数10"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-02",
+      "no": "02",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于单片机最小系统，下列说法正确的有（　　）。</p>",
+      "options": [
+        "一般由电源电路、时钟电路和复位电路组成",
+        "时钟电路有内部和外部两种接法",
+        "正常工作时RST引脚保持高电平",
+        "最小系统不需要接电源"
+      ],
+      "answer": "<p>A、B</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-03",
+      "no": "03",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于A/D与D/A转换，下列说法正确的有（　　）。</p>",
+      "options": [
+        "8位A/D的分辨率为Vref/256",
+        "DAC0832是8位电流输出型D/A转换器",
+        "ADC0809完成一次转换不需要转换时间",
+        "转换位数越多，量化误差越小"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-04",
+      "no": "04",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于C51程序，下列说法正确的有（　　）。</p>",
+      "options": [
+        "每条语句都以分号结束",
+        "注释可以用 // 或 /* */",
+        "一个工程中可以有多个main()函数",
+        "花括号必须成对出现"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-05",
+      "no": "05",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于中断系统，下列说法正确的有（　　）。</p>",
+      "options": [
+        "中断函数无返回值，也不能带参数",
+        "响应中断时硬件自动保护断点",
+        "低优先级中断能打断高优先级中断",
+        "中断可以提高CPU的使用效率"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-06",
+      "no": "06",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于数码管显示，下列说法正确的有（　　）。</p>",
+      "options": [
+        "共阴数码管段选高电平时点亮",
+        "动态扫描各位共用一组段码线",
+        "动态扫描必须进行消影处理",
+        "静态显示不需要限流电阻"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-07",
+      "no": "07",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于按键接口，下列说法正确的有（　　）。</p>",
+      "options": [
+        "机械按键存在抖动，需要消抖",
+        "软件消抖常用延时后再次确认",
+        "矩阵键盘可以减少I/O口占用",
+        "按键抖动只能用硬件电路消除"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-08",
+      "no": "08",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于定时器/计数器，下列说法正确的有（　　）。</p>",
+      "options": [
+        "定时方式的计数脉冲来自内部机器周期",
+        "方式2是8位自动重装载方式",
+        "TMOD用于控制定时器的启动和停止",
+        "方式1溢出后需要重装初值"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-09",
+      "no": "09",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于串口通信，下列说法正确的有（　　）。</p>",
+      "options": [
+        "方式1是10位异步通信",
+        "向SBUF写入数据即启动发送",
+        "接收标志RI须由软件清零",
+        "串口只能工作在单工方式"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-1-10",
+      "no": "10",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷一",
+      "stem": "<p>关于I2C总线，下列说法正确的有（　　）。</p>",
+      "options": [
+        "SCL、SDA都需要外接上拉电阻",
+        "起始信号由主机在总线空闲时产生",
+        "应答位出现在每字节传输后的第9个时钟周期"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-01",
+      "no": "11",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于数制与编码，下列说法正确的有（　　）。</p>",
+      "options": [
+        "十进制数10等于十六进制数0AH",
+        "8位全1的二进制数即255",
+        "ASCII码用7位编码表示字符",
+        "BCD码1001表示十进制数19"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-02",
+      "no": "12",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于时钟电路与复位电路，下列说法正确的有（　　）。</p>",
+      "options": [
+        "晶振12MHz时机器周期为1μs",
+        "复位后P0～P3口输出均为高电平",
+        "复位电路只需一个电容就能正常工作",
+        "RST引脚高电平有效"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-03",
+      "no": "13",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于A/D与D/A转换，下列说法正确的有（　　）。</p>",
+      "options": [
+        "ADC0809是8通道8位A/D转换器",
+        "ADC0809的转换结果通过串行方式逐位读出",
+        "量化误差随转换位数增加而减小",
+        "DAC0832的输出是电流，通常需外接运放转换为电压"
+      ],
+      "answer": "<p>A、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-04",
+      "no": "14",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于C51语句，下列说法正确的有（　　）。</p>",
+      "options": [
+        "while循环可用于软件延时",
+        "for循环可以嵌套使用",
+        "if的条件表达式中可以使用位变量",
+        "一个函数中只能有一条return语句"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-05",
+      "no": "15",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于中断系统，下列说法正确的有（　　）。</p>",
+      "options": [
+        "中断源可设置为高、低两个优先级",
+        "同级中断之间不能相互打断",
+        "高优先级中断能打断低优先级中断",
+        "所有中断源的中断号都相同"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-06",
+      "no": "16",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于数码管显示，下列说法正确的有（　　）。</p>",
+      "options": [
+        "刷新频率应高于人眼视觉暂留频率",
+        "位选信号决定当前点亮哪一位",
+        "共阳数码管段选高电平时点亮",
+        "静态显示每一位都需要独立的段选驱动"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-07",
+      "no": "17",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于矩阵键盘，下列说法正确的有（　　）。</p>",
+      "options": [
+        "独立按键和矩阵键盘都需要消抖",
+        "行扫描法依次逐行输出低电平",
+        "键值由行号和列号共同确定",
+        "按键抖动属于器件损坏，无法消除"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-08",
+      "no": "18",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于定时器/计数器，下列说法正确的有（　　）。</p>",
+      "options": [
+        "方式0为13位定时/计数方式",
+        "方式1为8位定时/计数方式",
+        "计数方式的计数脉冲来自T0、T1引脚",
+        "方式2是8位自动重装载方式"
+      ],
+      "answer": "<p>A、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-09",
+      "no": "19",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于串口通信，下列说法正确的有（　　）。</p>",
+      "options": [
+        "方式0为同步移位寄存器方式",
+        "方式1的波特率由T1的溢出率决定",
+        "发送标志TI由硬件自动清零",
+        "方式2、3的第9位可用作奇偶校验位"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-2-10",
+      "no": "20",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷二",
+      "stem": "<p>关于I2C总线，下列说法正确的有（　　）。</p>",
+      "options": [
+        "I2C总线是半双工总线",
+        "SCL为高电平期间SDA必须保持稳定",
+        "同一总线上可以挂接多个从机，靠器件地址区分",
+        "起始信号之后首先传送的是数据字节"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-01",
+      "no": "21",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于数制与编码，下列说法正确的有（　　）。</p>",
+      "options": [
+        "二进制数1111等于十进制数15",
+        "十六进制数2AH等于十进制数42",
+        "一个字节由8位二进制数组成",
+        "BCD码1100表示十进制数12"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-02",
+      "no": "22",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于单片机的组成，下列说法正确的有（　　）。</p>",
+      "options": [
+        "由CPU、存储器和I/O口组成",
+        "CPU包括运算器和控制器",
+        "复位后程序可以接着断点继续执行",
+        "单片机广泛用于家电、仪器仪表"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-03",
+      "no": "23",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于键盘接口，下列说法正确的有（　　）。</p>",
+      "options": [
+        "机械按键存在抖动，需要消抖",
+        "软件消抖常用延时后再次确认",
+        "矩阵键盘可以减少I/O口占用",
+        "按键抖动只能靠硬件电路消除"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-04",
+      "no": "24",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于C51的标识符与变量，下列说法正确的有（　　）。</p>",
+      "options": [
+        "标识符区分大小写",
+        "标识符不能以数字开头",
+        "数组可以存放多个同类型的数据",
+        "宏定义的值可以在程序运行中修改"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-05",
+      "no": "25",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于51单片机的中断系统，下列说法正确的有（　　）。</p>",
+      "options": [
+        "共有5个中断源",
+        "外部中断可设置为电平触发或边沿触发",
+        "中断服务函数用interrupt关键字声明",
+        "中断服务函数可以带参数"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-06",
+      "no": "26",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于定时器/计数器，下列说法正确的有（　　）。</p>",
+      "options": [
+        "TMOD的高4位控制T1",
+        "定时方式的计数脉冲来自T0引脚",
+        "方式1是16位定时/计数方式",
+        "TR0置1可以启动T0计数"
+      ],
+      "answer": "<p>A、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-07",
+      "no": "27",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于数码管显示，下列说法正确的有（　　）。</p>",
+      "options": [
+        "共阴极数码管段选为高电平时点亮",
+        "位选信号用于选中当前点亮的那一位",
+        "动态扫描需要消影处理",
+        "静态显示比动态扫描占用I/O口少"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-08",
+      "no": "28",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于串口通信，下列说法正确的有（　　）。</p>",
+      "options": [
+        "SCON中REN置1表示允许接收",
+        "方式1是10位异步通信",
+        "TI、RI标志需由软件清零",
+        "波特率与晶振频率无关"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-09",
+      "no": "29",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于I2C总线与24C02，下列说法正确的有（　　）。</p>",
+      "options": [
+        "24C02的器件地址高4位固定为1010",
+        "读操作时器件地址最低位为1",
+        "从机应答时在第9个时钟周期将SDA拉低",
+        "24C02的存储容量为2K字节"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-multi-3-10",
+      "no": "30",
+      "courseId": "mcu",
+      "type": "multiple",
+      "category": "卷三",
+      "stem": "<p>关于A/D与D/A转换，下列说法正确的有（　　）。</p>",
+      "options": [
+        "8位A/D的分辨率为Vref/256",
+        "DAC0832是电流输出型D/A转换器",
+        "转换位数越多，分辨率越高",
+        "A/D转换不需要转换时间"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-01",
+      "no": "01",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "最小系统与复位电路辨析",
+      "stem": "<p>某同学搭建单片机最小系统时，原理图上同时画了上电复位电路和按键复位电路，他却说不清两者的作用与区别。针对该同学的以下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“最小系统就是单片机芯片加上电源，不需要其他外围电路”。请辨析此说法，并说明单片机最小系统的完整组成及各部分作用。（3分）</p><p class=\"subq\">（2）该同学认为“上电复位和按键复位的作用完全相同，原理图上画两个属于多余”。请辨析此观点，比较上电复位与按键复位的相同点和不同点。（3分）</p><p class=\"subq\">（3）该同学认为“为保证单片机稳定运行，RST引脚在正常工作时也应一直保持高电平”。请判断此说法是否正确，并说明RST引脚正常工作时应保持的电平及原因。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-02",
+      "no": "02",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "中断源、响应过程与优先级辨析",
+      "stem": "<p>某系统用51单片机的两个外部中断分别接两只按键，调试中发现低优先级的中断服务程序会被高优先级中断打断，同级中断之间却不会。针对该同学的以下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“本系统只用了两个外部中断，说明51单片机一共只有两个中断源”。请辨析此说法，并写出51单片机全部中断源的数量。（2分）</p><p class=\"subq\">（2）该同学认为“中断响应就是CPU暂停当前程序，直接跳转到中断服务程序入口地址执行就行了”。请辨析此说法，说明中断响应的完整过程包括哪些步骤，以及中断返回由哪条指令完成。（4分）</p><p class=\"subq\">（3）该同学认为“51单片机的中断优先级完全由硬件固定，编程时无法改变”。请辨析此说法，说明中断优先级的默认顺序和IP寄存器的作用；若要令外部中断1优先级最高，IP应如何设置？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-03",
+      "no": "03",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "存储器结构、堆栈与 C51 定义辨析",
+      "stem": "<p>某同学把8只LED的显示缓冲定义在外部数据区（xdata），改用指针访问后程序跑飞。针对该同学的以下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“程序存储器和数据存储器都在芯片内，地址空间与访问方式相同”。请辨析此说法，并说明两者在地址空间和访问指令上的区别。（3分）</p><p class=\"subq\">（2）该同学认为“SP复位后是00H，入栈时先存数据再把SP加1”。请辨析此说法，并说明SP复位后的值、入栈与出栈时SP的变化规律及堆栈一般所在区域。（3分）</p><p class=\"subq\">（3）该同学认为“sbit、bit、#define都是定义变量的，可以互相替换”。请辨析此说法，并说明三者区别及指针访问xdata与直接访问data在语句上的不同。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-04",
+      "no": "04",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "查询方式与中断方式辨析",
+      "stem": "<p>某系统用按键控制LED。甲同学在主循环中用if语句不断查询P3.2的电平，乙同学把按键接到外部中断0上。针对该同学的以下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“中断方式比查询方式先进，任何场合都该用中断”。请辨析此说法，并说明两者在占用CPU上的区别及各自适用场合。（3分）</p><p class=\"subq\">（2）该同学认为“中断响应就是CPU暂停当前程序，直接转到中断服务程序入口执行”。请辨析此说法，并说明中断响应的完整过程（从请求到返回）。（3分）</p><p class=\"subq\">（3）该同学认为“中断服务函数可以带参数、有返回值；同级中断同时申请时先到先响应”。请辨析此说法，并说明原因及同级中断同时申请时CPU的响应规则。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-05",
+      "no": "05",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "综合计算题",
+      "title": "数码管动态扫描与定时器初值计算",
+      "stem": "<p>某系统用8位数码管显示测量值。甲方案采用静态显示，每位数码管单独接一片驱动芯片；乙方案采用动态扫描，8位共用一组段码线，位选由P2口输出，并由定时器中断每1ms刷新一位。</p><p class=\"subq\">（1）与主循环中查询刷新相比，用定时器中断刷新显示在占用CPU和显示稳定性上有何优点？（3分）</p><p class=\"subq\">（2）定时器T0方式1定时1ms（晶振12MHz），写出TMOD设置与初值计算过程。（3分）</p><p class=\"subq\">（3）8位动态扫描每位1ms，计算刷新频率；说明“消影”的作用和应放的位置。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-06",
+      "no": "06",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "综合计算题",
+      "title": "串口波特率与 I2C 时序计算",
+      "stem": "<p>某系统晶振11.0592MHz，串口方式1与上位机通信，收到的数据再经I2C写入24C02。</p><p class=\"subq\">（1）I2C总线中起始信号和停止信号如何定义？从机的应答位出现在第几个时钟周期、有什么作用？（3分）</p><p class=\"subq\">（2）写出串口方式1的波特率计算公式，说明波特率与晶振频率、T1初值的关系。（3分）</p><p class=\"subq\">（3）用T1方式2、SMOD = 0，要求9600bps，求TH1；若SMOD = 1，波特率变为多少？说明工程上为什么优先选11.0592MHz晶振。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-07",
+      "no": "07",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "存储器分区、取指取数与 LED 点亮辨析",
+      "stem": "<p>某同学在定义LED端口时写了 #define LED P1^0，编译能通过，但下载后灯不亮。他对存储器结构和这几种定义方式有如下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“51单片机的数据存储器只有片内RAM一块，地址从00H排到FFH”。请辨析此说法，并说明数据存储器分为哪几个区、位寻址区在哪里、容量是多少。（3分）</p><p class=\"subq\">（2）该同学认为“程序和数据都存在同一个存储器里，CPU取指和取数不必区分”。请辨析此说法，说明程序存储器与数据存储器的访问指令有什么不同，CPU如何区分取指与取数。（3分）</p><p class=\"subq\">（3）该同学认为“sbit、bit、#define作用相同，都是用来定义变量的”。请辨析此说法，说明三者的区别，并写出把P1.0上的LED（低电平点亮）点亮的正确语句及理由。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-08",
+      "no": "08",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "IP 寄存器与中断优先级辨析",
+      "stem": "<p>某系统P3.2接按键K0（外部中断0），P3.3接按键K1（外部中断1）。程序设置IP = 0x04，运行后发现K0的中断会被K1打断。该同学对此有如下几种认识，请逐一辨析。</p><p class=\"subq\">（1）该同学认为“IP寄存器是用来开放中断的，对应位写1就允许该中断申请”。请辨析此说法，说明IP寄存器的作用。（3分）</p><p class=\"subq\">（2）该同学认为“IP = 0x04和IP = 0x01都是把相应中断设为高优先级，两者效果相同”。请辨析此说法，分别说明IP = 0x04与IP = 0x01的含义。（3分）</p><p class=\"subq\">（3）该同学认为“中断的优先级由程序中中断函数的书写顺序决定，与寄存器设置无关”。请辨析此说法，解释K0的中断为什么会被K1打断，若要求K0优先应如何设置。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-09",
+      "no": "09",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "综合计算题",
+      "title": "外部中断 0 与数码管动态刷新",
+      "stem": "<p>某系统P3.2接按键K0（外部中断0输入端），P1.0接LED；同时在中断服务程序里刷新4位共阴极数码管（段码由P0输出，位选由P2.0～P2.3输出，低电平有效，每位点亮2ms）。</p><p class=\"subq\">（1）IT0 = 0与IT0 = 1两种触发方式有何区别？实测按住按键不放时LED反复闪烁，原因是什么？（3分）</p><p class=\"subq\">（2）写出把外部中断0设为下降沿触发并开放的初始化语句，说明EX0、EA的作用。（3分）</p><p class=\"subq\">（3）计算一次全屏扫描时间和刷新频率，判断显示是否稳定；“消影”应放在什么位置，为什么？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-10",
+      "no": "10",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "综合计算题",
+      "title": "单工/半双工/全双工与限流电阻计算",
+      "stem": "<p>某监测系统有三种连接方案：甲方案只用一根信号线，数据只能从采集端单方向送到主机，主机不能回传；乙方案用一对双绞线，两端都能发送和接收，但同一时刻只允许一方发送，靠切换方向实现；丙方案用两根信号线，两端可以同时发送和接收。</p><p class=\"subq\">（1）判断甲、乙、丙各属单工、半双工还是全双工，并说明依据。（3分）</p><p class=\"subq\">（2）从传输方向、方向切换、典型应用三方面比较三种方式。（3分）</p><p class=\"subq\">（3）该单片机系统采用丙方案的全双工UART串口通信，TX引脚通过一个LED指示灯显示发送状态。已知单片机IO口输出高电平为3.3V，LED正向导通压降为1.8V，额定工作电流为10mA。请计算串联限流电阻的理论阻值；除红色LED外，再列举两种常见LED颜色，并从电气参数角度对比不同颜色LED的主要区别。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-11",
+      "no": "11",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：动态扫描显示“2026”",
+      "stem": "<p>用4位共阴极数码管显示“2026”，采用动态扫描方式，段码由P0口输出，位选由P2.0～P2.3输出（低电平有效）。显示函数如下，请完成填空。</p><pre class=\"code\">#include &lt;reg51.h&gt;\nunsigned char code seg[10] = {0x3F,0x06,0x5B,0x4F,0x66,\n                              0x6D,0x7D,0x07,0x7F,0x6F};  // 段码表\nunsigned char code buf[4] = {2, 0, 2, 6};  // 待显示的4位数字\nvoid delay_ms(unsigned int n)  // 毫秒级软件延时\n{\n    unsigned int i, j;\n    for(i = 0; i &lt; n; i++)  for(j = 0; j &lt; 110; j++);\n}\nvoid display(void)\n{\n    unsigned char i, sel = 0xFE;  // 位选信号，低电平有效\n    for(i = 0; i &lt; 4; i++)\n    {   P0 = ___①___;  // 空①：取第i位要显示数字的段码\n        P2 = sel;  delay_ms(2);  // 输出位选，该位显示2ms\n        P2 = ___②___;  // 空②：消影，关闭全部数码管\n        sel = ___③___;  // 空③：位选左移一位，指向下一位\n    }\n}\nvoid main(void)\n{\n    while(1)  display();  // 反复扫描刷新显示\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并说明各空的作用。（3分）</p><p class=\"subq\">（2）若把delay_ms(2)改为delay_ms(20)，显示会出现什么现象？（3分）</p><p class=\"subq\">（3）说明本程序中“消影”放在P0赋值之前还是之后更合适，为什么？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-12",
+      "no": "12",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：T0 方式 1 定时 10ms 翻转 LED",
+      "stem": "<p>晶振12MHz，用定时器T0方式1定时10ms，中断中用变量计数，满50次（0.5s）使P1.0上的LED翻转。程序如下，请完成填空。</p><pre class=\"code\">#include &lt;reg51.h&gt;\nsbit LED = P1^0;\nunsigned char cnt = 0;\nvoid t0_init(void)\n{\n    TMOD = (TMOD &amp; 0xF0) | 0x01;    // T0方式1，定时\n    TH0 = ___①___;                  // 空①：10ms定时初值的高8位\n    TL0 = 0xF0;                     // 10ms定时初值的低8位\n    ET0 = 1; EA = 1; TR0 = 1;       // 允许中断，开总中断，启动定时器\n}\nvoid t0_isr(void) interrupt 1\n{\n    TH0 = 0xD8; TL0 = 0xF0;         // 重装初值\n    if(++cnt &gt;= ___②___)  // 空②：累计中断次数，满50次即0.5s\n    {   cnt = 0;  LED = ___③___; }  // 空③：LED状态翻转\n}\nvoid main(void)\n{\n    t0_init();\n    while(1);                       // 主程序空循环，由中断完成计时\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并写出10ms定时初值的计算过程。（3分）</p><p class=\"subq\">（2）若把TH0、TL0改成0xE0、0x00，实际定时时间是多少？（3分）</p><p class=\"subq\">（3）说明“方式1为什么必须在中断中重装初值”。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-13",
+      "no": "13",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：ADC0809 / DAC0832 / 24C02 写入",
+      "stem": "<p>某温度采集系统用ADC0809采集0～5V电压，用DAC0832输出校准电压，采集结果经I2C总线存入24C02。</p><p class=\"subq\">（1）ADC0809的分辨率是多少？若转换结果为0x80，对应的输入电压为多少？（3分）</p><p class=\"subq\">（2）DAC0832的分辨率是多少？若要输出1.25V，数字量应是多少？（3分）</p><p class=\"subq\">（3）下面是24C02写入一个字节的函数，请补全空缺，并说明应答位的作用。（4分）</p><pre class=\"code\">void at24c02_write_byte(unsigned char addr, unsigned char dat)\n{\n    i2c_start();                     // 起始信号\n    i2c_write_byte(___①___);         // 空①：器件地址+写方向位\n    i2c_write_byte(addr);            // 字地址\n    i2c_write_byte(___②___);         // 空②：待写入的数据\n    ___③___;                         // 空③：发出停止信号\n}</pre>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-14",
+      "no": "14",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：4×4 矩阵键盘行扫描",
+      "stem": "<p>某系统用P3口接4×4矩阵键盘（行线P3.0～P3.3，列线P3.4～P3.7），采用行扫描法识别键值（键值=行号×4+列号，均从0开始）。扫描函数如下，请完成填空。</p><pre class=\"code\">unsigned char key_scan(void)\n{\n    unsigned char row, col, key;\n    for(row = 0; row &lt; 4; row++)\n    {\n        P3 = ___①___;  // 空①：第row行输出低电平，其余行高电平\n        col = P3 &amp; 0xF0;  // 读列线状态（高4位）\n        if(col != 0xF0)  // 有列线被拉低，说明该行有键按下\n        {\n            delay_ms(10);                            // 软件消抖\n            if((P3 &amp; 0xF0) != 0xF0)  // 再次确认，确实有键按下\n            {\n                col = P3 &amp; 0xF0;\n                if(col == 0xE0)      key = 0;\n                else if(col == 0xD0) key = 1;\n                else if(col == 0xB0) key = 2;\n                else                 key = ___②___;  // 空②：列号为3\n                return ___③___;  // 空③：由行号、列号算出键值\n            }\n        }\n    }\n    return 0xFF;                                     // 无键按下\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并说明各空的作用。（3分）</p><p class=\"subq\">（2）若把P3 = ~(0x01 &lt;&lt; row)改为P3 = 0x00，程序会出现什么错误？（3分）</p><p class=\"subq\">（3）说明本函数中两次判断(P3&amp;0xF0) != 0xF0的作用有何不同。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-15",
+      "no": "15",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：T0 方式 2 定时 250μs 翻转 LED",
+      "stem": "<p>某系统晶振12MHz，用定时器T0方式2定时250μs产生中断，中断中用变量计数，满2000次（0.5s）使LED翻转。程序如下，请完成填空。</p><pre class=\"code\">#include &lt;reg51.h&gt;\nsbit LED = P1^0;\nunsigned int cnt = 0;\nvoid t0_init(void)\n{\n    TMOD = (TMOD &amp; 0xF0) | 0x02;    // T0方式2，8位自动重装\n    TH0 = TL0 = ___①___;  // 空①：250μs定时初值（TH0兼作重装值）\n    ET0 = 1;  EA = 1;  TR0 = 1;\n}\nvoid t0_isr(void) interrupt 1\n{\n    if(++cnt &gt;= ___②___)  // 空②：累计中断次数，满2000次为0.5s\n    {   cnt = 0;  LED = ___③___; }  // 空③：使LED状态翻转\n}\nvoid main(void)\n{\n    t0_init();\n    while(1);                       // 主程序空循环，由中断完成计时\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并写出250μs定时初值的计算过程。（3分）</p><p class=\"subq\">（2）方式2与方式1在初值处理上有什么区别？（3分）</p><p class=\"subq\">（3）若把TH0改为0x00，定时时间变为多少？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-16",
+      "no": "16",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：ADC0809 / DAC0832 / I2C 发送字节",
+      "stem": "<p>某系统用ADC0809采集0～5V电压，用DAC0832输出0～5V校准电压，采集结果经I2C存入24C02。</p><p class=\"subq\">（1）ADC0809的分辨率是多少？若转换结果为0xC0，对应的输入电压为多少？（3分）</p><p class=\"subq\">（2）DAC0832的分辨率是多少？要输出2.5V，数字量应是多少？（3分）</p><p class=\"subq\">（3）下面是I2C发送一个字节的函数，请补全空缺，并说明主机如何判断从机是否应答。（4分）</p><pre class=\"code\">bit i2c_send_byte(unsigned char dat)\n{\n    unsigned char i;\n    for(i = 0; i &lt; 8; i++)\n    {\n        SDA = (dat &amp; 0x80) ? 1 : 0;   // 先送最高位\n        SCL = ___①___;  delay_us(2);  // 空①：产生时钟高电平\n        SCL = 0;        delay_us(2);\n        dat = ___②___;                // 空②：左移一位，准备送下一位\n    }\n    SDA = 1;  SCL = 1;  delay_us(2);  // 释放SDA，等待从机应答\n    return (SDA == ___③___);          // 空③：应答时SDA为低电平，函数返回1\n}</pre>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-17",
+      "no": "17",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "辨析题",
+      "title": "查询方式、中断与数码管刷新简答",
+      "stem": "<p>某同学在按键检测中先用查询方式（在主循环中不断判断按键电平），后改为中断方式（按键接外部中断0），并在中断服务程序中刷新4位数码管。</p><p class=\"subq\">（1）查询方式与中断方式在占用CPU上有何区别？（3分）</p><p class=\"subq\">（2）说明中断响应的基本过程（请求—响应—保护断点—执行—返回）。（3分）</p><p class=\"subq\">（3）中断服务程序中刷新数码管时，为什么不宜使用长延时？消影应如何处理？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-18",
+      "no": "18",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "综合计算题",
+      "title": "串口方式特点与波特率误差计算",
+      "stem": "<p>某系统用串口方式1接收上位机命令，并用I2C总线读取24C02中保存的参数，晶振11.0592MHz。</p><p class=\"subq\">（1）24C02的读操作与写操作在器件地址上有何区别？随机读的完整时序包含哪些信号？（3分）</p><p class=\"subq\">（2）串口方式0、方式1、方式2、方式3各有什么特点？方式1与方式3的主要区别是什么？（3分）</p><p class=\"subq\">（3）用T1方式2、SMOD = 0，要求4800bps，求TH1；若误用12MHz晶振，计算实际波特率与误差，说明后果。（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-19",
+      "no": "19",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：按键控制 LED 状态翻转",
+      "stem": "<p>某系统P3.2接独立按键K0，P1.0接LED（低电平点亮）。要求每按一次K0，LED状态翻转一次。程序如下，请完成填空。</p><pre class=\"code\">#include &lt;reg51.h&gt;\nsbit K0  = P3^2;\nsbit LED = P1^0;\nvoid main(void)\n{\n    P1 = 0xFF;                    // 关闭全部LED（低电平点亮）\n    while(1)\n    {\n        if(K0 == 0)               // 检测到按键可能按下\n        {\n            delay_ms(___①___);    // 空①：软件消抖的延时时间（单位ms）\n            if(K0 == 0)           // 再次确认，避开抖动\n            {\n                LED = ___②___;    // 空②：使LED状态翻转\n                while(___③___) ;  // 空③：等待按键释放\n            }\n        }\n    }\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并说明空③的作用。（3分）</p><p class=\"subq\">（2）若删去空①所在的延时语句，会出现什么问题？（3分）</p><p class=\"subq\">（3）若把K0改接到P1.7，程序需要怎样修改？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-20",
+      "no": "20",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：T0 方式 1 定时 25ms 翻转 LED",
+      "stem": "<p>某系统晶振12MHz，用定时器T0方式1定时25ms产生中断，中断中用变量计数，满40次（1s）使P1.0上的LED翻转。程序如下，请完成填空。</p><pre class=\"code\">#include &lt;reg51.h&gt;\nsbit LED = P1^0;\nunsigned char cnt = 0;\nvoid t0_init(void)\n{\n    TMOD = (TMOD &amp; 0xF0) | 0x01;    // T0方式1，定时\n    TH0 = ___①___;  TL0 = 0x58;     // 空①：25ms定时初值的高8位\n    ET0 = 1; EA = 1; TR0 = 1;\n}\nvoid t0_isr(void) interrupt 1\n{\n    TH0 = 0x9E; TL0 = 0x58;         // 重装初值\n    if(++cnt &gt;= ___②___)            // 空②：满40次为1s\n    {   cnt = 0;  LED = ___③___; }  // 空③：LED状态翻转\n}\nvoid main(void)\n{\n    t0_init();\n    while(1);                       // 主程序空循环，由中断完成计时\n}</pre><p class=\"subq\">（1）写出三个空格应填的内容，并写出25ms定时初值的计算过程。（3分）</p><p class=\"subq\">（2）若晶振改为6MHz，要定时25ms，初值应如何变化？（3分）</p><p class=\"subq\">（3）说明本程序中重装初值语句的作用；若删去会有什么结果？（4分）</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "mcu-essay-21",
+      "no": "21",
+      "courseId": "mcu",
+      "type": "essay",
+      "category": "程序填空题",
+      "title": "程序填空：ADC0809 / DAC0832 / 24C02 随机读",
+      "stem": "<p>某系统用ADC0809采集0～5V电压，用DAC0832输出校准电压，参数从24C02读出。</p><p class=\"subq\">（1）ADC0809的分辨率是多少？若转换结果为0x40，对应的输入电压为多少？（3分）</p><p class=\"subq\">（2）DAC0832的分辨率是多少？要输出3.75V，数字量应是多少？（3分）</p><p class=\"subq\">（3）下面是24C02随机读函数，请补全空缺，并说明读完最后一个字节后主机为什么送非应答。（4分）</p><pre class=\"code\">unsigned char at24c02_read_byte(unsigned char addr)\n{\n    unsigned char dat;\n    i2c_start();                    // 起始信号\n    i2c_write_byte(0xA0);           // 器件地址+写\n    i2c_write_byte(addr);           // 字地址\n    ___①___;                        // 空①：重复起始信号\n    i2c_write_byte(___②___);       // 空②：器件地址+读方向位\n    dat = i2c_read_byte();          // 读一个字节\n    i2c_send_ack(___③___);         // 空③：读完后送非应答\n    i2c_stop();\n    return dat;\n}</pre>",
+      "answer": "",
+      "key": false
     }
   ]
 };
