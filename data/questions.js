@@ -25,6 +25,14 @@ window.QUESTION_BANKS = {
       "desc": "30 道单选、30 道多选（答案已逐题复核）与 21 道主观题（暂无答案，待补充）。",
       "color": "#10b981",
       "count": 81
+    },
+    {
+      "id": "db",
+      "name": "数据库",
+      "subtitle": "综合大题 · SQL 与设计",
+      "desc": "12 道数据库综合大题：三级模式、E-R 图、关系规范化、SQL / 存储过程 / 触发器、事务与备份恢复；答案待补充。",
+      "color": "#a78bfa",
+      "count": 12
     }
   ],
   "questions": [
@@ -1845,6 +1853,138 @@ window.QUESTION_BANKS = {
       "category": "程序填空题",
       "title": "程序填空：ADC0809 / DAC0832 / 24C02 随机读",
       "stem": "<p>某系统用ADC0809采集0～5V电压，用DAC0832输出校准电压，参数从24C02读出。</p><p class=\"subq\">（1）ADC0809的分辨率是多少？若转换结果为0x40，对应的输入电压为多少？（3分）</p><p class=\"subq\">（2）DAC0832的分辨率是多少？要输出3.75V，数字量应是多少？（3分）</p><p class=\"subq\">（3）下面是24C02随机读函数，请补全空缺，并说明读完最后一个字节后主机为什么送非应答。（4分）</p><pre class=\"code\">unsigned char at24c02_read_byte(unsigned char addr)\n{\n    unsigned char dat;\n    i2c_start();                    // 起始信号\n    i2c_write_byte(0xA0);           // 器件地址+写\n    i2c_write_byte(addr);           // 字地址\n    ___①___;                        // 空①：重复起始信号\n    i2c_write_byte(___②___);       // 空②：器件地址+读方向位\n    dat = i2c_read_byte();          // 读一个字节\n    i2c_send_ack(___③___);         // 空③：读完后送非应答\n    i2c_stop();\n    return dat;\n}</pre>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-01",
+      "no": "01",
+      "courseId": "db",
+      "type": "essay",
+      "category": "数据库设计",
+      "title": "快递订单跟踪系统：三级模式与权限",
+      "stem": "<p>某物流公司计划开发“快递订单跟踪系统”，用于管理客户、快递员和订单信息。需求如下：客户有客户编号（唯一）、姓名、电话；快递员有工号（唯一）、姓名、所属网点；一个客户可下多个订单，一个快递员可负责多个订单，一个订单只属于一个客户并由一个快递员负责。订单需记录订单号（唯一）、寄件时间、目的地、状态。</p><p>系统采用数据库三级模式结构：在模式层定义客户表、快递员表和订单表；为客服人员创建视图，仅显示订单号、客户姓名和订单状态；数据存储在磁盘数据文件中。系统上线后，为防止数据泄露和误操作，需要对不同岗位人员进行权限控制。</p><p>请结合案例作答：</p><p class=\"subq\">（1）简述数据库三级模式结构在本案例中的具体对应对象，并说明三级模式结构带来的好处。</p><p class=\"subq\">（2）根据需求说明“订单表”应包含的主要字段，指出订单表的主码和外码，并说明外键的作用。</p><p class=\"subq\">（3）系统需为不同岗位分配权限：客服只能查询视图V_OrderInfo；网点管理员可查询、修改订单表中的状态字段。请写出创建账号、授权的SQL语句，并简述遵循最小权限原则的意义。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-02",
+      "no": "02",
+      "courseId": "db",
+      "type": "essay",
+      "category": "关系规范化",
+      "title": "采购记录表：函数依赖与 3NF 分解",
+      "stem": "<p>某餐饮连锁企业早期为方便门店管理，将食材采购与库存信息合并为一张表：</p><p>PurchaseRecord（采购单号，食材编号，食材名称，供应商编号，供应商联系人，仓库编号，仓库管理员，入库数量）</p><p>其中部分数据如表1所示。</p><p class=\"tcap\">表1 采购入库记录示例数据</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>采购单号</th><th>食材编号</th><th>食材名称</th><th>供应商编号</th><th>供应商联系人</th><th>仓库编号</th><th>仓库管理员</th><th>入库数量</th></tr></thead><tbody><tr><td>CG001</td><td>F001</td><td>冷冻牛肉</td><td>SUP01</td><td>王经理</td><td>WH01</td><td>张三</td><td>500</td></tr><tr><td>CG002</td><td>F001</td><td>冷冻牛肉</td><td>SUP01</td><td>王经理</td><td>WH01</td><td>张三</td><td>300</td></tr><tr><td>CG003</td><td>F002</td><td>新鲜蔬菜</td><td>SUP02</td><td>李经理</td><td>WH02</td><td>李四</td><td>200</td></tr><tr><td>CG004</td><td>F002</td><td>新鲜蔬菜</td><td>SUP02</td><td>李经理</td><td>WH02</td><td>李四</td><td>150</td></tr><tr><td>CG005</td><td>F003</td><td>调味品</td><td>SUP03</td><td>赵经理</td><td>WH02</td><td>李四</td><td>1000</td></tr></tbody></table></div><p>业务规则： 每个采购单号唯一；每个食材编号对应固定的食材名称；每个供应商编号对应固定的供应商联系人；每个仓库编号对应固定的仓库管理员。</p><p>随着门店数量增加，该表在更新供应商联系人或仓库管理员时经常出现异常。</p><p>请回答下列问题：</p><p class=\"subq\">（1）写出该关系PurchaseRecord的函数依赖集、候选码。</p><p class=\"subq\">（2）判断该关系是否满足3NF。若不满足，请说明其最高属于第几范式，并将其分解为满足3NF的关系模式，标出各关系的主键。</p><p class=\"subq\">（3）简述将原表分解为多个符合3NF的关系模式后，能解决哪些数据操作异常。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-03",
+      "no": "03",
+      "courseId": "db",
+      "type": "essay",
+      "category": "SQL 与编程",
+      "title": "门诊挂号数据库：视图、DML 与存储过程",
+      "stem": "<p>某医院计划建设“门诊挂号管理数据库”，用于管理患者、医生、科室与挂号信息。医院有多个科室，每个科室有多名医生，每名医生只属于一个科室；患者可多次挂号，每次挂号对应一名医生和一个科室。患者需记录患者编号（唯一）、姓名、性别、联系电话；医生需记录医生编号（唯一）、姓名、职称、所属科室；挂号需记录挂号编号（唯一）、患者编号、医生编号、科室编号、挂号时间、挂号状态（如待就诊、已完成、已取消）。系统要求：联系电话唯一；挂号状态只能取规定值；挂号表中的患者、医生、科室必须真实存在。</p><p class=\"tcap\">表1 科室表（Department）结构</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名称</th><th>数据类型</th><th>约束</th><th>注释</th></tr></thead><tbody><tr><td>DeptID</td><td>CHAR(4)</td><td>主键</td><td>科室编号</td></tr><tr><td>DeptName</td><td>VARCHAR(20)</td><td>非空、唯一</td><td>科室名称</td></tr></tbody></table></div><p class=\"tcap\">表2 医生表（Doctor）结构</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名称</th><th>数据类型</th><th>约束</th><th>注释</th></tr></thead><tbody><tr><td>DocID</td><td>CHAR(6)</td><td>主键</td><td>医生编号</td></tr><tr><td>DocName</td><td>VARCHAR(20)</td><td>非空</td><td>医生姓名</td></tr><tr><td>Title</td><td>VARCHAR(20)</td><td>无</td><td>职称</td></tr><tr><td>DeptID</td><td>CHAR(4)</td><td>非空，外键（参照Department.DeptID）</td><td>所属科室编号</td></tr></tbody></table></div><p class=\"tcap\">表3 患者表（Patient）结构</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名称</th><th>数据类型</th><th>约束</th><th>注释</th></tr></thead><tbody><tr><td>PatientID</td><td>CHAR(10)</td><td>主键</td><td>患者编号</td></tr><tr><td>PatientName</td><td>VARCHAR(20)</td><td>非空</td><td>患者姓名</td></tr><tr><td>Gender</td><td>CHAR(2)</td><td>无</td><td>性别</td></tr><tr><td>Phone</td><td>CHAR(11)</td><td>唯一</td><td>联系电话</td></tr></tbody></table></div><p class=\"tcap\">表4 挂号表（Registration）结构</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名称</th><th>数据类型</th><th>约束</th><th>注释</th></tr></thead><tbody><tr><td>RegID</td><td>CHAR(12)</td><td>主键</td><td>挂号编号</td></tr><tr><td>PatientID</td><td>CHAR(10)</td><td>非空，外键（参照Patient.PatientID）</td><td>患者编号</td></tr><tr><td>DocID</td><td>CHAR(6)</td><td>非空，外键（参照Doctor.DocID）</td><td>医生编号</td></tr><tr><td>DeptID</td><td>CHAR(4)</td><td>非空，外键（参照Department.DeptID）</td><td>科室编号</td></tr><tr><td>RegTime</td><td>DATETIME</td><td>非空</td><td>挂号时间</td></tr><tr><td>Status</td><td>VARCHAR(10)</td><td>非空，默认'待就诊'</td><td>挂号状态（如待就诊、已完成、已取消）</td></tr></tbody></table></div><p>请按要求完成以下操作，SQL语句需符合MySQL基础语法：</p><p class=\"subq\">（1）创建视图V_PendingRegistration，需显示以下信息：患者姓名、医生姓名、科室名称、挂号时间，仅包含“待就诊”状态的挂号记录。</p><p class=\"subq\">（2）向Department表插入2条数据（示例：科室编号-D01，科室名称-内科），向Doctor表插入2条数据（示例：医生编号-DOC001，医生姓名-张医生，职称-主任医师，科室编号-D01）。</p><p class=\"subq\">（3）已知挂号表Registration中挂号状态字段为Status。请写出SQL语句，将挂号编号为“REG202401”的挂号记录状态修改为“已完成”；再写出SQL语句，删除挂号状态为“已取消”且挂号时间早于2024年1月1日的挂号记录。</p><p class=\"subq\">（4）创建存储过程Proc_QueryPatientReg，要求输入参数为“患者编号（in_pid CHAR(10)）”，功能是查询该患者所有挂号记录的“医生姓名”、“科室名称”、“挂号时间”；调用存储过程Proc_QueryPatientReg，传入患者编号“P202401”，验证查询结果。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-04",
+      "no": "04",
+      "courseId": "db",
+      "type": "essay",
+      "category": "数据库设计",
+      "title": "二手交易平台：索引、约束、E-R 与权限",
+      "stem": "<p>某高校计划搭建“校园二手交易平台数据库”，用于管理用户、商品与订单信息。平台用户需记录用户编号（唯一）、昵称、手机号；商品需记录商品编号（唯一）、商品名称、价格、库存、所属用户；订单需记录订单编号（唯一）、买家用户编号、商品编号、购买数量、下单时间。平台要求：商品名称不能重复；价格和库存不能为负；订单中的购买数量不能超过商品库存；经常需要按商品名称、价格区间和下单时间查询订单。</p><p>请回答以下问题：</p><p class=\"subq\">（1）平台经常执行“按商品名称模糊查询”“按价格区间查询”“按下单时间排序”等操作。请简述索引的作用，并说明应为哪些字段建立索引、建立索引时需注意什么问题。</p><p class=\"subq\">（2）为避免订单中的购买数量超过商品库存，请说明可以通过哪两种数据库对象或机制实现该约束，并分别简述其实现思路。</p><p class=\"subq\">（3）请根据需求画出E-R图，要求仅包含两个实体（用户、商品）和一个联系（购买），联系属性为购买数量、下单时间。再将E-R图转换为关系模式，用下划线标出每个关系模式的主码。</p><p class=\"subq\">（4）平台需创建用户shop_admin（管理员）和shop_user（普通用户），均允许本地登录。请写出SQL语句：为shop_admin授予对订单表的查询、插入、修改权限；为shop_user仅授予对商品表的查询权限；并说明角色管理相比直接给单个用户授权有什么优点。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-05",
+      "no": "05",
+      "courseId": "db",
+      "type": "essay",
+      "category": "数据库设计",
+      "title": "图书借阅系统：设计阶段、SQL 安全与备份",
+      "stem": "<p>某高校图书馆启动图书借阅管理系统开发，项目组依次开展工作：首先走访图书馆馆员、学生，收集借阅业务规则与数据需求；接着完成数据模型设计，确定图书、读者、借阅三张关系表；之后选定MySQL数据库，确定字段类型、存储方案；随后建表、导入基础测试数据，上线试运行。</p><p>系统上线后的配置情况：</p><p>①全体馆员共用数据库账号lib_admin，该账号拥有所有数据表和表结构的全部权限；②借阅登记页面接收用户输入，直接拼接内容生成SQL完成借阅登记；</p><p>③数据库仅保存在服务器本地硬盘，只在期初手动导出一次备份文件，没有定期备份策略，也没有异地留存。</p><p>请结合案例作答：</p><p class=\"subq\">（1）案例中体现出了哪几个数据库设计阶段，并写出对应阶段在本案例中的工作内容。</p><p class=\"subq\">（2）业务场景：图书馆采购新书，需要录入图书信息。当前账号与授权配置存在安全风险，需对其进行改进。写出新书录入业务对应的INSERT语句，以及适配该业务的改进授权SQL语句。图书表字段：ISBN、书名、作者、出版社。</p><p class=\"subq\">（3）分析系统在SQL安全、数据备份两方面存在的问题和整改方案。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-06",
+      "no": "06",
+      "courseId": "db",
+      "type": "essay",
+      "category": "关系规范化",
+      "title": "质检记录表：三级模式与范式分解",
+      "stem": "<p>某汽车零部件质量溯源系统早期为简化开发，将质检相关信息合并为一张质检记录表中：</p><p>QualityRecord(记录号，车架号，供应商编号，供应商名称，质检员编号，质检员部门)</p><p>其中部分数据如表1所示。</p><p>业务规则：每条质检记录有唯一记录号；同一个供应商编号对应固定供应商名称；同一个质检员编号对应固定质检员部门。系统采用数据库三级模式结构：在模式层定义QualityRecord；给业务人员创建视图QR_UserView(记录号,供应商名称)；数据在磁盘按分区文件存储。随着业务量上涨，该表维护出现问题。</p><p class=\"tcap\">表1  质检简报示例数据</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>记录号</th><th>车架号</th><th>供应商编号</th><th>供应商名称</th><th>质检员编号</th><th>质检员部门</th></tr></thead><tbody><tr><td>R20250016</td><td>LHGCM82633A000002</td><td>SUP-001e</td><td>安路制动</td><td>Q01</td><td>质检一部</td></tr><tr><td>R2025002</td><td>LHGCM82633A000002</td><td>SUP-001e</td><td>安路制动</td><td>Q01</td><td>质检一部</td></tr><tr><td>R2025003</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr><tr><td>R2025004</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr><tr><td>R2025005</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr></tbody></table></div><p>请回答下列问题：</p><p class=\"subq\">（1）该系统采用数据库三级模式结构，请分别指出案例中外模式、模式、内模式对应的对象，并说明数据库设计为何要采用三级模式结构。</p><p class=\"subq\">（2）写出案例中关系QualityRecord的函数依赖集、候选码。</p><p class=\"subq\">（3）判断该关系是否满足3NF？若满足请说明理由，若不满足请写出其最高属于第几范式，并将该关系分解为满足3NF的关系模式，标出各关系主键。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-07",
+      "no": "07",
+      "courseId": "db",
+      "type": "essay",
+      "category": "数据库设计",
+      "title": "智慧停车：E-R 图、建表与视图",
+      "stem": "<p>某城市拟建设“智慧停车管理数据库”，用于管理停车场、车位、车辆和停车记录。经需求分析，得到如下信息：</p><p>①城市设有多个停车场，每个停车场有唯一的停车场编号、停车场名称和地址；</p><p>②每个停车场划分若干车位，车位编号在城市范围内唯一，需记录车位所在区域（如A区）和车位类型（标准/充电/无障碍）；一个车位只属于一个停车场；</p><p>③车辆以车牌号唯一标识，需记录品牌型号、车主姓名和联系电话；一辆车可以在不同时间停入不同车位，同一车位在不同时间也可以停放不同车辆；</p><p>④每次停车生成一条停车记录，一条记录由车位编号、车牌号和入场时间唯一确定，需记录离场时间和停车费用；车辆离场时补填离场时间并结算费用；</p><p>⑤系统需要随时查询当前仍在场的车辆。</p><p>请完成以下任务：</p><p class=\"subq\">（1）画出该系统的E-R图，标明实体、属性、联系及其类型，并标出各实体的主键。</p><p class=\"subq\">（2）将E-R图转换为关系模式，用下划线标出主键，并指出外键。</p><p class=\"subq\">（3）用SQL创建停车记录表，要求包含主键、两个外键，并保证停车费用不为负数。</p><p class=\"subq\">（4）创建视图V_InPark，查询当前仍在场车辆的车位编号、车牌号、停车场名称和入场时间。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-08",
+      "no": "08",
+      "courseId": "db",
+      "type": "essay",
+      "category": "SQL 与编程",
+      "title": "汽车质量溯源：复杂查询、触发器与事务",
+      "stem": "<p>“汽车安全质量溯源平台”的数据库asqtp已建成5张表，与本题相关的表结构如表2所示。</p><p class=\"tcap\">表2  asqtp库主要表结构</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>表名</th><th>主要字段</th></tr></thead><tbody><tr><td>supplier</td><td>supplier_id（主键），supplier_code，supplier_name，region，credit_level</td></tr><tr><td>part</td><td>part_id（主键），part_code，part_name，part_type，supplier_id（外键，主要供应商）</td></tr><tr><td>vehicle</td><td>vehicle_id（主键），vin，model_name，vehicle_status，production_date</td></tr><tr><td>inspection_record</td><td>record_id（主键），vehicle_id（外键），inspection_type，inspection_date，result，severity_level</td></tr><tr><td>vehicle_part</td><td>vp_id（主键），vehicle_id（外键），part_id（外键），supplier_id（外键），batch_no，installed_date</td></tr></tbody></table></div><p>业务说明：supplier表存储零部件供应商基础信息；part表存储零部件基础档案信息；vehicle表存储整车基础信息；inspection_record表存储车辆检测台账信息，记录检测类型、检测时间、检测结果以及缺陷严重等级；vehicle_part表存储车辆零部件装配关联信息，记录车辆、零部件、供货供应商、批次号与装配时间，支撑整车质量溯源。</p><p>现接到质量事件报告：批次号为BRK-240812A的制动片总成在使用中出现高温衰减，需要对该批次进行追溯与处置。</p><p>请完成下列任务：</p><p class=\"subq\">（1）编写一条SQL语句，查出该批次装配过的车辆的车架号（vin）、车型（model_name）和当前状态（vehicle_status）。</p><p class=\"subq\">（2）创建存储过程Proc_BatchStat，输入参数为批次号，统计该批次的装配记录数和涉及的车辆数；写出调用该存储过程的语句。</p><p class=\"subq\">（3）创建触发器Trg_InspectionUnqualified，当向inspection_record表插入一条result为“不合格”的记录时，自动把对应车辆的状态更新为“不合格”。</p><p class=\"subq\">（4）处置时需要在同一个事务中把该批次涉及的全部车辆状态更新为“不合格”，要求这些更新要么全部生效、要么全部撤销。请写出该处置的事务控制语句，并说明出现异常时如何回滚。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-09",
+      "no": "09",
+      "courseId": "db",
+      "type": "essay",
+      "category": "关系代数与三级模式",
+      "title": "机房设备借用：关系代数、SQL 与三级模式",
+      "stem": "<p>某高校机房管理员负责向师生出借设备，每借出一台设备，管理员就开一张借用单，将单号、设备编号和借用天数记入借用表LoanSlip。同一台设备归还后还可以再次借出；每次借出时都重新开一张借用单。设备科平时通过视图V_Loan按设备编号查阅这些单据。由于近几年积累的记录越来越多，调阅旧单耗时较长，管理员便在设备编号列上建立了索引，设备科仍可沿用原来的页面查询。</p><p>学期末，设备科要统计哪些设备曾被连续借用3天或更长时间，于是从借用表中调出五张单据进行核对，记录如表1所示。</p><p class=\"tcap\">表1  机房设备借用单（节选）</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>借用单号(lid)</th><th>设备编号(eid)</th><th>借用天数(days)</th></tr></thead><tbody><tr><td>101</td><td>21</td><td>2</td></tr><tr><td>102</td><td>22</td><td>5</td></tr><tr><td>103</td><td>22</td><td>3</td></tr><tr><td>104</td><td>23</td><td>4</td></tr><tr><td>105</td><td>24</td><td>NULL</td></tr></tbody></table></div><p class=\"subq\">（1）如果只报送借用天数不少于3天的设备编号，每台设备编号不重复，应该从表1中报送哪些编号？同时写出相应的关系代数表达式。</p><p class=\"subq\">（2）管理员执行下面的查询，核对借用天数不少于3天的原始单据。</p><pre class=\"code\">SELECT lid FROM LoanSlip WHERE days &gt;= 3 ORDER BY days DESC;</pre><p>根据表1，查询依次返回哪些单号？为什么查不到105号单？为防止今后漏填借用天数，days列应设置什么约束？</p><p class=\"subq\">（3）设备科使用的视图V_Loan、借用表LoanSlip和磁盘上借用单的存放方式，分别对应数据库三级模式中的哪一级？管理员建立索引后，设备科仍能使用原页面查询，这体现了哪一种数据独立性？相应调整的是哪两级模式之间的映射？</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-10",
+      "no": "10",
+      "courseId": "db",
+      "type": "essay",
+      "category": "关系规范化",
+      "title": "食堂点餐：并发读异常、子查询与 2NF→3NF",
+      "stem": "<p>某高校食堂在结账时将每张订单上的菜品逐项记入点餐明细表OrderLine，订单号oid、菜号did、菜名dname和份数num各占一列，每列只存一个不可再分的值。一张订单可以点多道菜，同一道菜无论点几份都只登记一行；在OrderLine表里，订单号和菜号的组合能唯一确定一行，并且是该表唯一的候选码。菜单按菜号管理：每个菜号对应一个菜名；菜品改名时仍沿用原来的菜号，只更新菜名。</p><p>月底对账时，收银员发现一道改过名字的菜在销量报表中出现了两次，改名前后的销量分别算在了旧菜名和新菜名下。为了核实这道菜一共卖出多少份，收银员按菜号逐笔核对订单时，第一次查询看到其中一笔明细的份数为7份。</p><p>窗口人员随后把这笔明细的份数更正为9份并提交，收银员在自己的事务结束前再次查询同一笔明细时，看到的份数已经变成了9份。</p><p class=\"subq\">（1）收银员两次读到的份数为什么不同？这属于哪一种事务并发读异常类型？</p><p class=\"subq\">（2）窗口人员要核对12号菜品的销量。要求按照订单号降序列出该菜品的订单号、每单份数和总份数，总份数用子查询计算，请写出对应的SQL语句。当网页端接收用户输入的菜号时，使用参数绑定可以防范哪种安全风险？</p><p class=\"subq\">（3）从菜名重复保存的问题看，OrderLine是否满足第二范式？请结合候选码说明理由。根据题目中给出的函数依赖，把它分成符合第三范式的菜品表和点餐明细表，写出各表的关系模式、主键以及两表之间的外键。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-11",
+      "no": "11",
+      "courseId": "db",
+      "type": "essay",
+      "category": "SQL 与编程",
+      "title": "打印订单：E-R 图、建表、视图与分组统计",
+      "stem": "<p>某高校拟建立校内打印订单管理系统，用于登记订单和核对收费。打印店表PrintShop包含店号sid、店名sname和每页单价price，其中店号sid作为打印店表主键。各店单价可不同，同一家店本学期内单价固定。</p><p>每笔订单只由一家店承接，一家店可承接多笔订单。订单表PrintOrder包含订单号oid、店号sid和打印页数pages，其中oid作为订单表主键；sid为外键，指向打印店表PrintShop；三项均为必填整数，且pages必须大于0。收费员只复核订单金额不少于20元的订单，并按店号sid汇总。</p><p class=\"subq\">（1）画出打印店与订单的E-R图，标出主键和联系类型。然后将E-R图转换为关系模式，用下划线标出各表的主键，并写出订单表的外键及其引用的表名和字段名。</p><p class=\"subq\">（2）打印店表PrintShop已建好，主键sid为INT类型。请使用SQL语句创建订单表PrintOrder，写明字段类型和题干给出的约束。</p><p class=\"subq\">（3）请写出创建视图V_PrintBill的SQL语句：按店号连接订单表PrintOrder和打印店表PrintShop，只显示金额不少于20元的订单，其中PrintOrder可用别名o，PrintShop可用别名s。视图需要列出订单号、店号、店名和订单金额，金额为打印页数乘每页单价，列别名为amount。</p><p class=\"subq\">（4）写两条SQL语句。第一条：从视图 V_PrintBill 中按店号进行分组统计，输出店号、订单总数以及金额总和。第二条请先判断每笔订单的下单日期应记在PrintShop还是PrintOrder中，然后在选定的表中添加可为空的DATE列order_date。</p>",
+      "answer": "",
+      "key": false
+    },
+    {
+      "id": "db-12",
+      "no": "12",
+      "courseId": "db",
+      "type": "essay",
+      "category": "事务与备份恢复",
+      "title": "志愿者报名：事务、存储过程、触发器与恢复",
+      "stem": "<p>迎新工作开始前，学校通过志愿者报名系统编制各服务组的名单。学校设有1号、2号和3号服务组，其中2号为咨询组，各组名称不超过30个字符。每名志愿者只能参加一个组。老师按组核对名单和人数，漏登记的学生可以补报名。咨询组每成功新增一条报名记录，系统就生成一条登记日志，便于核对新成员的报名时间。</p><p>服务组、志愿者报名和登记日志分别保存在Team、Volunteer和SignLog表中，表结构见表1至表3，均支持事务。管理员在周一上午9:00和11:00分别做了完整备份，在9:00的备份中，502号志愿者在1组，508号志愿者尚未有人报名。</p><p class=\"tcap\">表1  服务组表Team</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>约束或说明</th></tr></thead><tbody><tr><td>tid</td><td>组号</td><td>INT型主键，每个组的组号唯一</td></tr><tr><td>tname</td><td>组名</td><td>组名不能重复，最多30个字符</td></tr></tbody></table></div><p class=\"tcap\">表2  志愿者报名表Volunteer</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>约束或说明</th></tr></thead><tbody><tr><td>vid</td><td>志愿者编号</td><td>主键，每名志愿者的编号唯一</td></tr><tr><td>vname</td><td>志愿者姓名</td><td>—</td></tr><tr><td>tid</td><td>所属组号</td><td>外键，引用服务组表Team的tid列</td></tr></tbody></table></div><p class=\"tcap\">表3  登记日志表SignLog</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>记录内容</th></tr></thead><tbody><tr><td>vid</td><td>志愿者编号</td><td>本次报名的志愿者编号</td></tr><tr><td>tid</td><td>所属组号</td><td>本次报名所属服务组的组号</td></tr><tr><td>reg_time</td><td>登记时间</td><td>报名成功时的系统时间</td></tr></tbody></table></div><p class=\"subq\">（1）9:10，老师把502号志愿者从1组误调到3组，提交前发现调错了。请写出调组前开启事务和发现错误后撤销改动的命令，并写出撤销后该志愿者的组号。</p><p class=\"subq\">（2）写一条SQL语句，查询“咨询组”的组号。然后创建存储过程P_ListGroup，输入组号，按编号升序列出该组志愿者的编号和姓名，并另行返回该组人数。</p><p class=\"subq\">（3）补充登记新成员时，老师把一名志愿者的组号填成了9，这条报名记录能否保存？请说明理由。然后创建触发器Trg_Sign，在Volunteer成功插入报名记录后判断其组号，若属于咨询组，将志愿者编号、组号和当前系统时间写入SignLog。</p><p class=\"subq\">（4）上午10:00，老师误删了一批报名记录并提交。现要把报名数据库恢复到当天9:00。应使用哪份备份，怎样还原？恢复后，从Volunteer表查询502号和508号志愿者的编号及组号，写出SQL语句和预期结果。</p>",
       "answer": "",
       "key": false
     }
