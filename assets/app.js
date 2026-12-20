@@ -94,6 +94,7 @@
     onlyWrong: false,
     answersShown: false,
     answerOverrides: load('answerOverrides', {}),
+    attempts: load('attempts', {}),
     wrong: new Set(load('wrong', [])),
     mastered: new Set(load('mastered', [])),
     notes: load('notes', {}),
@@ -176,6 +177,16 @@
   }
   function answerVisible(q) {
     return state.answerOverrides[q.id] === undefined ? state.answersShown : !!state.answerOverrides[q.id];
+  }
+  function answerLetters(q) {
+    const plain = String(q.answer || '').replace(/<[^>]+>/g, '');
+    return new Set((plain.match(/[A-H]/g) || []));
+  }
+  function gradeAttempt(q, selected) {
+    const correctSet = answerLetters(q);
+    const sel = new Set(selected || []);
+    const correct = sel.size > 0 && sel.size === correctSet.size && Array.from(sel).every((L) => correctSet.has(L));
+    return { correct, correctSet };
   }
 
   /* ---------- rendering: shell ---------- */
@@ -448,7 +459,49 @@
     const visible = answerVisible(q);
     const note = state.notes[q.id] || '';
     const type = TYPES[q.type] || TYPES.essay;
+    const hasOptions = (q.options || []).length > 0;
+    const isChoice = (q.type === 'single' || q.type === 'multiple') && hasOptions;
     const options = (q.options || []).map((o, i) => `<li class="option"><i>${String.fromCharCode(65 + i)}.</i><span>${esc(o)}</span></li>`).join('');
+    let choiceHtml = '';
+    if (isChoice) {
+      const at = state.attempts[q.id] || null;
+      const selected = new Set(at ? (at.selected || []) : []);
+      const submitted = !!(at && at.submitted);
+      const graded = submitted ? gradeAttempt(q, Array.from(selected)) : null;
+      const correctSet = answerLetters(q);
+      const locked = submitted && q.type !== 'single';
+      const optHtml = (q.options || []).map((o, i) => {
+        const L = String.fromCharCode(65 + i);
+        const cls = ['option'];
+        if (selected.has(L)) cls.push('selected');
+        let mark = '';
+        if (submitted) {
+          if (correctSet.has(L)) {
+            if (selected.has(L) || q.type !== 'multiple') { cls.push('correct'); mark = '<em class="opt-mark">✓</em>'; }
+            else { cls.push('missed'); mark = '<em class="opt-mark">漏</em>'; }
+          } else if (selected.has(L)) { cls.push('wrong'); mark = '<em class="opt-mark">✗</em>'; }
+          else cls.push('dim');
+        }
+        return `<button type="button" class="${cls.join(' ')}${locked ? ' locked' : ''}" data-act="pick-option" data-id="${esc(q.id)}" data-letter="${L}" aria-pressed="${selected.has(L)}"${locked ? ' aria-disabled="true"' : ''}><i>${L}</i><span>${esc(o)}</span>${mark}</button>`;
+      }).join('');
+      const hint = submitted ? '' : `<div class="choice-hint">${q.type === 'multiple' ? '多选题：点击选项可多选，选好后点「提交答案」' : '单选题：点击选项作答'}</div>`;
+      let feedback = '';
+      if (submitted && graded) {
+        const rightText = Array.from(correctSet).sort().join('、') || '—';
+        const selectedAllCorrect = selected.size > 0 && Array.from(selected).every((L) => correctSet.has(L));
+        const missed = !graded.correct && selectedAllCorrect && selected.size < correctSet.size;
+        feedback = graded.correct
+          ? `<div class="answer-feedback ok">${svg('check')}<span>回答正确</span></div>`
+          : `<div class="answer-feedback bad">${svg('close')}<span>${missed ? '少选了' : '回答错误'}，正确答案：${esc(rightText)}</span></div>`;
+      }
+      let actions = '';
+      if (q.type === 'multiple' && !submitted) {
+        actions = `<div class="choice-actions"><button type="button" class="btn btn-sm btn-primary" data-act="submit-answer" data-id="${esc(q.id)}"${selected.size ? '' : ' disabled'}>提交答案${selected.size ? '（已选 ' + selected.size + ' 项）' : ''}</button></div>`;
+      } else if (submitted) {
+        actions = `<div class="choice-actions"><button type="button" class="btn btn-sm" data-act="reset-attempt" data-id="${esc(q.id)}">重做</button></div>`;
+      }
+      choiceHtml = `<div class="choice-box">${hint}<div class="options">${optHtml}</div>${feedback}${actions}</div>`;
+    }
     return `<article class="qcard ${key ? 'key' : ''} ${wrong ? 'wrong' : ''} ${master ? 'mastered' : ''}" data-qid="${esc(q.id)}">
       <div class="qhead">
         <div class="qno">${esc(q.no || '·')}</div>
@@ -468,7 +521,8 @@
       </div>
       <div class="qbody">
         ${q.title ? `<div class="qtitle">${esc(q.title)}</div>` : ''}
-        <div class="qstem">${rich(q, 'stem')}${options ? `<ul class="options">${options}</ul>` : ''}</div>
+        <div class="qstem">${rich(q, 'stem')}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
+        ${choiceHtml}
         <div class="answer-panel ${visible ? 'show' : ''}">
           <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '点击隐藏' : '点击展开'}</span></button>
           <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}</div>
@@ -534,6 +588,49 @@
       toggleSet(state.mastered, id, 'mastered');
       render();
       toast(state.mastered.has(id) ? '已标记掌握' : '已取消掌握标记');
+    } else if (act === 'pick-option' && id) {
+      const q = getQ(id);
+      if (!q) return;
+      const L = el.dataset.letter;
+      const prev = state.attempts[id] || { selected: [], submitted: false };
+      if (prev.submitted && q.type !== 'single') return;
+      if (q.type === 'single') {
+        const res = gradeAttempt(q, [L]);
+        state.attempts[id] = { selected: [L], submitted: true, correct: res.correct };
+        save('attempts', state.attempts);
+        if (!res.correct && !state.wrong.has(id)) {
+          state.wrong.add(id); save('wrong', Array.from(state.wrong));
+          toast('回答错误，已加入错题本');
+        } else {
+          toast(res.correct ? '回答正确' : '回答错误');
+        }
+        render();
+      } else {
+        const sel = new Set(prev.selected || []);
+        if (sel.has(L)) sel.delete(L); else sel.add(L);
+        state.attempts[id] = { selected: Array.from(sel).sort(), submitted: false };
+        save('attempts', state.attempts);
+        render();
+      }
+    } else if (act === 'submit-answer' && id) {
+      const q = getQ(id);
+      if (!q) return;
+      const at = state.attempts[id];
+      if (!at || !at.selected || !at.selected.length) { toast('请先选择选项'); return; }
+      const res = gradeAttempt(q, at.selected);
+      state.attempts[id] = { selected: at.selected.slice(), submitted: true, correct: res.correct };
+      save('attempts', state.attempts);
+      if (!res.correct && !state.wrong.has(id)) {
+        state.wrong.add(id); save('wrong', Array.from(state.wrong));
+        toast('回答错误，已加入错题本');
+      } else {
+        toast(res.correct ? '回答正确' : '回答错误');
+      }
+      render();
+    } else if (act === 'reset-attempt' && id) {
+      delete state.attempts[id];
+      save('attempts', state.attempts);
+      render();
     } else if (act === 'toggle-note' && id) {
       const box = document.querySelector('[data-notebox="' + CSS.escape(id) + '"]');
       if (box) { box.classList.toggle('show'); const ta = box.querySelector('textarea'); if (box.classList.contains('show')) ta.focus(); }
@@ -600,7 +697,7 @@
       courses: courses(), questions: BANKS.questions,
       custom: state.custom, wrong: Array.from(state.wrong),
       mastered: Array.from(state.mastered), notes: state.notes,
-      answerOverrides: state.answerOverrides, theme: state.theme
+      answerOverrides: state.answerOverrides, attempts: state.attempts, theme: state.theme
     }, null, 2));
     toast('完整备份已导出');
   }
@@ -640,11 +737,13 @@
       if (Array.isArray(data.mastered)) data.mastered.forEach((id) => state.mastered.add(id));
       if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
       if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
+      if (data.attempts && typeof data.attempts === 'object') Object.assign(state.attempts, data.attempts);
       if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
     } else { toast('未识别的导入格式'); return; }
     save('custom', state.custom); save('wrong', Array.from(state.wrong));
     save('mastered', Array.from(state.mastered)); save('notes', state.notes);
-    save('answerOverrides', state.answerOverrides); save('theme', state.theme);
+    save('answerOverrides', state.answerOverrides); save('attempts', state.attempts);
+    save('theme', state.theme);
     closeModal(); render();
     toast(added ? '导入成功，新增 ' + added + ' 道题' : '导入成功，已同步进度与标记');
   }
