@@ -29,10 +29,10 @@ window.QUESTION_BANKS = {
     {
       "id": "db",
       "name": "数据库",
-      "subtitle": "综合大题 · SQL 与设计",
-      "desc": "12 道数据库综合大题：三级模式、E-R 图、关系规范化、SQL / 存储过程 / 触发器、事务与备份恢复；答案待补充。",
+      "subtitle": "单选多选 · 综合大题",
+      "desc": "40 道单选、30 道多选（答案已校对）与 12 道综合大题（答案待补充）：三级模式、E-R 图、关系规范化、SQL 与数据库对象、事务与备份恢复。",
       "color": "#a78bfa",
-      "count": 12
+      "count": 82
     }
   ],
   "questions": [
@@ -1857,11 +1857,1126 @@ window.QUESTION_BANKS = {
       "key": false
     },
     {
+      "id": "db-single-01",
+      "no": "01",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>下列关于数据库系统与文件系统区别的说法，错误的是（　　）。</p>",
+      "options": [
+        "数据库系统通常由DBMS统一管理数据，文件系统更多依赖用户或操作系统管理文件",
+        "数据库系统更有利于减少数据冗余，文件系统容易产生重复数据",
+        "数据库系统可实现较好的数据共享和并发控制，文件系统共享能力相对较弱",
+        "数据库系统与文件系统在数据独立性、共享性和冗余控制方面完全相同"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-02",
+      "no": "02",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>在关系数据库基本概念中，关系中一行数据称为（　　）。</p>",
+      "options": [
+        "属性",
+        "域",
+        "元组",
+        "关系模式"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-03",
+      "no": "03",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>下列关于表、视图和索引的操作，说法正确的是（　　）。</p>",
+      "options": [
+        "删除视图会同时删除其所依赖的基本表中的全部数据",
+        "修改表中字段类型时，应确保原有数据能够转换为新类型",
+        "索引创建后不会随表数据变化而维护，因此查询时总是失效",
+        "同一个表只能建立一个视图，不能建立多个不同用途的视图"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-04",
+      "no": "04",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，创建数据表时，若希望某个字段在插入数据时必须填写（不允许为空），应使用的约束是（　　）。</p>",
+      "options": [
+        "UNIQUE",
+        "PRIMARY KEY",
+        "NOT NULL",
+        "FOREIGN KEY"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-05",
+      "no": "05",
+      "courseId": "db",
+      "type": "single",
+      "category": "数据库设计",
+      "stem": "<p>在数据库设计过程中，将E-R图转换为关系模式属于（　　）。</p>",
+      "options": [
+        "需求分析阶段",
+        "概念结构设计阶段",
+        "逻辑结构设计阶段",
+        "物理结构设计阶段"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-06",
+      "no": "06",
+      "courseId": "db",
+      "type": "single",
+      "category": "数据库设计",
+      "stem": "<p>在学生表的姓名列上建立普通索引，主要目的是（　　）。</p>",
+      "options": [
+        "增加学生人数",
+        "保证姓名不重复",
+        "自动修改姓名",
+        "加快按姓名查询"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-07",
+      "no": "07",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>将“联系电话”一列中的多个号码拆开存放，使每个属性值只含一个电话号码。这符合（　　）对属性值的要求。</p>",
+      "options": [
+        "第一范式",
+        "第二范式",
+        "第三范式",
+        "BCNF"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-08",
+      "no": "08",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>部门表记录部门号、部门名和地址。每个部门号只对应一个部门名，不同部门可以同名。下列函数依赖一定成立的是（　　）。</p>",
+      "options": [
+        "部门名→部门号",
+        "部门号→部门名",
+        "地址→部门号",
+        "部门名→地址"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-09",
+      "no": "09",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>管理员要给已有账号授予一张表的查询权限，应使用（　　）语句。</p>",
+      "options": [
+        "GRANT",
+        "CREATE USER",
+        "COMMIT",
+        "REVOKE"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-10",
+      "no": "10",
+      "courseId": "db",
+      "type": "single",
+      "category": "事务、安全与运维",
+      "stem": "<p>管理员用备份文件和日志找回误删的表和数据，这项操作称为（　　）。</p>",
+      "options": [
+        "数据转储",
+        "数据恢复",
+        "并发控制",
+        "安全性控制"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-11",
+      "no": "11",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>数据模型通常由三部分组成，即（　　）。</p>",
+      "options": [
+        "概念模型、逻辑模型和物理模型",
+        "模式、外模式和内模式",
+        "数据结构、数据操作和完整性约束",
+        "实体、属性和联系"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-12",
+      "no": "12",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>设关系R有4个元组、3个属性，关系S有5个元组、2个属性，则R×S的元组数和属性数分别是（　　）。</p>",
+      "options": [
+        "20，5",
+        "9，5",
+        "20，6",
+        "15，5"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-13",
+      "no": "13",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>设学生表Student的主码为Sno，选课表SC的主码为（Sno,Cno），SC.Sno是参照Student.Sno的外码。现向SC表插入Sno＝'S999'（Student中无此学号）的记录，违反的是（　　）。</p>",
+      "options": [
+        "实体完整性",
+        "用户定义完整性",
+        "域完整性",
+        "参照完整性"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-14",
+      "no": "14",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>设SC表共有12行记录，其中score列有3行的值为NULL。执行语句 SELECT COUNT(*), COUNT(score) FROM SC;后，返回的两个值依次是（　　）。</p>",
+      "options": [
+        "12，12",
+        "12，9",
+        "9，9",
+        "9，12"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-15",
+      "no": "15",
+      "courseId": "db",
+      "type": "single",
+      "category": "数据库设计",
+      "stem": "<p>将E-R图转换为关系模式时，若两实体型之间为m:n联系且联系带有属性，正确的处理方法是（　　）。</p>",
+      "options": [
+        "把联系转换为独立的关系模式，其属性由两端实体的主码和联系自身的属性组成，主码为两端实体主码的组合",
+        "把联系属性并入任意一端实体所对应的关系模式",
+        "在两端实体所对应的关系模式中分别加入对方的主码作为外码",
+        "取消该联系，只保留两个实体所对应的关系模式"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-16",
+      "no": "16",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>下列关于数据库规范化理论的描述，错误的是（　　）。</p>",
+      "options": [
+        "1NF要求每个属性都是不可再分的原子值",
+        "满足2NF的关系一定满足1NF",
+        "3NF要求消除非主属性对主键的传递函数依赖",
+        "范式等级越高，关系模式的数量一定越少"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-17",
+      "no": "17",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，若需创建一个可接收参数并返回单个值的数据库对象，应使用（　　）。</p>",
+      "options": [
+        "CREATE PROCEDURE",
+        "CREATE FUNCTION",
+        "CREATE TRIGGER",
+        "CREATE VIEW"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-18",
+      "no": "18",
+      "courseId": "db",
+      "type": "single",
+      "category": "事务、安全与运维",
+      "stem": "<p>下列关于数据库安全机制的描述，正确的是（　　）。</p>",
+      "options": [
+        "数据库授权后权限永远不能修改或回收",
+        "数据库审计可记录用户登录及数据操作行为，便于安全追溯",
+        "数据加密只能保护传输中的数据，不能保护存储数据",
+        "使用角色管理权限一定比直接给用户授权更复杂"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-19",
+      "no": "19",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，下列关于视图（View）的说法，正确的是（　　）。</p>",
+      "options": [
+        "视图是一张虚拟表，其数据并不实际存储在数据库中，而是由查询定义动态生成",
+        "视图一旦创建，就会把基本表中的数据复制一份单独保存",
+        "视图不能基于多个表进行创建，只能基于单张表创建",
+        "对视图进行更新操作时，一定会直接修改视图自身存储的数据"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-20",
+      "no": "20",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，要删除表exam中名为idx_score的索引，正确语句是（　　）。</p>",
+      "options": [
+        "DROP INDEX idx_score;",
+        "DROP INDEX idx_score ON exam;",
+        "DELETE INDEX idx_score ON exam;",
+        "REMOVE INDEX idx_score;"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-21",
+      "no": "21",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，下列约束中既能保证字段取值唯一、又能保证取值不为空的一组是（　　）。</p>",
+      "options": [
+        "仅UNIQUE 约束",
+        "仅NOT NULL约束",
+        "UNIQUE与NOT NULL约束",
+        "CHECK约束"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-22",
+      "no": "22",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，视图的定义信息保存在（　　）中。</p>",
+      "options": [
+        "视图所依赖的基本表",
+        "数据字典",
+        "独立的视图数据文件",
+        "内存临时表"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-23",
+      "no": "23",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>关系模式R(A,B,C,D)中，(A,B)→C、(A,B)→D，且A↛C、B↛C，则C对候选键(A,B)是（　　）。</p>",
+      "options": [
+        "完全函数依赖",
+        "部分函数依赖",
+        "传递函数依赖",
+        "平凡函数依赖"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-24",
+      "no": "24",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，调用已创建的存储过程应使用的语句是（　　）。</p>",
+      "options": [
+        "CALL",
+        "EXEC",
+        "RUN",
+        "INVOKE"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-25",
+      "no": "25",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，收回已授予用户的权限应使用的语句是（　　）。</p>",
+      "options": [
+        "GRANT",
+        "REVOKE",
+        "DROP USER",
+        "ALTER USER"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-26",
+      "no": "26",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>下列软件中，专门用于管理数据库的是（　　）。</p>",
+      "options": [
+        "数据库管理系统",
+        "操作系统",
+        "数据库应用系统",
+        "数据仓库"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-27",
+      "no": "27",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>将商品资料存放在由行和列组成的表中，采用的数据模型是（　　）。</p>",
+      "options": [
+        "层次模型",
+        "关系模型",
+        "网状模型",
+        "面向对象模型"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-28",
+      "no": "28",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>已知教师关系含工号、姓名和所在系。若结果中只保留姓名列，应使用（　　）运算。</p>",
+      "options": [
+        "并",
+        "选择",
+        "投影",
+        "差"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-29",
+      "no": "29",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>职工表以工号为主键，在表中已有101号职工的情况下，再插入一条工号为101的记录，违反了（　　）。</p>",
+      "options": [
+        "用户定义的完整性",
+        "参照完整性",
+        "数据独立性",
+        "实体完整性"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-30",
+      "no": "30",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>MySQL中，若要修改一个已经存在的视图的定义，应使用的标准语句是（　　）。</p>",
+      "options": [
+        "UPDATE VIEW",
+        "MODIFY VIEW",
+        "ALTER VIEW",
+        "CHANGE VIEW"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-31",
+      "no": "31",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>下列关于数据库系统的说法中，错误的是（　　）。</p>",
+      "options": [
+        "数据库系统可以实现数据共享",
+        "数据库系统减少了数据冗余",
+        "数据库系统中数据的逻辑结构和物理结构必须一致",
+        "数据库系统由数据库、数据库管理系统和数据库应用程序组成"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-32",
+      "no": "32",
+      "courseId": "db",
+      "type": "single",
+      "category": "基础概念与三级模式",
+      "stem": "<p>数据库发展历程中，最早出现的数据模型是（　　）。</p>",
+      "options": [
+        "关系模型",
+        "层次模型",
+        "网状模型",
+        "面向对象模型"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-33",
+      "no": "33",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>关系代数中，从关系中选取满足给定条件记录的操作是（　　）。</p>",
+      "options": [
+        "投影",
+        "选择",
+        "连接",
+        "笛卡尔积"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-34",
+      "no": "34",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>MySQL中，修改数据表结构的关键字是（　　）。</p>",
+      "options": [
+        "ALTER TABLE",
+        "MODIFY TABLE",
+        "UPDATE TABLE",
+        "CHANGE TABLE"
+      ],
+      "answer": "<p>A</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-35",
+      "no": "35",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>下列关于数据库对象的管理，说法正确的是（　　）。</p>",
+      "options": [
+        "数据库对象一旦创建，就无法修改其结构",
+        "视图是一种虚拟表，其数据来源于一个或多个基本表",
+        "索引的创建和删除会影响数据表中的数据内容",
+        "存储过程不能带有参数"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-36",
+      "no": "36",
+      "courseId": "db",
+      "type": "single",
+      "category": "关系模型与规范化",
+      "stem": "<p>下列关于第一范式（1NF）的描述，正确的是（　　）。</p>",
+      "options": [
+        "1NF要求消除非主属性对主键的部分函数依赖",
+        "只要关系中的属性都是原子值，就满足1NF",
+        "1NF是规范化的最低要求，所有关系数据库都满足",
+        "1NF要求消除传递函数依赖"
+      ],
+      "answer": "<p>B</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-37",
+      "no": "37",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>编写MySQL存储过程时，处理异常的关键字是（　　）。</p>",
+      "options": [
+        "TRY...CATCH",
+        "BEGIN...EXCEPTION",
+        "DECLARE EXIT HANDLER",
+        "IF ERROR THEN"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-38",
+      "no": "38",
+      "courseId": "db",
+      "type": "single",
+      "category": "事务、安全与运维",
+      "stem": "<p>关于SQL注入攻击的防范措施，错误的是（　　）。</p>",
+      "options": [
+        "使用参数化查询（预处理语句）代替字符串拼接",
+        "对用户输入的参数进行严格的格式和长度校验",
+        "仅授予应用程序账号“查询”权限，无修改、删除权限",
+        "关闭数据库的日志功能，避免攻击痕迹被记录"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-39",
+      "no": "39",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，执行以下INSERT和DELETE语句，错误的是（　　）。</p>",
+      "options": [
+        "INSERT INTO student (sno, sname) VALUES ('2025001', '张三'),('2025002','李四');",
+        "DELETE FROM user LIMIT 10 OFFSET 5 ;",
+        "INSERT INTO student SET sno='2025003', sname='王五', age=20;",
+        "DELETE * FROM user WHERE create_time < '2023-01-01';"
+      ],
+      "answer": "<p>D</p>",
+      "key": false
+    },
+    {
+      "id": "db-single-40",
+      "no": "40",
+      "courseId": "db",
+      "type": "single",
+      "category": "SQL 与编程",
+      "stem": "<p>下列关于视图的说法，错误的是（　　）。</p>",
+      "options": [
+        "视图是虚拟表，不存储实际数据",
+        "通过视图可以简化数据查询操作",
+        "对视图的修改一定会影响基表数据",
+        "可以基于多个基表创建视图"
+      ],
+      "answer": "<p>C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-01",
+      "no": "01",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "基础概念与三级模式",
+      "stem": "<p>学生和教务员使用同一个数据库。学生只能查看本人成绩，教务员可以查看全班成绩。关于这个系统，下列说法正确的有（　　）。</p>",
+      "options": [
+        "两类用户可使用不同的外模式",
+        "两类用户必须对应不同的内模式",
+        "成绩可由同一个DBMS管理",
+        "两类用户直接读取底层数据文件"
+      ],
+      "answer": "<p>A、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-02",
+      "no": "02",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>商品表以商品号为主键，允许不同商品同名，也允许多个商品属于同一类别。下列操作符合要求的有（　　）。</p>",
+      "options": [
+        "插入商品号为NULL的记录",
+        "为两个不同商品登记相同的名称",
+        "用已有商品号登记另一件商品",
+        "为不同商品登记相同的类别"
+      ],
+      "answer": "<p>B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-03",
+      "no": "03",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>创建员工表时，要求工号eid不能为空，也不能重复。为了分别满足这两项要求，定义eid列时应使用的约束有（　　）。</p>",
+      "options": [
+        "NOT NULL",
+        "DEFAULT NULL",
+        "UNIQUE",
+        "CHECK (eid IS NULL)"
+      ],
+      "answer": "<p>A、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-04",
+      "no": "04",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>库存表中以商品号为主键。现在需更正12号商品的库存量并且删除19号商品的记录，下列做法中，能正确实现上述需求的有（　　）。</p>",
+      "options": [
+        "用ALTER修改12号商品的库存量",
+        "用DELETE删除19号商品的记录",
+        "用DROP删除19号商品的记录",
+        "用UPDATE修改12号商品的库存量"
+      ],
+      "answer": "<p>B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-05",
+      "no": "05",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>销售明细表中包含门店号shop_id和销售额amount。在按门店号分组汇总销售额并且只显示总额超过1000元门店的查询中，下列子句或表达式使用正确的有（　　）。</p>",
+      "options": [
+        "GROUP BY shop_id",
+        "SUM(amount)",
+        "WHERE SUM(amount) > 1000",
+        "HAVING SUM(amount) > 1000"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-06",
+      "no": "06",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>下面属于SQL DDL（数据定义语言）命令的有（　　）</p>",
+      "options": [
+        "CREATE",
+        "ALTER",
+        "DROP",
+        "UPDATE"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-07",
+      "no": "07",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>关于SQL查询语句中WHERE和HAVING，说法正确的有（　　）</p>",
+      "options": [
+        "WHERE在分组之前筛选原始元组",
+        "HAVING可以使用聚合函数作为条件",
+        "WHERE子句中允许使用SUM()聚合函数",
+        "HAVING配合GROUP BY分组使用"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-08",
+      "no": "08",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中为字段选择合适的数据类型时，下列说法正确的有（　　）。</p>",
+      "options": [
+        "对于已知长度的编号（如手机号、身份证号），优先使用CHAR类型比使用INT或 VARCHAR更合适",
+        "在设计表结构时，如果某列的取值只能在固定的几个选项中选择（如“男”、“女”），可以考虑使用ENUM类型",
+        "对于长度变化较大的文本数据，应尽量使用VARCHAR而不是CHAR，以节省存储空间",
+        "在能表示业务需求范围的前提下，应尽量选择占用存储空间较小的数据类型（如能用 TINYINT不用INT），以提高存储效率和查询速度"
+      ],
+      "answer": "<p>A、B、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-09",
+      "no": "09",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "事务、安全与运维",
+      "stem": "<p>下列关于数据库安全机制的说法，正确的有（　　）。</p>",
+      "options": [
+        "数据库授权后，权限可以根据需要进行修改或回收",
+        "数据库审计可记录用户登录及数据操作行为，便于安全追溯",
+        "数据加密既可保护传输中的数据，也可保护存储中的数据",
+        "使用角色管理权限通常有利于简化权限配置"
+      ],
+      "answer": "<p>A、B、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-10",
+      "no": "10",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>关于外连接，描述正确的有（　　）。</p>",
+      "options": [
+        "左外连接保留左表全部元组",
+        "右外连接会舍弃右表不满足条件的元组",
+        "不满足连接条件的位置填充NULL",
+        "外连接可以实现“查询没有对应匹配记录”的业务"
+      ],
+      "answer": "<p>A、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-11",
+      "no": "11",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "基础概念与三级模式",
+      "stem": "<p>下列属于数据库管理系统（DBMS）主要功能的有（　　）。</p>",
+      "options": [
+        "数据定义",
+        "数据操纵",
+        "将高级语言源程序编译为目标代码",
+        "并发控制与故障恢复"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-12",
+      "no": "12",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>在MySQL中，下列语句属于数据定义语言（DDL）的有（　　）。</p>",
+      "options": [
+        "CREATE TABLE",
+        "ALTER TABLE",
+        "UPDATE",
+        "DROP VIEW"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-13",
+      "no": "13",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>关于关系代数运算，下列说法正确的有（　　）。</p>",
+      "options": [
+        "并运算只要求两个关系的属性个数相同，不要求对应属性来自同一个域",
+        "投影运算将减少结果关系的属性个数，元组个数也可能减少",
+        "选择运算按给定条件筛选元组，结果关系的属性个数与原来相同",
+        "自然连接要求两个关系中进行比较的分量是相同的属性组，并在结果中去掉重复的属性"
+      ],
+      "answer": "<p>B、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-14",
+      "no": "14",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>下列关于关系模型的叙述，正确的有（　　）。</p>",
+      "options": [
+        "关系模型用二维表表示实体以及实体之间的联系",
+        "关系的任意两个元组不能完全相同",
+        "关系中属性的次序可以交换，交换后关系的含义不变",
+        "关系中的属性可以再分解为更小的数据项，即允许“表中套表”"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-15",
+      "no": "15",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "数据库设计",
+      "stem": "<p>在MySQL8.0（InnoDB存储引擎）中，为vehicle表（vin为车架号，model_name为车型名称）建立联合索引idx_vin_model(vin,model_name)，下列说法正确的有（　　）。</p>",
+      "options": [
+        "该索引可以支持WHERE vin = 'LHGCM82633A000002'这样的等值查询",
+        "该索引可以支持仅以model_name为条件的查询，并利用索引完成过滤",
+        "若查询只需返回vin与model_name两列，则可利用该索引实现覆盖索引，避免回表",
+        "该索引的叶子结点存放整行数据，因此查询其他列时不需要回表"
+      ],
+      "answer": "<p>A、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-16",
+      "no": "16",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "数据库设计",
+      "stem": "<p>职工表常以部门号为条件进行数据检索，且同一部门有多名职工。为了提高查询效率，同时满足查阅人员只能查看工号和姓名的数据安全要求，下列做法合适的有（　　）。</p>",
+      "options": [
+        "在部门号列建立普通索引",
+        "为查阅人员建立只含工号、姓名的视图",
+        "在部门号列建立唯一索引",
+        "建好视图后删除职工表"
+      ],
+      "answer": "<p>A、B</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-17",
+      "no": "17",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "数据库设计",
+      "stem": "<p>绘制教学楼与教室的E-R图时，已知一座教学楼有多间教室，每间教室只属于一座教学楼。关于该E-R图的画法及联系类型，下列表述正确的有（　　）。</p>",
+      "options": [
+        "把教学楼和教室分别画成实体",
+        "把两者之间的联系标成一对一",
+        "用菱形表示两者之间的联系",
+        "把楼名标成联系类型"
+      ],
+      "answer": "<p>A、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-18",
+      "no": "18",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>职工表包含工号和姓名等属性，已知每名职工的工号唯一，但不同职工可能同名。关于该表的函数依赖与候选码，下列说法正确的有（　　）。</p>",
+      "options": [
+        "工号→姓名成立",
+        "姓名→工号成立",
+        "姓名可单独作为候选码",
+        "工号是该表的候选码"
+      ],
+      "answer": "<p>A、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-19",
+      "no": "19",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>MySQL中已建好用于查询工资的存储过程，以及用于记录工资变动的UPDATE触发器。关于这两个数据库对象的特性，下列说法正确的有（　　）。</p><p class=\"small muted\">注：原文档中该题缺少选项，仅保留题干与参考答案。</p>",
+      "options": [],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-20",
+      "no": "20",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "事务、安全与运维",
+      "stem": "<p>某单位需要为负责数据导出和统计的报表员分配数据库账号。考虑到报表员日常仅需查看数据，且单位需要防范数据误删事故，下列做法合适的有（　　）。</p>",
+      "options": [
+        "给报表账号授予所需的SELECT权限",
+        "赋予报表员数据的读写权限",
+        "定期备份并测试恢复",
+        "设置账号密码后停止备份"
+      ],
+      "answer": "<p>A、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-21",
+      "no": "21",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>关于函数依赖与范式，下列说法正确的有（　　）。</p>",
+      "options": [
+        "若关系R的每个非主属性都完全函数依赖于候选键，则R至少满足2NF",
+        "若关系R满足3NF，则R一定满足BCNF",
+        "若X→Y且Y→Z，则X→Z成立",
+        "候选键既可以由单个属性组成，也可以由多个属性组成"
+      ],
+      "answer": "<p>A、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-22",
+      "no": "22",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "数据库设计",
+      "stem": "<p>关于E-R图向关系模式的转换，下列说法正确的有（　　）。</p>",
+      "options": [
+        "一个1:1联系可以合并到任意一端实体所对应的关系模式中，合并时应把另一实体的主键作为外键加入",
+        "一个1:n联系通常与n端实体所对应的关系模式合并，把1端实体的主键作为外键加入",
+        "具有相同主键的关系模式可以合并，以减少关系模式的个数",
+        "三个实体型之间的三元联系必须拆成三个二元联系，不能转换为一个独立的关系模式"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-23",
+      "no": "23",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "事务、安全与运维",
+      "stem": "<p>关于事务的四个特征（原子性、一致性、隔离性、持久性），下列说法正确的有（　　）。</p>",
+      "options": [
+        "原子性——事务中的操作要么全部执行，要么全部不执行",
+        "一致性——事务执行前后，数据库都必须处于一致的状态",
+        "隔离性——并发执行的事务之间互不干扰",
+        "持久性——事务一旦提交后，其对数据库的修改就立即永久保存"
+      ],
+      "answer": "<p>A、B、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-24",
+      "no": "24",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>关于MySQL中的存储过程与触发器，下列说法正确的有（　　）。</p>",
+      "options": [
+        "存储过程由CALL语句显式调用，触发器由INSERT、UPDATE、DELETE等事件自动激活",
+        "触发器中的NEW用于引用将要插入或更新后的行，OLD用于引用被删除或更新前的行",
+        "触发器中可以使用COMMIT、ROLLBACK等事务控制语句",
+        "存储过程的参数可以声明为IN、OUT或INOUT"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-25",
+      "no": "25",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "事务、安全与运维",
+      "stem": "<p>关于数据库的备份与恢复，下列说法正确的有（　　）。</p>",
+      "options": [
+        "逻辑备份（如mysqldump）导出的是SQL语句或文本数据，便于跨版本迁移和单表恢复",
+        "物理备份直接复制数据文件，恢复速度通常比逻辑备份快",
+        "完整备份结合二进制日志（binlog）可以实现基于时间点的恢复",
+        "只要定期做完整备份，不启用binlog也能把数据库恢复到任意时刻"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-26",
+      "no": "26",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "基础概念与三级模式",
+      "stem": "<p>对比文件系统与数据库系统的数据独立性，下列说法正确的有（　　）。</p>",
+      "options": [
+        "文件系统中，数据的逻辑结构或物理存储改变，通常会导致应用程序的修改",
+        "数据库系统通过三级模式和两级映像，实现了较高的数据独立性",
+        "数据库系统的逻辑独立性是指物理存储结构改变时，应用程序不需要修改",
+        "数据库系统的数据独立性使得应用程序与数据的逻辑结构和物理存储相互独立，降低了程序维护成本"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-27",
+      "no": "27",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "基础概念与三级模式",
+      "stem": "<p>关于数据模型及数据库体系结构，下列说法正确的有（　　）。</p>",
+      "options": [
+        "数据模型的三要素包括数据结构、数据操作和完整性约束，其中数据结构描述系统的静态特征",
+        "在数据库三级模式中，内模式是全局逻辑结构的描述，一个数据库可以有多个内模式",
+        "外模式/模式映像保证了数据的物理独立性，模式/内模式映像保证了数据的逻辑独立性",
+        "概念层数据模型（如E-R模型）独立于具体的DBMS，主要用于面向用户的数据建模"
+      ],
+      "answer": "<p>A、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-28",
+      "no": "28",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>关于关系代数运算，说法正确的有（　　）</p>",
+      "options": [
+        "选择σ是对关系做行筛选",
+        "投影Π操作之后会自动去除重复元组",
+        "自然连接会去掉重复的属性列",
+        "并运算要求参与运算的两个关系元数可以不相同"
+      ],
+      "answer": "<p>A、B、C</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-29",
+      "no": "29",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "SQL 与编程",
+      "stem": "<p>关于MySQL完整性约束描述正确的有（　　）</p>",
+      "options": [
+        "NOT NULL约束只能定义为列级约束",
+        "AUTO_INCREMENT字段必须是整数类型",
+        "多字段主键必须写在表级约束位置",
+        "FOREIGN KEY可以设置CASCADE级联操作"
+      ],
+      "answer": "<p>A、B、C、D</p>",
+      "key": false
+    },
+    {
+      "id": "db-multi-30",
+      "no": "30",
+      "courseId": "db",
+      "type": "multiple",
+      "category": "关系模型与规范化",
+      "stem": "<p>在关系数据库中，关于键、完整性约束及空值（NULL），说法正确的有（　　）。</p>",
+      "options": [
+        "一个关系表只能有一个主键，但主键可以由多个属性组合而成",
+        "外键的值可以为空；若外键不为空，则其值必须在被参照关系的主键值中存在",
+        "实体完整性要求主键的各个属性都不能为空，但主键的值可以在不同的元组中重复",
+        "若关系模式R属于第三范式（3NF），则R中一定不存在非主属性对候选键的部分函数依赖"
+      ],
+      "answer": "<p>A、B、D</p>",
+      "key": false
+    },
+    {
       "id": "db-01",
       "no": "01",
       "courseId": "db",
       "type": "essay",
-      "category": "数据库设计",
+      "category": "基础概念与三级模式",
       "title": "快递订单跟踪系统：三级模式与权限",
       "stem": "<p>某物流公司计划开发“快递订单跟踪系统”，用于管理客户、快递员和订单信息。需求如下：客户有客户编号（唯一）、姓名、电话；快递员有工号（唯一）、姓名、所属网点；一个客户可下多个订单，一个快递员可负责多个订单，一个订单只属于一个客户并由一个快递员负责。订单需记录订单号（唯一）、寄件时间、目的地、状态。</p><p>系统采用数据库三级模式结构：在模式层定义客户表、快递员表和订单表；为客服人员创建视图，仅显示订单号、客户姓名和订单状态；数据存储在磁盘数据文件中。系统上线后，为防止数据泄露和误操作，需要对不同岗位人员进行权限控制。</p><p>请结合案例作答：</p><p class=\"subq\">（1）简述数据库三级模式结构在本案例中的具体对应对象，并说明三级模式结构带来的好处。</p><p class=\"subq\">（2）根据需求说明“订单表”应包含的主要字段，指出订单表的主码和外码，并说明外键的作用。</p><p class=\"subq\">（3）系统需为不同岗位分配权限：客服只能查询视图V_OrderInfo；网点管理员可查询、修改订单表中的状态字段。请写出创建账号、授权的SQL语句，并简述遵循最小权限原则的意义。</p>",
       "answer": "",
@@ -1872,7 +2987,7 @@ window.QUESTION_BANKS = {
       "no": "02",
       "courseId": "db",
       "type": "essay",
-      "category": "关系规范化",
+      "category": "关系模型与规范化",
       "title": "采购记录表：函数依赖与 3NF 分解",
       "stem": "<p>某餐饮连锁企业早期为方便门店管理，将食材采购与库存信息合并为一张表：</p><p>PurchaseRecord（采购单号，食材编号，食材名称，供应商编号，供应商联系人，仓库编号，仓库管理员，入库数量）</p><p>其中部分数据如表1所示。</p><p class=\"tcap\">表1 采购入库记录示例数据</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>采购单号</th><th>食材编号</th><th>食材名称</th><th>供应商编号</th><th>供应商联系人</th><th>仓库编号</th><th>仓库管理员</th><th>入库数量</th></tr></thead><tbody><tr><td>CG001</td><td>F001</td><td>冷冻牛肉</td><td>SUP01</td><td>王经理</td><td>WH01</td><td>张三</td><td>500</td></tr><tr><td>CG002</td><td>F001</td><td>冷冻牛肉</td><td>SUP01</td><td>王经理</td><td>WH01</td><td>张三</td><td>300</td></tr><tr><td>CG003</td><td>F002</td><td>新鲜蔬菜</td><td>SUP02</td><td>李经理</td><td>WH02</td><td>李四</td><td>200</td></tr><tr><td>CG004</td><td>F002</td><td>新鲜蔬菜</td><td>SUP02</td><td>李经理</td><td>WH02</td><td>李四</td><td>150</td></tr><tr><td>CG005</td><td>F003</td><td>调味品</td><td>SUP03</td><td>赵经理</td><td>WH02</td><td>李四</td><td>1000</td></tr></tbody></table></div><p>业务规则： 每个采购单号唯一；每个食材编号对应固定的食材名称；每个供应商编号对应固定的供应商联系人；每个仓库编号对应固定的仓库管理员。</p><p>随着门店数量增加，该表在更新供应商联系人或仓库管理员时经常出现异常。</p><p>请回答下列问题：</p><p class=\"subq\">（1）写出该关系PurchaseRecord的函数依赖集、候选码。</p><p class=\"subq\">（2）判断该关系是否满足3NF。若不满足，请说明其最高属于第几范式，并将其分解为满足3NF的关系模式，标出各关系的主键。</p><p class=\"subq\">（3）简述将原表分解为多个符合3NF的关系模式后，能解决哪些数据操作异常。</p>",
       "answer": "",
@@ -1905,7 +3020,7 @@ window.QUESTION_BANKS = {
       "no": "05",
       "courseId": "db",
       "type": "essay",
-      "category": "数据库设计",
+      "category": "事务、安全与运维",
       "title": "图书借阅系统：设计阶段、SQL 安全与备份",
       "stem": "<p>某高校图书馆启动图书借阅管理系统开发，项目组依次开展工作：首先走访图书馆馆员、学生，收集借阅业务规则与数据需求；接着完成数据模型设计，确定图书、读者、借阅三张关系表；之后选定MySQL数据库，确定字段类型、存储方案；随后建表、导入基础测试数据，上线试运行。</p><p>系统上线后的配置情况：</p><p>①全体馆员共用数据库账号lib_admin，该账号拥有所有数据表和表结构的全部权限；②借阅登记页面接收用户输入，直接拼接内容生成SQL完成借阅登记；</p><p>③数据库仅保存在服务器本地硬盘，只在期初手动导出一次备份文件，没有定期备份策略，也没有异地留存。</p><p>请结合案例作答：</p><p class=\"subq\">（1）案例中体现出了哪几个数据库设计阶段，并写出对应阶段在本案例中的工作内容。</p><p class=\"subq\">（2）业务场景：图书馆采购新书，需要录入图书信息。当前账号与授权配置存在安全风险，需对其进行改进。写出新书录入业务对应的INSERT语句，以及适配该业务的改进授权SQL语句。图书表字段：ISBN、书名、作者、出版社。</p><p class=\"subq\">（3）分析系统在SQL安全、数据备份两方面存在的问题和整改方案。</p>",
       "answer": "",
@@ -1916,7 +3031,7 @@ window.QUESTION_BANKS = {
       "no": "06",
       "courseId": "db",
       "type": "essay",
-      "category": "关系规范化",
+      "category": "关系模型与规范化",
       "title": "质检记录表：三级模式与范式分解",
       "stem": "<p>某汽车零部件质量溯源系统早期为简化开发，将质检相关信息合并为一张质检记录表中：</p><p>QualityRecord(记录号，车架号，供应商编号，供应商名称，质检员编号，质检员部门)</p><p>其中部分数据如表1所示。</p><p>业务规则：每条质检记录有唯一记录号；同一个供应商编号对应固定供应商名称；同一个质检员编号对应固定质检员部门。系统采用数据库三级模式结构：在模式层定义QualityRecord；给业务人员创建视图QR_UserView(记录号,供应商名称)；数据在磁盘按分区文件存储。随着业务量上涨，该表维护出现问题。</p><p class=\"tcap\">表1  质检简报示例数据</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>记录号</th><th>车架号</th><th>供应商编号</th><th>供应商名称</th><th>质检员编号</th><th>质检员部门</th></tr></thead><tbody><tr><td>R20250016</td><td>LHGCM82633A000002</td><td>SUP-001e</td><td>安路制动</td><td>Q01</td><td>质检一部</td></tr><tr><td>R2025002</td><td>LHGCM82633A000002</td><td>SUP-001e</td><td>安路制动</td><td>Q01</td><td>质检一部</td></tr><tr><td>R2025003</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr><tr><td>R2025004</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr><tr><td>R2025005</td><td>LHGCM82633A000007</td><td>SUP-003f</td><td>恒芯动力</td><td>Q03</td><td>质检二部</td></tr></tbody></table></div><p>请回答下列问题：</p><p class=\"subq\">（1）该系统采用数据库三级模式结构，请分别指出案例中外模式、模式、内模式对应的对象，并说明数据库设计为何要采用三级模式结构。</p><p class=\"subq\">（2）写出案例中关系QualityRecord的函数依赖集、候选码。</p><p class=\"subq\">（3）判断该关系是否满足3NF？若满足请说明理由，若不满足请写出其最高属于第几范式，并将该关系分解为满足3NF的关系模式，标出各关系主键。</p>",
       "answer": "",
@@ -1949,7 +3064,7 @@ window.QUESTION_BANKS = {
       "no": "09",
       "courseId": "db",
       "type": "essay",
-      "category": "关系代数与三级模式",
+      "category": "基础概念与三级模式",
       "title": "机房设备借用：关系代数、SQL 与三级模式",
       "stem": "<p>某高校机房管理员负责向师生出借设备，每借出一台设备，管理员就开一张借用单，将单号、设备编号和借用天数记入借用表LoanSlip。同一台设备归还后还可以再次借出；每次借出时都重新开一张借用单。设备科平时通过视图V_Loan按设备编号查阅这些单据。由于近几年积累的记录越来越多，调阅旧单耗时较长，管理员便在设备编号列上建立了索引，设备科仍可沿用原来的页面查询。</p><p>学期末，设备科要统计哪些设备曾被连续借用3天或更长时间，于是从借用表中调出五张单据进行核对，记录如表1所示。</p><p class=\"tcap\">表1  机房设备借用单（节选）</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>借用单号(lid)</th><th>设备编号(eid)</th><th>借用天数(days)</th></tr></thead><tbody><tr><td>101</td><td>21</td><td>2</td></tr><tr><td>102</td><td>22</td><td>5</td></tr><tr><td>103</td><td>22</td><td>3</td></tr><tr><td>104</td><td>23</td><td>4</td></tr><tr><td>105</td><td>24</td><td>NULL</td></tr></tbody></table></div><p class=\"subq\">（1）如果只报送借用天数不少于3天的设备编号，每台设备编号不重复，应该从表1中报送哪些编号？同时写出相应的关系代数表达式。</p><p class=\"subq\">（2）管理员执行下面的查询，核对借用天数不少于3天的原始单据。</p><pre class=\"code\">SELECT lid FROM LoanSlip WHERE days &gt;= 3 ORDER BY days DESC;</pre><p>根据表1，查询依次返回哪些单号？为什么查不到105号单？为防止今后漏填借用天数，days列应设置什么约束？</p><p class=\"subq\">（3）设备科使用的视图V_Loan、借用表LoanSlip和磁盘上借用单的存放方式，分别对应数据库三级模式中的哪一级？管理员建立索引后，设备科仍能使用原页面查询，这体现了哪一种数据独立性？相应调整的是哪两级模式之间的映射？</p>",
       "answer": "",
@@ -1960,7 +3075,7 @@ window.QUESTION_BANKS = {
       "no": "10",
       "courseId": "db",
       "type": "essay",
-      "category": "关系规范化",
+      "category": "关系模型与规范化",
       "title": "食堂点餐：并发读异常、子查询与 2NF→3NF",
       "stem": "<p>某高校食堂在结账时将每张订单上的菜品逐项记入点餐明细表OrderLine，订单号oid、菜号did、菜名dname和份数num各占一列，每列只存一个不可再分的值。一张订单可以点多道菜，同一道菜无论点几份都只登记一行；在OrderLine表里，订单号和菜号的组合能唯一确定一行，并且是该表唯一的候选码。菜单按菜号管理：每个菜号对应一个菜名；菜品改名时仍沿用原来的菜号，只更新菜名。</p><p>月底对账时，收银员发现一道改过名字的菜在销量报表中出现了两次，改名前后的销量分别算在了旧菜名和新菜名下。为了核实这道菜一共卖出多少份，收银员按菜号逐笔核对订单时，第一次查询看到其中一笔明细的份数为7份。</p><p>窗口人员随后把这笔明细的份数更正为9份并提交，收银员在自己的事务结束前再次查询同一笔明细时，看到的份数已经变成了9份。</p><p class=\"subq\">（1）收银员两次读到的份数为什么不同？这属于哪一种事务并发读异常类型？</p><p class=\"subq\">（2）窗口人员要核对12号菜品的销量。要求按照订单号降序列出该菜品的订单号、每单份数和总份数，总份数用子查询计算，请写出对应的SQL语句。当网页端接收用户输入的菜号时，使用参数绑定可以防范哪种安全风险？</p><p class=\"subq\">（3）从菜名重复保存的问题看，OrderLine是否满足第二范式？请结合候选码说明理由。根据题目中给出的函数依赖，把它分成符合第三范式的菜品表和点餐明细表，写出各表的关系模式、主键以及两表之间的外键。</p>",
       "answer": "",
@@ -1971,7 +3086,7 @@ window.QUESTION_BANKS = {
       "no": "11",
       "courseId": "db",
       "type": "essay",
-      "category": "SQL 与编程",
+      "category": "数据库设计",
       "title": "打印订单：E-R 图、建表、视图与分组统计",
       "stem": "<p>某高校拟建立校内打印订单管理系统，用于登记订单和核对收费。打印店表PrintShop包含店号sid、店名sname和每页单价price，其中店号sid作为打印店表主键。各店单价可不同，同一家店本学期内单价固定。</p><p>每笔订单只由一家店承接，一家店可承接多笔订单。订单表PrintOrder包含订单号oid、店号sid和打印页数pages，其中oid作为订单表主键；sid为外键，指向打印店表PrintShop；三项均为必填整数，且pages必须大于0。收费员只复核订单金额不少于20元的订单，并按店号sid汇总。</p><p class=\"subq\">（1）画出打印店与订单的E-R图，标出主键和联系类型。然后将E-R图转换为关系模式，用下划线标出各表的主键，并写出订单表的外键及其引用的表名和字段名。</p><p class=\"subq\">（2）打印店表PrintShop已建好，主键sid为INT类型。请使用SQL语句创建订单表PrintOrder，写明字段类型和题干给出的约束。</p><p class=\"subq\">（3）请写出创建视图V_PrintBill的SQL语句：按店号连接订单表PrintOrder和打印店表PrintShop，只显示金额不少于20元的订单，其中PrintOrder可用别名o，PrintShop可用别名s。视图需要列出订单号、店号、店名和订单金额，金额为打印页数乘每页单价，列别名为amount。</p><p class=\"subq\">（4）写两条SQL语句。第一条：从视图 V_PrintBill 中按店号进行分组统计，输出店号、订单总数以及金额总和。第二条请先判断每笔订单的下单日期应记在PrintShop还是PrintOrder中，然后在选定的表中添加可为空的DATE列order_date。</p>",
       "answer": "",
@@ -1982,7 +3097,7 @@ window.QUESTION_BANKS = {
       "no": "12",
       "courseId": "db",
       "type": "essay",
-      "category": "事务与备份恢复",
+      "category": "事务、安全与运维",
       "title": "志愿者报名：事务、存储过程、触发器与恢复",
       "stem": "<p>迎新工作开始前，学校通过志愿者报名系统编制各服务组的名单。学校设有1号、2号和3号服务组，其中2号为咨询组，各组名称不超过30个字符。每名志愿者只能参加一个组。老师按组核对名单和人数，漏登记的学生可以补报名。咨询组每成功新增一条报名记录，系统就生成一条登记日志，便于核对新成员的报名时间。</p><p>服务组、志愿者报名和登记日志分别保存在Team、Volunteer和SignLog表中，表结构见表1至表3，均支持事务。管理员在周一上午9:00和11:00分别做了完整备份，在9:00的备份中，502号志愿者在1组，508号志愿者尚未有人报名。</p><p class=\"tcap\">表1  服务组表Team</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>约束或说明</th></tr></thead><tbody><tr><td>tid</td><td>组号</td><td>INT型主键，每个组的组号唯一</td></tr><tr><td>tname</td><td>组名</td><td>组名不能重复，最多30个字符</td></tr></tbody></table></div><p class=\"tcap\">表2  志愿者报名表Volunteer</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>约束或说明</th></tr></thead><tbody><tr><td>vid</td><td>志愿者编号</td><td>主键，每名志愿者的编号唯一</td></tr><tr><td>vname</td><td>志愿者姓名</td><td>—</td></tr><tr><td>tid</td><td>所属组号</td><td>外键，引用服务组表Team的tid列</td></tr></tbody></table></div><p class=\"tcap\">表3  登记日志表SignLog</p><div class=\"tbl-wrap\"><table class=\"qtable\"><thead><tr><th>字段名</th><th>含义</th><th>记录内容</th></tr></thead><tbody><tr><td>vid</td><td>志愿者编号</td><td>本次报名的志愿者编号</td></tr><tr><td>tid</td><td>所属组号</td><td>本次报名所属服务组的组号</td></tr><tr><td>reg_time</td><td>登记时间</td><td>报名成功时的系统时间</td></tr></tbody></table></div><p class=\"subq\">（1）9:10，老师把502号志愿者从1组误调到3组，提交前发现调错了。请写出调组前开启事务和发现错误后撤销改动的命令，并写出撤销后该志愿者的组号。</p><p class=\"subq\">（2）写一条SQL语句，查询“咨询组”的组号。然后创建存储过程P_ListGroup，输入组号，按编号升序列出该组志愿者的编号和姓名，并另行返回该组人数。</p><p class=\"subq\">（3）补充登记新成员时，老师把一名志愿者的组号填成了9，这条报名记录能否保存？请说明理由。然后创建触发器Trg_Sign，在Volunteer成功插入报名记录后判断其组号，若属于咨询组，将志愿者编号、组号和当前系统时间写入SignLog。</p><p class=\"subq\">（4）上午10:00，老师误删了一批报名记录并提交。现要把报名数据库恢复到当天9:00。应使用哪份备份，怎样还原？恢复后，从Volunteer表查询502号和508号志愿者的编号及组号，写出SQL语句和预期结果。</p>",
       "answer": "",
