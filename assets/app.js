@@ -90,6 +90,7 @@
     type: 'all',
     category: 'all',
     query: '',
+    page: 1,
     onlyWrong: false,
     answersShown: false,
     answerOverrides: load('answerOverrides', {}),
@@ -139,6 +140,39 @@
     const out = { all: list.length, essay: 0, blank: 0, single: 0, multiple: 0 };
     list.forEach((q) => { if (out[q.type] !== undefined) out[q.type]++; });
     return out;
+  }
+  /* ---------- pagination: 选择题 10/页，其他 5/页 ---------- */
+  const PAGE_CHOICE = 10;
+  const PAGE_OTHER = 5;
+  function pageSize() {
+    return (state.type === 'single' || state.type === 'multiple') ? PAGE_CHOICE : PAGE_OTHER;
+  }
+  function paginate(list) {
+    const size = pageSize();
+    const totalPages = Math.max(1, Math.ceil(list.length / size));
+    const page = Math.min(Math.max(1, state.page || 1), totalPages);
+    state.page = page;
+    const start = (page - 1) * size;
+    return { items: list.slice(start, start + size), page, totalPages, size, total: list.length };
+  }
+  function pagerHtml(pg) {
+    if (pg.totalPages <= 1) return '';
+    const nums = [];
+    for (let i = 1; i <= pg.totalPages; i++) {
+      if (i === 1 || i === pg.totalPages || Math.abs(i - pg.page) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    const numHtml = nums.map((n) => n === '…'
+      ? '<span class="pager-dots">…</span>'
+      : `<button class="pager-btn num ${n === pg.page ? 'active' : ''}" data-act="page-go" data-page="${n}" ${n === pg.page ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+    return `<nav class="pager" aria-label="分页">
+      <div class="pager-info">第 ${pg.page} / ${pg.totalPages} 页 · 每页 ${pg.size} 题 · 共 ${pg.total} 题</div>
+      <div class="pager-nav">
+        <button class="pager-btn" data-act="page-go" data-page="${pg.page - 1}" ${pg.page <= 1 ? 'disabled' : ''}>上一页</button>
+        ${numHtml}
+        <button class="pager-btn" data-act="page-go" data-page="${pg.page + 1}" ${pg.page >= pg.totalPages ? 'disabled' : ''}>下一页</button>
+      </div>
+    </nav>`;
   }
   function answerVisible(q) {
     return state.answerOverrides[q.id] === undefined ? state.answersShown : !!state.answerOverrides[q.id];
@@ -227,7 +261,7 @@
     else if (state.view === 'wrong') main.innerHTML = renderWrong();
   }
   function navigate(view, opts) {
-    Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, opts || {}, { view });
+    Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, opts || {}, { view });
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     closeSidebar();
@@ -334,6 +368,7 @@
     const c = counts(base);
     const categories = Array.from(new Set(base.map((q) => q.category).filter(Boolean)));
     const shown = filterQuestions(base);
+    const pg = paginate(shown);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
     return `
       <div class="page-head">
@@ -342,13 +377,14 @@
         <p class="page-desc">${esc(course.desc)}</p>
       </div>
       ${toolbarHtml(tabs, categories, shown.length)}
-      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试，也可以导入题库。')}</div>`;
+      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试，也可以导入题库。')}</div>`;
   }
 
   function renderKey() {
     const col = KEY_COLUMNS[state.keyCol] || KEY_COLUMNS.culture;
     const list = col.ids.map(getQ).filter(Boolean);
     const shown = filterQuestions(list, { ignoreCategory: true });
+    const pg = paginate(shown);
     const c = counts(list);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
     return `
@@ -358,13 +394,14 @@
         <p class="page-desc">${esc(col.desc)}</p>
       </div>
       ${toolbarHtml(tabs, [], shown.length)}
-      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
+      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
   }
 
   function renderWrong() {
     let list = allQuestions().filter((q) => state.wrong.has(q.id));
     if (state.courseId && state.courseId !== 'all') list = list.filter((q) => q.courseId === state.courseId);
     const shown = filterQuestions(list, { ignoreType: false });
+    const pg = paginate(shown);
     const categories = Array.from(new Set(list.map((q) => q.category).filter(Boolean)));
     const c = counts(list);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
@@ -382,7 +419,7 @@
       </div>
       ${categories.length ? `<div class="chip-row"><button class="chip ${state.category === 'all' ? 'active' : ''}" data-act="set-cat" data-cat="all">全部章节</button>${categories.map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-act="set-cat" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}</div>` : ''}
       <p class="filter-note">共 ${shown.length} 道错题</p>
-      <div class="question-list">${shown.length ? shown.map((q) => qcardHtml(q)).join('') : emptyHtml('错题本还是空的', '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。')}</div>`;
+      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('错题本还是空的', '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。')}</div>`;
   }
 
   function toolbarHtml(tabs, categories, n) {
@@ -461,14 +498,25 @@
       });
     } else if (act === 'set-type') {
       state.type = el.dataset.type;
+      state.page = 1;
       render();
       document.querySelector('.toolbar') && document.querySelector('.toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (act === 'set-cat') {
       state.category = el.dataset.cat;
+      state.page = 1;
       render();
     } else if (act === 'only-wrong') {
       state.onlyWrong = !state.onlyWrong;
+      state.page = 1;
       render();
+    } else if (act === 'page-go') {
+      const p = parseInt(el.dataset.page, 10);
+      if (p >= 1) {
+        state.page = p;
+        render();
+        const list = document.querySelector('.question-list');
+        if (list) window.scrollTo({ top: Math.max(0, list.getBoundingClientRect().top + window.scrollY - 150), behavior: 'smooth' });
+      }
     } else if (act === 'toggle-all') {
       state.answersShown = el.dataset.mode === 'show';
       state.answerOverrides = {};
@@ -497,7 +545,11 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
       else toast('当前浏览器不支持一键复制');
     } else if (act === 'goto-q' && id) {
-      navigate('key', { keyCol: el.dataset.col || 'culture' });
+      const colKey = el.dataset.col || 'culture';
+      const col = KEY_COLUMNS[colKey] || KEY_COLUMNS.culture;
+      const idx = col.ids.indexOf(id);
+      const page = idx >= 0 ? Math.floor(idx / PAGE_OTHER) + 1 : 1;
+      navigate('key', { keyCol: colKey, page });
       setTimeout(() => {
         const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 3px var(--amber-border)'; setTimeout(() => { card.style.boxShadow = ''; }, 1600); }
@@ -505,7 +557,7 @@
     } else if (act === 'clear-wrong') {
       if (state.wrong.size === 0) { toast('错题本已经是空的'); return; }
       if (confirm('确定清空错题本吗？此操作不可撤销（建议先导出备份）。')) {
-        state.wrong.clear(); save('wrong', []); render(); toast('错题本已清空');
+        state.wrong.clear(); save('wrong', []); state.page = 1; render(); toast('错题本已清空');
       }
     } else if (act === 'open-import') {
       openImportModal();
@@ -674,7 +726,7 @@
     let timer;
     search.addEventListener('input', () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { state.query = search.value; render(); }, 120);
+      timer = setTimeout(() => { state.query = search.value; state.page = 1; render(); }, 120);
     });
     search.addEventListener('focus', () => search.parentElement.classList.add('expand'));
     search.addEventListener('blur', () => { if (!search.value) search.parentElement.classList.remove('expand'); });
@@ -703,14 +755,14 @@
     });
     window.addEventListener('hashchange', () => {
       if (state._skipHash) { state._skipHash = false; return; }
-      Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, readHash());
+      Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, readHash());
       render();
     });
   }
 
   const forcedTheme = new URLSearchParams(location.search).get('theme');
   if (forcedTheme === 'dark' || forcedTheme === 'light') state.theme = forcedTheme;
-  Object.assign(state, { type: 'all', category: 'all', onlyWrong: false }, readHash());
+  Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, readHash());
   bind();
   render();
 })();
