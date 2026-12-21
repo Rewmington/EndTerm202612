@@ -126,7 +126,6 @@
     wrong: new Set(load('wrong', [])),
     mastered: new Set(load('mastered', [])),
     notes: load('notes', {}),
-    custom: load('custom', []),
     theme: load('theme', 'light')
   };
 
@@ -136,19 +135,11 @@
   })[c]);
   const rich = (q, field) => q.html === false ? '<p>' + esc(q[field]) + '</p>' : (q[field] || '');
   const isKey = (q) => q.key === true || ALL_KEY_IDS.indexOf(q.id) >= 0;
-  const allQuestions = () => BANKS.questions.concat(state.custom);
+  const allQuestions = () => BANKS.questions;
   const getQ = (id) => allQuestions().find((q) => q.id === id);
   const courses = () => BANKS.courses.slice();
   function allCourses() {
     const list = courses();
-    const seen = new Set(list.map((c) => c.id));
-    state.custom.forEach((q) => {
-      const id = q.courseId || 'custom';
-      if (!seen.has(id)) {
-        seen.add(id);
-        list.push({ id, name: q.courseName || id, subtitle: '自定义导入', desc: '通过导入功能添加的题目。', color: '#a78bfa', count: 0, custom: true });
-      }
-    });
     list.forEach((c) => { c.count = allQuestions().filter((q) => q.courseId === c.id).length || c.count; });
     return list;
   }
@@ -256,7 +247,6 @@
       <div class="nav-group">
         <div class="nav-label">课程题库</div>
         ${coursesHtml}
-        <button class="nav-item" data-act="open-import"><span class="ico">${svg('plus')}</span><span class="txt">导入更多课程</span></button>
       </div>
       <div class="nav-group">
         <div class="nav-label">专题专栏</div>
@@ -342,11 +332,10 @@
         <div class="hero-text">
           <div class="eyebrow">Exam Review Workspace</div>
           <h1 class="hero-title">${hello}，开始今天的背诵吧</h1>
-          <p class="hero-sub">按课程与题型进入题库，点击卡片即可显隐答案；做错的题一键收进错题本，随时导入导出，数据跟着你走。</p>
+          <p class="hero-sub">按课程与题型进入题库，点击选项或卡片即可作答、显隐答案；做错的题一键收进错题本，学习记录可随时导出备份。</p>
           <div class="row">
             <button class="btn btn-primary" data-act="nav" data-view="course" data-course="culture" data-type="all">进入企业文化题库 ${svg('book')}</button>
             <button class="btn btn-amber" data-act="nav" data-view="key">${svg('star')} 只看企业文化重点题</button>
-            <button class="btn btn-ghost" data-act="open-import">${svg('up')} 导入题库</button>
           </div>
         </div>
         <div class="hero-art">${svg('cup')}</div>
@@ -360,9 +349,6 @@
       <div class="section-head"><h2>课程题库</h2><span>已收录 ${allCourses().length} 门，可持续添加</span><span class="spacer"></span></div>
       <div class="course-grid">
         ${courseCards}
-        <button class="course-card placeholder-card" data-act="open-import">
-          ${svg('plus')}<b>更多课程筹备中</b><small>点击导入新题库 / 章节</small>
-        </button>
       </div>
       ${keyColumnKeys().map(spotlightSectionHtml).join('')}`;
   }
@@ -425,7 +411,7 @@
         <p class="page-desc">${esc(course.desc)}</p>
       </div>
       ${toolbarHtml(tabs, categories, shown.length)}
-      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试，也可以导入题库。')}</div>`;
+      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试。')}</div>`;
   }
 
   function renderKey() {
@@ -483,8 +469,7 @@
   }
   function emptyHtml(title, desc) {
     return `<div class="empty-state"><div class="empty-icon">${svg('book')}</div>
-      <div class="empty-title">${esc(title)}</div><div class="empty-desc">${esc(desc)}</div>
-      <button class="btn btn-primary" data-act="open-import">${svg('up')} 导入题库</button></div>`;
+      <div class="empty-title">${esc(title)}</div><div class="empty-desc">${esc(desc)}</div></div>`;
   }
 
   function qcardHtml(q) {
@@ -698,14 +683,12 @@
     } else if (act === 'exam-go' && el.dataset.course) {
       closeModal();
       navigate('course', { courseId: el.dataset.course });
-    } else if (act === 'open-import') {
-      openImportModal();
     } else if (act === 'open-export') {
       openExportModal();
     } else if (act === 'export-full') {
-      exportData(true); closeModal();
-    } else if (act === 'export-bank') {
-      exportData(false); closeModal();
+      exportData('full'); closeModal();
+    } else if (act === 'export-wrong') {
+      exportData('wrong'); closeModal();
     } else if (act === 'close-modal') {
       closeModal();
     } else if (act === 'pick-file') {
@@ -721,73 +704,56 @@
     a.href = url; a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
   }
-  function exportData(full) {
+  function exportData(mode) {
     const stamp = new Date().toISOString().slice(0, 10);
-    if (!full) {
-      download('题库备份_' + stamp + '.json', JSON.stringify({
-        version: 1, courses: courses(), questions: BANKS.questions.concat(state.custom).map((q) => {
-          const c = Object.assign({}, q);
-          delete c.key;
-          return c;
-        })
+    if (mode === 'wrong') {
+      const names = {};
+      Array.from(state.wrong).forEach((id) => {
+        const q = getQ(id);
+        names[id] = q ? (courseName(q.courseId) + ' / ' + (q.no || '') + ' / ' + String(q.stem || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48)) : '';
+      });
+      download('背题助手_错题本_' + stamp + '.json', JSON.stringify({
+        app: 'beanti', kind: 'wrong', version: 1, exportedAt: new Date().toISOString(),
+        wrong: Array.from(state.wrong), names
       }, null, 2));
-      toast('题库 JSON 已导出');
+      toast('错题本已导出');
       return;
     }
     download('背题助手_完整备份_' + stamp + '.json', JSON.stringify({
-      app: 'beanti', version: 1, exportedAt: new Date().toISOString(),
-      courses: courses(), questions: BANKS.questions,
-      custom: state.custom, wrong: Array.from(state.wrong),
+      app: 'beanti', kind: 'full', version: 1, exportedAt: new Date().toISOString(),
+      wrong: Array.from(state.wrong),
       mastered: Array.from(state.mastered), notes: state.notes,
       answerOverrides: state.answerOverrides, attempts: state.attempts, theme: state.theme
     }, null, 2));
     toast('完整备份已导出');
   }
-  function resolveCourseId(name) {
-    const hit = courses().find((c) => c.name === name || c.id === name);
-    if (hit) return hit.id;
-    return 'u-' + String(name || '自定义').replace(/\s+/g, '-').slice(0, 24);
-  }
   function importData(raw) {
     let data;
     try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; }
     catch (e) { toast('JSON 解析失败，请检查文件格式'); return; }
-    let added = 0;
-    if (Array.isArray(data)) {
-      // 简洁题库格式
-      data.forEach((item, i) => {
-        if (!item || !item.stem) return;
-        const course = item.course || '自定义课程';
-        const cid = resolveCourseId(course);
-        const type = TYPES[item.type] ? item.type : 'essay';
-        state.custom.push({
-          id: 'u-' + Date.now() + '-' + i, no: item.no || String(i + 1).padStart(2, '0'),
-          courseId: cid, courseName: course, type, category: item.category || '自定义',
-          stem: String(item.stem), answer: String(item.answer || ''),
-          options: Array.isArray(item.options) ? item.options : [],
-          key: !!item.key, html: false
-        });
-        added++;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      toast('仅支持导入本站导出的错题本或备份文件');
+      return;
+    }
+    const known = ['wrong', 'mastered', 'notes', 'answerOverrides', 'attempts', 'theme'].some((k) => k in data);
+    if (!known) { toast('未识别的文件，请选择本站导出的错题本或备份'); return; }
+    let wrongAdded = 0;
+    if (Array.isArray(data.wrong)) {
+      data.wrong.forEach((id) => {
+        if (typeof id === 'string' && getQ(id) && !state.wrong.has(id)) { state.wrong.add(id); wrongAdded++; }
       });
-    } else if (data && typeof data === 'object') {
-      if (Array.isArray(data.custom)) {
-        data.custom.forEach((q) => {
-          if (q && q.id && !getQ(q.id)) { state.custom.push(Object.assign({ html: false }, q)); added++; }
-        });
-      }
-      if (Array.isArray(data.wrong)) data.wrong.forEach((id) => state.wrong.add(id));
-      if (Array.isArray(data.mastered)) data.mastered.forEach((id) => state.mastered.add(id));
-      if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
-      if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
-      if (data.attempts && typeof data.attempts === 'object') Object.assign(state.attempts, data.attempts);
-      if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
-    } else { toast('未识别的导入格式'); return; }
-    save('custom', state.custom); save('wrong', Array.from(state.wrong));
+    }
+    if (Array.isArray(data.mastered)) data.mastered.forEach((id) => { if (typeof id === 'string' && getQ(id)) state.mastered.add(id); });
+    if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
+    if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
+    if (data.attempts && typeof data.attempts === 'object') Object.assign(state.attempts, data.attempts);
+    if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
+    save('wrong', Array.from(state.wrong));
     save('mastered', Array.from(state.mastered)); save('notes', state.notes);
     save('answerOverrides', state.answerOverrides); save('attempts', state.attempts);
     save('theme', state.theme);
     closeModal(); render();
-    toast(added ? '导入成功，新增 ' + added + ' 道题' : '导入成功，已同步进度与标记');
+    toast(data.kind === 'wrong' ? '错题本已导入，新增 ' + wrongAdded + ' 题' : '备份已导入，已恢复错题、进度与笔记');
   }
 
   /* ---------- modals ---------- */
@@ -802,38 +768,29 @@
   }
   function openImportModal() {
     openModal(`
-      <div class="modal-head"><div class="modal-title">导入题库 / 备份</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
+      <div class="modal-head"><div class="modal-title">导入备份 / 错题本</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
       <div class="modal-body">
-        <p style="margin-top:0">支持两种文件，导入采用<b>合并</b>方式，不会覆盖已有的错题与笔记：</p>
-        <ol style="padding-left:20px;margin:8px 0">
-          <li>本站导出的完整备份 / 题库 JSON（自动识别）</li>
-          <li>简洁题目数组，可用来添加<b>更多课程</b>与单选、多选、填空、解答题</li>
-        </ol>
-        <code class="format-code">[
-  {
-    "course": "高等数学",
-    "type": "single",
-    "category": "第一章",
-    "stem": "题目内容（单选题把选项写在 options）",
-    "options": ["选项A", "选项B", "选项C", "选项D"],
-    "answer": "A"
-  }
-]</code>
-        <p class="small muted">type 可选：single / multiple / blank / essay；同一 course 的题目会自动归到同一门课程。</p>
+        <p style="margin-top:0">选择在本站导出的 <b>完整备份</b> 或 <b>仅错题本</b> 文件，导入采用<b>合并</b>方式，不会清空已有的错题与笔记：</p>
+        <ul style="padding-left:20px;margin:8px 0">
+          <li>仅错题本：把文件里的错题并进当前错题本</li>
+          <li>完整备份：恢复错题本、已掌握标记、笔记、选择题作答记录与主题</li>
+        </ul>
+        <p class="small muted">本页面是静态题库，题目与课程由数据文件提供，网页内不支持添加题目或课程。</p>
       </div>
       <div class="modal-foot"><button class="btn" data-act="close-modal">取消</button>
         <button class="btn btn-primary" data-act="pick-file">${svg('up')} 选择 JSON 文件</button></div>`);
   }
   function openExportModal() {
     openModal(`
-      <div class="modal-head"><div class="modal-title">导出数据</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
+      <div class="modal-head"><div class="modal-title">导出学习数据</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
       <div class="modal-body">
-        <p style="margin-top:0">下载的文件可保存在 U 盘或云盘，换设备时再导入即可继续复习。</p>
-        <p><b>完整备份</b>：包含全部题目、错题、已掌握标记、笔记与主题设置。<br>
-        <b>仅题库</b>：只包含题目 JSON，方便分享给同学。</p>
+        <p style="margin-top:0">下载的文件可保存在 U 盘或云盘，换设备时用顶部的导入按钮恢复即可继续复习。</p>
+        <p><b>仅错题本</b>：只导出错题本里的题目编号，适合单独备份错题、发给同学。<br>
+        <b>完整备份</b>：包含错题本、已掌握标记、笔记、选择题作答记录与主题设置。</p>
+        <p class="small muted">题库内容由静态文件提供，不在导出范围内。</p>
       </div>
       <div class="modal-foot"><button class="btn" data-act="close-modal">取消</button>
-        <button class="btn" data-act="export-bank">${svg('down')} 仅题库</button>
+        <button class="btn" data-act="export-wrong">${svg('down')} 仅错题本</button>
         <button class="btn btn-primary" data-act="export-full">${svg('down')} 完整备份</button></div>`);
   }
 
