@@ -52,6 +52,8 @@
     blank: { label: '填空题', short: '填空' },
     essay: { label: '解答题', short: '解答' }
   };
+  const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const EXAMS = (window.EXAM_SCHEDULE || []).slice().sort((a, b) => new Date(a.start) - new Date(b.start));
 
   const ICONS = {
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -72,7 +74,9 @@
     trash: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
-    cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2M6 3v2m4-2v2m4-2v2"/>'
+    cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2M6 3v2m4-2v2m4-2v2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>'
   };
   const svg = (name) => '<svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg>';
 
@@ -217,6 +221,7 @@
         <div class="nav-label">工作台</div>
         ${navItem('dashboard', 'grid', '学习总览', '', state.view === 'dashboard')}
         ${navItem('wrong', 'alert', '错题本', wrongN || '', state.view === 'wrong', '', 'key-item')}
+        <button class="nav-item" data-act="open-exam"><span class="ico">${svg('calendar')}</span><span class="txt">考试时间</span>${EXAMS.length ? `<span class="nav-count">${EXAMS.length}</span>` : ''}</button>
       </div>
       <div class="nav-group">
         <div class="nav-label">课程题库</div>
@@ -660,6 +665,11 @@
       if (confirm('确定清空错题本吗？此操作不可撤销（建议先导出备份）。')) {
         state.wrong.clear(); save('wrong', []); state.page = 1; render(); toast('错题本已清空');
       }
+    } else if (act === 'open-exam') {
+      openExamModal();
+    } else if (act === 'exam-go' && el.dataset.course) {
+      closeModal();
+      navigate('course', { courseId: el.dataset.course });
     } else if (act === 'open-import') {
       openImportModal();
     } else if (act === 'open-export') {
@@ -799,6 +809,74 @@
         <button class="btn btn-primary" data-act="export-full">${svg('down')} 完整备份</button></div>`);
   }
 
+  /* ---------- exam schedule popup ---------- */
+  const pad2 = (n) => (n < 10 ? '0' : '') + n;
+  function examRange(ex) {
+    const s = new Date(ex.start), e = new Date(ex.end);
+    return pad2(s.getHours()) + ':' + pad2(s.getMinutes()) + '–' + pad2(e.getHours()) + ':' + pad2(e.getMinutes());
+  }
+  function countdownText(ms) {
+    const mins = Math.max(1, Math.ceil(ms / 60000));
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d > 0) return '还有 ' + d + ' 天 ' + h + ' 小时';
+    if (h > 0) return '还有 ' + h + ' 小时 ' + m + ' 分钟';
+    return '还有 ' + mins + ' 分钟';
+  }
+  function examDateLine(ex) {
+    const s = new Date(ex.start);
+    return s.getFullYear() + '年' + (s.getMonth() + 1) + '月' + s.getDate() + '日（' + WEEKDAYS[s.getDay()] + '）';
+  }
+  function openExamModal() {
+    if (!EXAMS.length) { toast('还没有配置考试时间'); return; }
+    const now = new Date();
+    const nextIdx = (() => {
+      const on = EXAMS.findIndex((ex) => now >= new Date(ex.start) && now <= new Date(ex.end));
+      if (on >= 0) return on;
+      return EXAMS.findIndex((ex) => now < new Date(ex.start));
+    })();
+    const next = nextIdx >= 0 ? EXAMS[nextIdx] : null;
+    let banner = '';
+    if (next) {
+      const s = new Date(next.start), e = new Date(next.end);
+      const ongoing = now >= s && now <= e;
+      const courseId = next.courseId && allCourses().some((c) => c.id === next.courseId) ? next.courseId : '';
+      banner = `<div class="exam-banner ${ongoing ? 'ongoing' : ''}">
+        <div class="exam-banner-label">${ongoing ? '正在进行' : '下一场考试'}</div>
+        <div class="exam-banner-name">${esc(next.name)}</div>
+        <div class="exam-banner-meta">${examDateLine(next)} ${examRange(next)} · ${next.place ? '考场 ' + esc(next.place) : '考场待公布'}</div>
+        <div class="exam-banner-row">
+          <span class="exam-count">${ongoing ? '剩余 ' + countdownText(e - now).replace(/^还有 /, '') : countdownText(s - now)}</span>
+          ${courseId ? `<button type="button" class="exam-banner-btn" data-act="exam-go" data-course="${esc(courseId)}">去刷对应题库 ${svg('chev')}</button>` : ''}
+        </div>
+      </div>`;
+    } else {
+      banner = `<div class="exam-banner done"><div class="exam-banner-label">考试已全部结束</div><div class="exam-banner-name">辛苦了，祝假期愉快</div></div>`;
+    }
+    const rows = EXAMS.map((ex, i) => {
+      const s = new Date(ex.start), e = new Date(ex.end);
+      const st = now < s ? 'upcoming' : (now <= e ? 'ongoing' : 'done');
+      const isNext = i === nextIdx;
+      const tag = st === 'done' ? '已结束' : (st === 'ongoing' ? '进行中' : (isNext ? '下一场' : ''));
+      const courseId = ex.courseId && allCourses().some((c) => c.id === ex.courseId) ? ex.courseId : '';
+      const inner = `<span class="exam-date"><b>${s.getMonth() + 1}/${s.getDate()}</b><small>${s.getFullYear()} · ${WEEKDAYS[s.getDay()]}</small></span>
+        <span class="exam-info">
+          <span class="exam-name">${esc(ex.name)}${tag ? `<em class="exam-state ${st}">${tag}</em>` : ''}</span>
+          <span class="exam-meta">${examRange(ex)} · ${ex.place ? '考场 ' + esc(ex.place) : '考场待公布'}</span>
+        </span>
+        ${courseId ? `<span class="exam-go">去刷题 ${svg('chev')}</span>` : ''}`;
+      return courseId
+        ? `<button type="button" class="exam-row ${st} ${isNext ? 'next' : ''}" data-act="exam-go" data-course="${esc(courseId)}">${inner}</button>`
+        : `<div class="exam-row ${st} ${isNext ? 'next' : ''}">${inner}</div>`;
+    }).join('');
+    openModal(`
+      <div class="modal-head"><div class="modal-title">期末考试时间安排</div><button class="close-btn" data-act="close-modal" aria-label="关闭">${svg('close')}</button></div>
+      <div class="modal-body exam-body">
+        ${banner}
+        <div class="exam-list">${rows}</div>
+        <p class="exam-foot">共 ${EXAMS.length} 场考试 · 倒计时按当前设备时间计算，如有调整以学校通知为准</p>
+      </div>`);
+  }
+
   /* ---------- events ---------- */
   function closeSidebar() {
     document.getElementById('sidebar').classList.remove('open');
@@ -824,6 +902,7 @@
     document.getElementById('importBtn').addEventListener('click', openImportModal);
     document.getElementById('exportBtn').addEventListener('click', openExportModal);
     document.getElementById('wrongTopBtn').addEventListener('click', () => navigate('wrong'));
+    document.getElementById('examFab').addEventListener('click', openExamModal);
 
     const search = document.getElementById('searchInput');
     let timer;
