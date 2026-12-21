@@ -208,7 +208,17 @@
   function renderSidebar() {
     const qs = allQuestions();
     const wrongN = state.wrong.size;
-    const coursesHtml = allCourses().map((co) =>
+    // 课程题库按考试时间先后排序；不在考试安排里的课程排在后面，保持原顺序
+    const examOrder = {};
+    EXAMS.forEach((ex, i) => { if (ex.courseId && examOrder[ex.courseId] === undefined) examOrder[ex.courseId] = i; });
+    const courseList = allCourses().slice().sort((a, b) => {
+      const ia = examOrder[a.id], ib = examOrder[b.id];
+      if (ia === undefined && ib === undefined) return 0;
+      if (ia === undefined) return 1;
+      if (ib === undefined) return -1;
+      return ia - ib;
+    });
+    const coursesHtml = courseList.map((co) =>
       navItem('course', 'book', co.name, qs.filter((q) => q.courseId === co.id).length,
         state.view === 'course' && state.courseId === co.id, 'data-course="' + esc(co.id) + '"')
     ).join('');
