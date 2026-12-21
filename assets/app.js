@@ -546,7 +546,7 @@
         <div class="qstem">${rich(q, 'stem')}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
         ${choiceHtml}
         <div class="answer-panel ${visible ? 'show' : ''}">
-          <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '点击隐藏' : '点击展开'}</span></button>
+          <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '已展开 · 点击收起' : '点击展开'}</span></button>
           <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}</div>
         </div>
       </div>

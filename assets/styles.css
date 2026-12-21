@@ -468,7 +468,7 @@ button.option.wrong .opt-mark { color: var(--danger); }
 .answer-feedback svg { width: 15px; height: 15px; flex: 0 0 15px; }
 .answer-feedback.ok { background: var(--success-soft); color: var(--success); }
 .answer-feedback.bad { background: var(--danger-soft); color: var(--danger); }
-.answer-panel { margin: 12px 0 4px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; }
+.answer-panel { margin: 12px 0 4px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; transition: border-color .2s, background .2s, box-shadow .2s; }
 .answer-label {
   display: flex; align-items: center; gap: 7px; width: 100%;
   padding: 8px 12px; border: 0; background: transparent;
@@ -477,7 +477,28 @@ button.option.wrong .opt-mark { color: var(--danger); }
 .answer-label svg { width: 14px; height: 14px; }
 .answer-label .spacer { flex: 1; }
 .answer-body { display: none; padding: 0 13px 12px; font-size: 13.5px; line-height: 1.75; color: var(--text-2); }
-.answer-panel.show .answer-body { display: block; animation: fade .18s ease; }
+.answer-panel.show {
+  border: 1.5px solid var(--success);
+  border-left-width: 4px;
+  background: var(--success-soft);
+  box-shadow: 0 6px 18px rgba(15, 157, 118, .12);
+}
+.answer-panel.show .answer-label { color: var(--success); padding: 10px 13px 8px; }
+.answer-panel.show .answer-label > span:first-of-type {
+  background: var(--success); color: #fff; padding: 2px 9px; border-radius: 20px;
+  font-size: 12px; font-weight: 750; letter-spacing: .3px;
+}
+[data-theme="dark"] .answer-panel.show .answer-label > span:first-of-type { color: #052e23; }
+.answer-panel.show .answer-label .small { color: var(--success); font-weight: 650; }
+.answer-panel.show .answer-body {
+  display: block; animation: fade .18s ease;
+  margin: 0 10px 10px; padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text); font-size: 14.5px; line-height: 1.85;
+  box-shadow: var(--shadow-sm);
+}
 .answer-body p { margin: 0 0 7px; }
 .answer-body p:last-child { margin-bottom: 0; }
 .answer-body .subq { padding-left: 10px; border-left: 2px solid var(--border-strong); }
