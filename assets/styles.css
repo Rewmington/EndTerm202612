@@ -361,6 +361,18 @@ a { color: var(--primary); text-decoration: none; }
 .pager-btn.active:hover { background: var(--primary); color: #fff; }
 .pager-btn:disabled { opacity: .4; cursor: not-allowed; }
 .pager-dots { color: var(--muted); padding: 0 3px; font-size: 12px; user-select: none; }
+.pagesize {
+  display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px 0 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  font-size: 12px; color: var(--muted); white-space: nowrap; transition: border-color .15s, box-shadow .15s;
+}
+.pagesize:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.pagesize select {
+  border: 0; outline: 0; background: transparent; color: var(--text-2);
+  height: 26px; padding: 0 2px; font-size: 12px; font-weight: 650;
+  font-family: inherit; cursor: pointer;
+}
+.pagesize select:hover { color: var(--primary); }
 
 /* ---------- question cards ---------- */
 .question-list { display: flex; flex-direction: column; gap: 14px; }

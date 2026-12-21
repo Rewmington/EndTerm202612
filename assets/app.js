@@ -119,6 +119,7 @@
     category: 'all',
     query: '',
     page: 1,
+    pageSize: load('pageSize', 'auto'),
     onlyWrong: false,
     answersShown: false,
     answerOverrides: load('answerOverrides', {}),
@@ -161,11 +162,22 @@
     list.forEach((q) => { if (out[q.type] !== undefined) out[q.type]++; });
     return out;
   }
-  /* ---------- pagination: 选择题 10/页，其他 5/页 ---------- */
+  /* ---------- pagination: 默认选择题 10/页，其他 5/页；可在工具栏手动调整每页题数 ---------- */
   const PAGE_CHOICE = 10;
   const PAGE_OTHER = 5;
+  const PAGE_SIZES = [5, 10, 15, 20, 30, 50];
   function pageSize() {
+    const pref = state.pageSize;
+    if (pref && pref !== 'auto') return Number(pref) || PAGE_CHOICE;
     return (state.type === 'single' || state.type === 'multiple') ? PAGE_CHOICE : PAGE_OTHER;
+  }
+  function pageSizeHtml() {
+    const cur = state.pageSize || 'auto';
+    const opts = PAGE_SIZES.map((n) => `<option value="${n}"${String(cur) === String(n) ? ' selected' : ''}>${n} 题</option>`).join('');
+    return `<label class="pagesize" title="调整每页显示的题目数量"><span>每页</span>
+      <select data-pagesize aria-label="每页显示题数">
+        <option value="auto"${cur === 'auto' ? ' selected' : ''}>自动</option>${opts}
+      </select></label>`;
   }
   function paginate(list) {
     const size = pageSize();
@@ -448,6 +460,7 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, n]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${n}</i></button>`).join('')}</div>
         <span class="spacer"></span>
+        ${pageSizeHtml()}
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
         <button class="btn btn-sm btn-danger" data-act="clear-wrong">${svg('trash')} 清空错题本</button>
       </div>
@@ -461,6 +474,7 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, num]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${num}</i></button>`).join('')}</div>
         <span class="spacer"></span>
+        ${pageSizeHtml()}
         <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
       </div>
@@ -667,7 +681,8 @@
       const colKey = el.dataset.col || 'culture';
       const col = KEY_COLUMNS[colKey] || KEY_COLUMNS.culture;
       const idx = col.ids.indexOf(id);
-      const page = idx >= 0 ? Math.floor(idx / PAGE_OTHER) + 1 : 1;
+      const effSize = (state.pageSize && state.pageSize !== 'auto') ? (Number(state.pageSize) || PAGE_OTHER) : PAGE_OTHER;
+      const page = idx >= 0 ? Math.floor(idx / effSize) + 1 : 1;
       navigate('key', { keyCol: colKey, page });
       setTimeout(() => {
         const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
@@ -903,6 +918,15 @@
         state.notes[e.target.dataset.note] = e.target.value;
         clearTimeout(bind._note);
         bind._note = setTimeout(() => save('notes', state.notes), 300);
+      }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('[data-pagesize]')) {
+        state.pageSize = e.target.value;
+        save('pageSize', state.pageSize);
+        state.page = 1;
+        render();
+        toast('已调整为每页 ' + pageSize() + ' 题');
       }
     });
     document.getElementById('fileInput').addEventListener('change', (e) => {
