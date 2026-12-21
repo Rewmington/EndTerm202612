@@ -8,16 +8,20 @@
   const NS = 'beanti.v1.';
   const KEY_COLUMNS = {
     culture: {
-      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 课堂重点五题',
-      title: '课堂重点五题', eyebrow: '产业前沿与企业文化 · 课堂重点专栏', tag: '★ 课堂重点',
-      desc: '《产业前沿与企业文化》第 01、07、14、16、22 题 —— 课上提到过，单独拎出来集中背诵。',
-      ids: ['cw-01', 'cw-07', 'cw-14', 'cw-16', 'cw-22'],
+      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 重点题目',
+      title: '企业文化重点题', eyebrow: '产业前沿与企业文化 · 重点题目专栏', tag: '★ 重点题目',
+      desc: '《产业前沿与企业文化》重点题目：第 01、04、07、10、13、16、19、22、25 题（共 9 题），集中背诵。',
+      ids: ['cw-01', 'cw-04', 'cw-07', 'cw-10', 'cw-13', 'cw-16', 'cw-19', 'cw-22', 'cw-25'],
       hints: {
-        'cw-01': ['01', '固态电池 · 产业化路径'],
+        'cw-01': ['01', '新能源电池 · 产业化路径'],
+        'cw-04': ['04', '互联网企业 · 文化重塑'],
         'cw-07': ['07', '瑞幸造假 · 文化诊断'],
-        'cw-14': ['14', '字节跳动 · 全球本土化'],
+        'cw-10': ['10', '制造企业 · ESG 与利益相关者'],
+        'cw-13': ['13', '家电并购 · 跨文化管理'],
         'cw-16': ['16', '未来产业 · 文化创新'],
-        'cw-22': ['22', '医疗 AI · 负责任创新']
+        'cw-19': ['19', '智能制造 · 转型文化'],
+        'cw-22': ['22', '医疗 AI · 负责任创新'],
+        'cw-25': ['25', '运动服饰 · 供应链伦理']
       }
     },
     english: {
@@ -307,7 +311,7 @@
           <p class="hero-sub">按课程与题型进入题库，点击卡片即可显隐答案；做错的题一键收进错题本，随时导入导出，数据跟着你走。</p>
           <div class="row">
             <button class="btn btn-primary" data-act="nav" data-view="course" data-course="culture" data-type="all">进入企业文化题库 ${svg('book')}</button>
-            <button class="btn btn-amber" data-act="nav" data-view="key">${svg('star')} 只看企业文化重点五题</button>
+            <button class="btn btn-amber" data-act="nav" data-view="key">${svg('star')} 只看企业文化重点题</button>
             <button class="btn btn-ghost" data-act="open-import">${svg('up')} 导入题库</button>
           </div>
         </div>
@@ -326,11 +330,11 @@
           ${svg('plus')}<b>更多课程筹备中</b><small>点击导入新题库 / 章节</small>
         </button>
       </div>
-      <div class="section-head"><h2>企业文化 · 课堂重点五题专栏</h2><span>《产业前沿与企业文化》课上提到的 01 / 07 / 14 / 16 / 22</span></div>
+      <div class="section-head"><h2>企业文化 · 重点题目专栏</h2><span>《产业前沿与企业文化》重点题 01 / 04 / 07 / 10 / 13 / 16 / 19 / 22 / 25</span></div>
       <div class="spotlight">
-        <div class="spotlight-head">${svg('star')}<h2>老师课上点名的五道题</h2><span class="spacer"></span>
+        <div class="spotlight-head">${svg('star')}<h2>企业文化重点 ${KEY_COLUMNS.culture.ids.length} 题</h2><span class="spacer"></span>
           <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="culture">进入专栏 ${svg('book')}</button></div>
-        <p class="spotlight-desc">这五题在题卡上带有醒目的「课堂重点」标记，专栏内只展示它们，方便考前快速过一遍。</p>
+        <p class="spotlight-desc">这些题在题卡上带有醒目的「★ 重点题目」标记，专栏内只展示它们，方便考前快速过一遍。</p>
         <div class="spotlight-grid">${keyChips}</div>
       </div>
       <div class="section-head"><h2>专业英语 · 标红重点专栏</h2><span>原文中标红的 8 道题：中译英 1 · 英译中 1 · 名词解释 2 · 应用题 4</span></div>
