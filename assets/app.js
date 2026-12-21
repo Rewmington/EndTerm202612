@@ -10,6 +10,10 @@
     culture: {
       courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 重点题目',
       title: '企业文化重点题', eyebrow: '产业前沿与企业文化 · 重点题目专栏', tag: '★ 重点题目',
+      sectionTitle: '企业文化 · 重点题目专栏',
+      sectionSub: '《产业前沿与企业文化》重点题 01 / 04 / 07 / 10 / 13 / 16 / 19 / 22 / 25',
+      spotTitle: '企业文化重点 9 题',
+      spotDesc: '这些题在题卡上带有醒目的「★ 重点题目」标记，专栏内只展示它们，方便考前快速过一遍。',
       desc: '《产业前沿与企业文化》重点题目：第 01、04、07、10、13、16、19、22、25 题（共 9 题），集中背诵。',
       ids: ['cw-01', 'cw-04', 'cw-07', 'cw-10', 'cw-13', 'cw-16', 'cw-19', 'cw-22', 'cw-25'],
       hints: {
@@ -27,6 +31,10 @@
     english: {
       courseId: 'english', courseName: '专业英语', label: '专业英语 · 标红重点',
       title: '标红重点题', eyebrow: '专业英语 · 标红重点专栏', tag: '★ 标红重点',
+      sectionTitle: '专业英语 · 标红重点专栏',
+      sectionSub: '原文中标红的 8 道题：中译英 1 · 英译中 1 · 名词解释 2 · 应用题 4',
+      spotTitle: '专业英语标红重点',
+      spotDesc: '原卷中题号标红的题目已整理为「标红重点」，题卡上带有「★ 标红重点」标记，点下面任意一块可直达。',
       desc: '《专业英语》题库原文中标红的 8 道题：中译英 1 题、英译中 1 题、名词解释 2 题、应用题 4 题。',
       ids: ['en-tr-01', 'en-et-01', 'en-tm-01', 'en-tm-06', 'en-ap-01', 'en-ap-02', 'en-ap-03', 'en-ap-04'],
       hints: {
@@ -42,6 +50,18 @@
     }
   };
   const ALL_KEY_IDS = Object.keys(KEY_COLUMNS).reduce((acc, k) => acc.concat(KEY_COLUMNS[k].ids), []);
+  // 专题专栏按考试时间先后排序；不在考试安排里的科目排在后面，保持原顺序
+  function keyColumnKeys() {
+    const order = {};
+    EXAMS.forEach((ex, i) => { if (ex.courseId && order[ex.courseId] === undefined) order[ex.courseId] = i; });
+    return Object.keys(KEY_COLUMNS).sort((a, b) => {
+      const ia = order[KEY_COLUMNS[a].courseId], ib = order[KEY_COLUMNS[b].courseId];
+      if (ia === undefined && ib === undefined) return 0;
+      if (ia === undefined) return 1;
+      if (ib === undefined) return -1;
+      return ia - ib;
+    });
+  }
   function keyColumnOf(q) {
     return Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].ids.indexOf(q.id) >= 0) ||
       (q.key ? (q.courseId === 'english' ? 'english' : 'culture') : null);
@@ -240,7 +260,7 @@
       </div>
       <div class="nav-group">
         <div class="nav-label">专题专栏</div>
-        ${Object.keys(KEY_COLUMNS).map((k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
+        ${keyColumnKeys().map((k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
           state.view === 'key' && (state.keyCol || 'culture') === k,
           'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item')).join('')}
       </div>
@@ -317,7 +337,6 @@
         </div>
       </button>`;
     }).join('');
-    const keyChips = keyChipsHtml('culture');
     return `
       <div class="hero">
         <div class="hero-text">
@@ -345,19 +364,18 @@
           ${svg('plus')}<b>更多课程筹备中</b><small>点击导入新题库 / 章节</small>
         </button>
       </div>
-      <div class="section-head"><h2>企业文化 · 重点题目专栏</h2><span>《产业前沿与企业文化》重点题 01 / 04 / 07 / 10 / 13 / 16 / 19 / 22 / 25</span></div>
+      ${keyColumnKeys().map(spotlightSectionHtml).join('')}`;
+  }
+  function spotlightSectionHtml(colKey) {
+    const col = KEY_COLUMNS[colKey];
+    if (!col) return '';
+    return `
+      <div class="section-head"><h2>${esc(col.sectionTitle)}</h2><span>${esc(col.sectionSub)}</span></div>
       <div class="spotlight">
-        <div class="spotlight-head">${svg('star')}<h2>企业文化重点 ${KEY_COLUMNS.culture.ids.length} 题</h2><span class="spacer"></span>
-          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="culture">进入专栏 ${svg('book')}</button></div>
-        <p class="spotlight-desc">这些题在题卡上带有醒目的「★ 重点题目」标记，专栏内只展示它们，方便考前快速过一遍。</p>
-        <div class="spotlight-grid">${keyChips}</div>
-      </div>
-      <div class="section-head"><h2>专业英语 · 标红重点专栏</h2><span>原文中标红的 8 道题：中译英 1 · 英译中 1 · 名词解释 2 · 应用题 4</span></div>
-      <div class="spotlight">
-        <div class="spotlight-head">${svg('star')}<h2>专业英语标红重点</h2><span class="spacer"></span>
-          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="english">进入专栏 ${svg('book')}</button></div>
-        <p class="spotlight-desc">原卷中题号标红的题目已整理为「标红重点」，题卡上带有「★ 标红重点」标记，点下面任意一块可直达。</p>
-        <div class="spotlight-grid">${keyChipsHtml('english')}</div>
+        <div class="spotlight-head">${svg('star')}<h2>${esc(col.spotTitle)}</h2><span class="spacer"></span>
+          <button class="btn btn-sm btn-amber" data-act="nav" data-view="key" data-col="${colKey}">进入专栏 ${svg('book')}</button></div>
+        <p class="spotlight-desc">${esc(col.spotDesc)}</p>
+        <div class="spotlight-grid">${keyChipsHtml(colKey)}</div>
       </div>`;
   }
   function keyChipsHtml(colKey) {
