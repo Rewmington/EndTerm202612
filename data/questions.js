@@ -2792,7 +2792,7 @@ window.QUESTION_BANKS = {
       "category": "SQL 与编程",
       "stem": "<p>MySQL中已建好用于查询工资的存储过程，以及用于记录工资变动的UPDATE触发器。关于这两个数据库对象的特性，下列说法正确的有（　　）。</p><p class=\"small muted\">注：原文档中该题缺少选项，仅保留题干与参考答案。</p>",
       "options": [],
-      "answer": "<p>A、B、D</p>",
+      "answer": "<p>A、C</p>",
       "key": false
     },
     {
