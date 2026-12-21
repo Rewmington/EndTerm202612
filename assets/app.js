@@ -96,6 +96,7 @@
     spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
     cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2M6 3v2m4-2v2m4-2v2"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.2 6.4"/><path d="M20 4v7h-7"/>',
     chev: '<path d="m9 6 6 6-6 6"/>'
   };
   const svg = (name) => '<svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg>';
@@ -439,7 +440,7 @@
         <h1 class="page-title">${esc(course.name)}</h1>
         <p class="page-desc">${esc(course.desc)}</p>
       </div>
-      ${toolbarHtml(tabs, categories, shown.length)}
+      ${toolbarHtml(tabs, categories, shown.length, course.id === 'all' ? null : course)}
       <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('这里暂时没有题目', '换个题型或清除搜索条件试试。')}</div>`;
   }
 
@@ -485,11 +486,12 @@
       <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('错题本还是空的', '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。')}</div>`;
   }
 
-  function toolbarHtml(tabs, categories, n) {
+  function toolbarHtml(tabs, categories, n, course) {
     return `
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, num]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${num}</i></button>`).join('')}</div>
         <span class="spacer"></span>
+        ${course ? `<button class="btn btn-sm" data-act="redo-course" data-course="${esc(course.id)}" title="重做《${esc(course.name)}》全部题目：清除选择题选项并隐藏答案">${svg('refresh')} 重做本科目</button>` : ''}
         <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
       </div>
@@ -572,11 +574,11 @@
       </div>
       <div class="qbody">
         ${q.title ? `<div class="qtitle">${esc(q.title)}</div>` : ''}
-        <div class="qstem">${rich(q, 'stem')}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
+        <div class="qstem">${rich(q, 'stem')}${q.stemZh ? `<p class="qzh"><span class="qzh-tag">中文</span>${esc(q.stemZh)}</p>` : ''}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
         ${choiceHtml}
         <div class="answer-panel ${visible ? 'show' : ''}">
           <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '已展开 · 点击收起' : '点击展开'}</span></button>
-          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}</div>
+          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}${q.answerZh ? `<p class="qzh zh-answer"><span class="qzh-tag">译文</span>${esc(q.answerZh)}</p>` : ''}</div>
         </div>
       </div>
       <div class="qfooter"><button class="note-toggle" data-act="toggle-note" data-id="${esc(q.id)}">${svg('note')} ${note ? '查看/编辑笔记' : '写一句背诵笔记'}</button></div>
@@ -627,6 +629,24 @@
       state.answerOverrides = {};
       save('answerOverrides', {});
       render();
+    } else if (act === 'redo-course' && el.dataset.course) {
+      const cid = el.dataset.course;
+      const course = allCourses().find((c) => c.id === cid);
+      if (!course) return;
+      const ids = allQuestions().filter((q) => q.courseId === cid).map((q) => q.id);
+      if (!ids.length) { toast('该科目暂无题目'); return; }
+      if (!confirm('重做《' + course.name + '》全部题目？\n\n将清除本科目所有选择题的已选选项与判分结果，并隐藏所有已展开的答案。\n错题本、笔记、已掌握标记不受影响。')) return;
+      let cleared = 0;
+      ids.forEach((id) => {
+        if (state.attempts[id]) { delete state.attempts[id]; cleared++; }
+        state.answerOverrides[id] = false;
+      });
+      state.answersShown = false;
+      state.page = 1;
+      save('attempts', state.attempts);
+      save('answerOverrides', state.answerOverrides);
+      render();
+      toast('已重做《' + course.name + '》' + (cleared ? '：清空 ' + cleared + ' 道选择题作答，' : '：') + '答案已全部隐藏');
     } else if (act === 'toggle-answer' && id) {
       state.answerOverrides[id] = !answerVisible(getQ(id));
       save('answerOverrides', state.answerOverrides);
@@ -689,7 +709,7 @@
       const q = getQ(id);
       if (!q) return;
       const plain = (s) => String(s || '').replace(/<[^>]+>/g, '\n').replace(/\n{2,}/g, '\n').trim();
-      const text = '【' + (q.no || '') + ' ' + (TYPES[q.type] || {}).label + '】\n' + plain(q.stem) + '\n\n参考答案：\n' + plain(q.answer);
+      const text = '【' + (q.no || '') + ' ' + (TYPES[q.type] || {}).label + '】\n' + plain(q.stem) + (q.stemZh ? '\n中文：' + q.stemZh : '') + '\n\n参考答案：\n' + plain(q.answer) + (q.answerZh ? '\n译文：' + q.answerZh : '');
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
       else toast('当前浏览器不支持一键复制');
     } else if (act === 'goto-q' && id) {

@@ -468,6 +468,24 @@ a { color: var(--primary); text-decoration: none; }
 .qstem p { margin: 0 0 8px; }
 .qstem p:last-child { margin-bottom: 0; }
 .qstem .subq { padding-left: 10px; border-left: 2px solid var(--border); color: var(--text-2); margin: 6px 0; }
+/* 中英对照：英文题干与答案旁的中文翻译 */
+.qzh {
+  display: block; padding: 7px 11px 7px 10px; border-radius: 0 9px 9px 0;
+  border-left: 3px solid var(--primary); background: var(--primary-soft);
+  color: var(--text-2); font-size: calc(13.5px * var(--fs)); line-height: 1.7;
+}
+.qstem .qzh { margin: 8px 0 0; }
+.qzh-tag {
+  display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 5px;
+  background: var(--primary); color: #fff; font-size: calc(10.5px * var(--fs));
+  font-weight: 700; line-height: 1.5; vertical-align: 1px; letter-spacing: .3px;
+}
+[data-theme="dark"] .qzh-tag { color: #14162c; }
+.answer-body .qzh { margin: 10px 0 0; }
+.answer-panel.show .answer-body .qzh {
+  margin: 10px 0 0; background: var(--primary-soft); border-left-color: var(--primary);
+  color: var(--text); font-size: calc(13.5px * var(--fs)); line-height: 1.75;
+}
 .options { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .option {
   display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 9px;

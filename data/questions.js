@@ -14,7 +14,7 @@ window.QUESTION_BANKS = {
       "id": "english",
       "name": "专业英语",
       "subtitle": "翻译 · 名词 · 应用",
-      "desc": "中译英、英译中、名词解释与应用题；原文标红的 8 道题已标注为「标红重点」。",
+      "desc": "中译英、英译中、名词解释与应用题；原文标红的 8 道题已标注为「标红重点」，名词解释已附中文释义。",
       "color": "#38bdf8",
       "count": 36
     },
@@ -514,7 +514,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Standalone embedded system.</p>",
       "answer": "<p>They are not reliant on a host system. Like any embedded system, they perform a specialized task. However, they do not necessarily belong to a host system, unlike other embedded systems. A calculator or MP3 player is an example\t.</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "独立式嵌入式系统",
+      "answerZh": "独立式嵌入式系统不依赖宿主系统。与其他嵌入式系统一样，它执行特定的专门任务；但不同于其他嵌入式系统，它不一定归属于某个宿主系统。计算器或 MP3 播放器就是它的例子。"
     },
     {
       "id": "en-tm-02",
@@ -524,7 +526,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>The term Internet today refers to the global network of public computers running Internet Protocol.</p>",
       "answer": "<p>The internet supports public WWW and many special-purpose client/server software systems. Internet technology also supports many private corporate intranets and private home LANs for secure internal data exchange and resource sharing.</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "如今，Internet（因特网）一词指运行互联网协议（IP）的全球公共计算机网络。",
+      "answerZh": "因特网支持公共万维网（WWW）以及许多专用的客户机/服务器软件系统。因特网技术还支持许多企业私有内部网和家庭私有局域网，用于安全的内部数据交换与资源共享。"
     },
     {
       "id": "en-tm-03",
@@ -534,7 +538,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Animation is a process of making a static imagine look like it is moving.</p>",
       "answer": "<p>An animation is just a continuous series of still images that are displayed in a sequence. The animation can be used effectively for attracting attention. Animation also makes the presentation light and attractive. Animation is very popular in multimedia application.</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "动画（Animation）是让静态图像看起来像在运动的过程。",
+      "answerZh": "动画就是一系列连续播放的静止图像。动画可以有效吸引注意力，也能让演示变得轻快而有吸引力。动画在多媒体应用中非常流行。"
     },
     {
       "id": "en-tm-04",
@@ -544,7 +550,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>ML teaches a machine how to make inferences and decisions based on past experience.</p>",
       "answer": "<p>It identifies patterns and analyses past data to infer the meaning of these data points to reach a possible conclusion without having to involve human experience. This automation to reach conclusion by evaluating data saves a human time for businesses and help them make a better decision.</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "机器学习（ML）教机器如何根据过去的经验进行推断和决策。",
+      "answerZh": "它通过识别模式并分析过去的数据，推断这些数据点的含义，从而在不依赖人的经验的情况下得出可能的结论。这种通过评估数据得出结论的自动化方式，为企业节省了人工时间，并帮助企业做出更好的决策。"
     },
     {
       "id": "en-tm-05",
@@ -554,7 +562,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Hybrid clouds combine public and private clouds, bound together by technology that allows data and applications to be shared between them.</p>",
       "answer": "<p>By allowing data and applications to move between private and public clouds, a hybrid cloud gives your business greater flexibility and more deployment options. It helps optimize your existing infrastructure, security and compliance.</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "混合云（Hybrid clouds）将公有云和私有云结合起来，并通过允许数据和应用程序在两者之间共享的技术把它们连接在一起。",
+      "answerZh": "通过允许数据和应用程序在私有云与公有云之间迁移，混合云为企业带来更大的灵活性和更多部署选择，同时有助于优化现有的基础设施、安全性和合规性。"
     },
     {
       "id": "en-tm-06",
@@ -564,7 +574,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>A communication network covering a limited local area.</p>",
       "answer": "<p>Local Area Network</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "覆盖有限局部区域的通信网络。",
+      "answerZh": "局域网（LAN）"
     },
     {
       "id": "en-tm-07",
@@ -574,7 +586,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>The integration of multiple forms of media such as text, audio and video.</p>",
       "answer": "<p>Multimedia</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "文字、音频和视频等多种媒体形式的集成。",
+      "answerZh": "多媒体（Multimedia）"
     },
     {
       "id": "en-tm-08",
@@ -584,7 +598,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Massive datasets characterized by high volume, velocity and variety.</p>",
       "answer": "<p>Big Data</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "以海量（Volume）、高速（Velocity）和多样（Variety）为特征的大规模数据集。",
+      "answerZh": "大数据（Big Data）"
     },
     {
       "id": "en-tm-09",
@@ -594,7 +610,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Drawn without using instruments such as a ruler or a pair of compasses.</p>",
       "answer": "<p>Freehand</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "不使用直尺或圆规等工具绘制的。",
+      "answerZh": "徒手画（Freehand）"
     },
     {
       "id": "en-tm-10",
@@ -604,7 +622,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Physical parts you can touch in an electronic device.</p>",
       "answer": "<p>Hardware</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "电子设备中你能触摸到的实体部件。",
+      "answerZh": "硬件（Hardware）"
     },
     {
       "id": "en-ap-01",
