@@ -119,7 +119,6 @@
     category: 'all',
     query: '',
     page: 1,
-    pageSize: load('pageSize', 'auto'),
     onlyWrong: false,
     answersShown: false,
     answerOverrides: load('answerOverrides', {}),
@@ -127,6 +126,7 @@
     wrong: new Set(load('wrong', [])),
     mastered: new Set(load('mastered', [])),
     notes: load('notes', {}),
+    fontScale: load('fontScale', 1),
     theme: load('theme', 'light')
   };
 
@@ -157,27 +157,44 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
+  /* ---------- font size ---------- */
+  function applyFont() {
+    const fs = Math.min(1.35, Math.max(0.85, Number(state.fontScale) || 1));
+    state.fontScale = Math.round(fs * 100) / 100;
+    document.documentElement.style.setProperty('--fs', String(state.fontScale));
+  }
+  function updateFontPop() {
+    const pop = document.getElementById('fontPop');
+    if (!pop) return;
+    const val = pop.querySelector('#fontVal');
+    if (val) val.textContent = Math.round(state.fontScale * 100) + '%';
+    pop.querySelectorAll('[data-scale]').forEach((b) => {
+      const on = Math.abs(parseFloat(b.dataset.scale) - state.fontScale) < 0.001;
+      b.classList.toggle('active', on);
+    });
+  }
+  function setFont(scale) {
+    state.fontScale = Math.min(1.35, Math.max(0.85, Math.round(scale * 100) / 100));
+    save('fontScale', state.fontScale);
+    applyFont(); updateFontPop();
+    toast('字体大小 ' + Math.round(state.fontScale * 100) + '%');
+  }
+  function closeFontPop() {
+    const pop = document.getElementById('fontPop');
+    const btn = document.getElementById('fontBtn');
+    if (pop) pop.classList.remove('show');
+    if (btn) { btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
+  }
   function counts(list) {
     const out = { all: list.length, essay: 0, blank: 0, single: 0, multiple: 0 };
     list.forEach((q) => { if (out[q.type] !== undefined) out[q.type]++; });
     return out;
   }
-  /* ---------- pagination: 默认选择题 10/页，其他 5/页；可在工具栏手动调整每页题数 ---------- */
+  /* ---------- pagination: 选择题 10/页，其他 5/页 ---------- */
   const PAGE_CHOICE = 10;
   const PAGE_OTHER = 5;
-  const PAGE_SIZES = [5, 10, 15, 20, 30, 50];
   function pageSize() {
-    const pref = state.pageSize;
-    if (pref && pref !== 'auto') return Number(pref) || PAGE_CHOICE;
     return (state.type === 'single' || state.type === 'multiple') ? PAGE_CHOICE : PAGE_OTHER;
-  }
-  function pageSizeHtml() {
-    const cur = state.pageSize || 'auto';
-    const opts = PAGE_SIZES.map((n) => `<option value="${n}"${String(cur) === String(n) ? ' selected' : ''}>${n} 题</option>`).join('');
-    return `<label class="pagesize" title="调整每页显示的题目数量"><span>每页</span>
-      <select data-pagesize aria-label="每页显示题数">
-        <option value="auto"${cur === 'auto' ? ' selected' : ''}>自动</option>${opts}
-      </select></label>`;
   }
   function paginate(list) {
     const size = pageSize();
@@ -460,7 +477,6 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, n]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${n}</i></button>`).join('')}</div>
         <span class="spacer"></span>
-        ${pageSizeHtml()}
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
         <button class="btn btn-sm btn-danger" data-act="clear-wrong">${svg('trash')} 清空错题本</button>
       </div>
@@ -474,7 +490,6 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, num]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${num}</i></button>`).join('')}</div>
         <span class="spacer"></span>
-        ${pageSizeHtml()}
         <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
       </div>
@@ -681,8 +696,7 @@
       const colKey = el.dataset.col || 'culture';
       const col = KEY_COLUMNS[colKey] || KEY_COLUMNS.culture;
       const idx = col.ids.indexOf(id);
-      const effSize = (state.pageSize && state.pageSize !== 'auto') ? (Number(state.pageSize) || PAGE_OTHER) : PAGE_OTHER;
-      const page = idx >= 0 ? Math.floor(idx / effSize) + 1 : 1;
+      const page = idx >= 0 ? Math.floor(idx / PAGE_OTHER) + 1 : 1;
       navigate('key', { keyCol: colKey, page });
       setTimeout(() => {
         const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
@@ -698,6 +712,12 @@
     } else if (act === 'exam-go' && el.dataset.course) {
       closeModal();
       navigate('course', { courseId: el.dataset.course });
+    } else if (act === 'font-dec') {
+      setFont(state.fontScale - 0.05);
+    } else if (act === 'font-inc') {
+      setFont(state.fontScale + 0.05);
+    } else if (act === 'font-set') {
+      setFont(parseFloat(el.dataset.scale));
     } else if (act === 'open-export') {
       openExportModal();
     } else if (act === 'export-full') {
@@ -738,7 +758,7 @@
       app: 'beanti', kind: 'full', version: 1, exportedAt: new Date().toISOString(),
       wrong: Array.from(state.wrong),
       mastered: Array.from(state.mastered), notes: state.notes,
-      answerOverrides: state.answerOverrides, attempts: state.attempts, theme: state.theme
+      answerOverrides: state.answerOverrides, attempts: state.attempts, theme: state.theme, fontScale: state.fontScale
     }, null, 2));
     toast('完整备份已导出');
   }
@@ -763,10 +783,14 @@
     if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
     if (data.attempts && typeof data.attempts === 'object') Object.assign(state.attempts, data.attempts);
     if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
+    if (typeof data.fontScale === 'number' && isFinite(data.fontScale)) {
+      state.fontScale = Math.min(1.35, Math.max(0.85, Math.round(data.fontScale * 100) / 100));
+      applyFont();
+    }
     save('wrong', Array.from(state.wrong));
     save('mastered', Array.from(state.mastered)); save('notes', state.notes);
     save('answerOverrides', state.answerOverrides); save('attempts', state.attempts);
-    save('theme', state.theme);
+    save('theme', state.theme); save('fontScale', state.fontScale);
     closeModal(); render();
     toast(data.kind === 'wrong' ? '错题本已导入，新增 ' + wrongAdded + ' 题' : '备份已导入，已恢复错题、进度与笔记');
   }
@@ -903,6 +927,18 @@
     document.getElementById('exportBtn').addEventListener('click', openExportModal);
     document.getElementById('wrongTopBtn').addEventListener('click', () => navigate('wrong'));
     document.getElementById('examFab').addEventListener('click', openExamModal);
+    const fontBtn = document.getElementById('fontBtn');
+    const fontPop = document.getElementById('fontPop');
+    fontBtn.addEventListener('click', () => {
+      const open = !fontPop.classList.contains('show');
+      fontPop.classList.toggle('show', open);
+      fontBtn.classList.toggle('on', open);
+      fontBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) updateFontPop();
+    });
+    document.addEventListener('click', (e) => {
+      if (fontPop.classList.contains('show') && !e.target.closest('#fontPop') && !e.target.closest('#fontBtn')) closeFontPop();
+    });
 
     const search = document.getElementById('searchInput');
     let timer;
@@ -920,15 +956,6 @@
         bind._note = setTimeout(() => save('notes', state.notes), 300);
       }
     });
-    document.addEventListener('change', (e) => {
-      if (e.target.matches('[data-pagesize]')) {
-        state.pageSize = e.target.value;
-        save('pageSize', state.pageSize);
-        state.page = 1;
-        render();
-        toast('已调整为每页 ' + pageSize() + ' 题');
-      }
-    });
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -939,7 +966,7 @@
       e.target.value = '';
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeModal(); closeSidebar(); }
+      if (e.key === 'Escape') { closeModal(); closeSidebar(); closeFontPop(); }
       if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) {
         e.preventDefault(); search.focus();
       }
@@ -954,6 +981,8 @@
   const forcedTheme = new URLSearchParams(location.search).get('theme');
   if (forcedTheme === 'dark' || forcedTheme === 'light') state.theme = forcedTheme;
   Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, readHash());
+  applyFont();
+  updateFontPop();
   bind();
   render();
 })();
