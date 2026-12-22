@@ -348,6 +348,21 @@ a { color: var(--primary); text-decoration: none; }
 .key-chip:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--amber); }
 .key-chip b { font-size: calc(17px * var(--fs)); color: var(--amber); font-weight: 800; }
 .key-chip small { font-size: calc(11px * var(--fs)); color: var(--text-2); line-height: 1.35; }
+.chip-top { display: flex; align-items: center; gap: 7px; width: 100%; }
+.chip-flag {
+  font-style: normal; font-size: calc(10px * var(--fs)); font-weight: 800; line-height: 1.55;
+  padding: 0 7px; border-radius: 20px; letter-spacing: .3px;
+}
+.chip-flag.must { background: var(--danger); color: #fff; }
+.chip-flag.pick { background: var(--primary); color: #fff; }
+[data-theme="dark"] .chip-flag.must { color: #2a0a12; }
+[data-theme="dark"] .chip-flag.pick { color: #14162c; }
+.key-chip.is-must { border-color: var(--danger); background: linear-gradient(135deg, var(--danger-soft), var(--surface) 65%); }
+.key-chip.is-must b { color: var(--danger); }
+.key-chip.is-must:hover { border-color: var(--danger); }
+.key-chip.is-pick { border-color: var(--primary); }
+.key-chip.is-pick b { color: var(--primary); }
+.key-chip.is-pick:hover { border-color: var(--primary); }
 
 /* ---------- toolbar / filters ---------- */
 .toolbar {
@@ -426,6 +441,9 @@ a { color: var(--primary); text-decoration: none; }
 .qtag.type-blank { background: var(--primary-soft); color: var(--primary-ink); border-color: transparent; }
 .qtag.type-essay { background: var(--success-soft); color: var(--success); border-color: transparent; }
 .qtag.key-tag { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+.qtag.key-tag.must-tag { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); font-weight: 750; }
+.qtag.key-tag.pick-tag { background: var(--primary-soft); color: var(--primary-ink); border-color: var(--primary); font-weight: 700; }
+.qcard.key.must .qno { background: var(--danger-soft); color: var(--danger); }
 .qtag.wrong-tag { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
 .qactions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .qaction {

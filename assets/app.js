@@ -8,16 +8,18 @@
   const NS = 'beanti.v1.';
   const KEY_COLUMNS = {
     culture: {
-      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 重点题目',
-      title: '企业文化重点题', eyebrow: '产业前沿与企业文化 · 重点题目专栏', tag: '★ 重点题目',
-      sectionTitle: '企业文化 · 重点题目专栏',
-      sectionSub: '《产业前沿与企业文化》重点题 01 / 04 / 07 / 10 / 13 / 16 / 19 / 22 / 25',
-      spotTitle: '企业文化重点 9 题',
-      spotDesc: '这些题在题卡上带有醒目的「★ 重点题目」标记，专栏内只展示它们，方便考前快速过一遍。',
-      desc: '《产业前沿与企业文化》重点题目：第 01、04、07、10、13、16、19、22、25 题（共 9 题），集中背诵。',
-      ids: ['cw-01', 'cw-04', 'cw-07', 'cw-10', 'cw-13', 'cw-16', 'cw-19', 'cw-22', 'cw-25'],
+      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 必考与重点',
+      title: '企业文化重点题', eyebrow: '产业前沿与企业文化 · 必考与重点专栏', tag: '★ 重点题目',
+      sectionTitle: '企业文化 · 必考与重点专栏',
+      sectionSub: '必考 01 / 04 / 07 / 10 · 02 / 03 背一个 · 另重点 13 / 16 / 19 / 22 / 25',
+      spotTitle: '企业文化重点 11 题',
+      spotDesc: '第 01、04、07、10 题必考；第 02、03 题背一个；第 13、16、19、22、25 题为重点。题卡分别带「必考」「背一个」「重点题目」标记，点下面任意一块可直达。',
+      desc: '《产业前沿与企业文化》考前重点：第 01、04、07、10 题必考；第 02、03 题背一个；第 13、16、19、22、25 题重点掌握（共 11 题）。',
+      ids: ['cw-01', 'cw-02', 'cw-03', 'cw-04', 'cw-07', 'cw-10', 'cw-13', 'cw-16', 'cw-19', 'cw-22', 'cw-25'],
       hints: {
         'cw-01': ['01', '新能源电池 · 产业化路径'],
+        'cw-02': ['02', '工业软件 · 卡脖子突破'],
+        'cw-03': ['03', '低空经济 · 无人机与 eVTOL'],
         'cw-04': ['04', '互联网企业 · 文化重塑'],
         'cw-07': ['07', '瑞幸造假 · 文化诊断'],
         'cw-10': ['10', '制造企业 · ESG 与利益相关者'],
@@ -399,8 +401,13 @@
     if (!col) return '';
     return col.ids.map((id) => {
       const h = (col.hints && col.hints[id]) || [id.slice(-2), ''];
-      return `<button class="key-chip" data-act="goto-q" data-id="${esc(id)}" data-col="${colKey}">
-        <b>${esc(h[0])}</b><small>${esc(h[1])}</small></button>`;
+      const q = getQ(id);
+      const label = q && q.keyLabel;
+      const flag = label
+        ? `<em class="chip-flag ${label === '必考' ? 'must' : 'pick'}">${esc(label)}</em>` : '';
+      const cls = label === '必考' ? ' is-must' : (label ? ' is-pick' : '');
+      return `<button class="key-chip${cls}" data-act="goto-q" data-id="${esc(id)}" data-col="${colKey}">
+        <span class="chip-top"><b>${esc(h[0])}</b>${flag}</span><small>${esc(h[1])}</small></button>`;
     }).join('');
   }
   function statCard(color, icon, value, label) {
@@ -508,7 +515,9 @@
     const master = state.mastered.has(q.id);
     const key = isKey(q);
     const keyCol = keyColumnOf(q);
-    const keyTag = keyCol ? KEY_COLUMNS[keyCol].tag : '★ 重点';
+    const keyTag = q.keyLabel === '必考' ? '★ 必考'
+      : (q.keyLabel ? q.keyLabel : (keyCol ? KEY_COLUMNS[keyCol].tag : '★ 重点'));
+    const keyTagCls = q.keyLabel === '必考' ? ' must-tag' : (q.keyLabel ? ' pick-tag' : '');
     const visible = answerVisible(q);
     const note = state.notes[q.id] || '';
     const type = TYPES[q.type] || TYPES.essay;
@@ -555,13 +564,13 @@
       }
       choiceHtml = `<div class="choice-box">${hint}<div class="options">${optHtml}</div>${feedback}${actions}</div>`;
     }
-    return `<article class="qcard ${key ? 'key' : ''} ${wrong ? 'wrong' : ''} ${master ? 'mastered' : ''}" data-qid="${esc(q.id)}">
+    return `<article class="qcard ${key ? 'key' : ''} ${q.keyLabel === '必考' ? 'must' : ''} ${wrong ? 'wrong' : ''} ${master ? 'mastered' : ''}" data-qid="${esc(q.id)}">
       <div class="qhead">
         <div class="qno">${esc(q.no || '·')}</div>
         <div class="qtags">
           <span class="qtag type-${q.type}">${type.label}</span>
           ${q.category ? `<span class="qtag">${esc(q.category)}</span>` : ''}
-          ${key ? `<span class="qtag key-tag">${esc(keyTag)}</span>` : ''}
+          ${key ? `<span class="qtag key-tag${keyTagCls}">${esc(keyTag)}</span>` : ''}
           ${wrong ? `<span class="qtag wrong-tag">错题</span>` : ''}
           ${master ? `<span class="qtag">已掌握</span>` : ''}
         </div>
