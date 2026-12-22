@@ -14,7 +14,7 @@ window.QUESTION_BANKS = {
       "id": "english",
       "name": "专业英语",
       "subtitle": "翻译 · 名词 · 应用",
-      "desc": "中译英、英译中、名词解释与应用题；原文标红的 8 道题已标注为「标红重点」，名词解释已附中文释义。",
+      "desc": "中译英、英译中、名词解释与应用题；原文标红的 8 道题已标注为「标红重点」，名词解释与应用题附中文翻译。",
       "color": "#38bdf8",
       "count": 36
     },
@@ -646,9 +646,11 @@ window.QUESTION_BANKS = {
       "type": "essay",
       "category": "应用题",
       "stem": "<p>Big data is often described as having “6V” characteristics. List the six Vs.</p>",
-      "answer": "<p>The key hardware components and their functions are as follows: ①Volume, Velocity, Variety. ②Value, Veracity, Variability.</p>",
+      "answer": "<p>①Volume, Velocity, Variety. ②Value, Veracity, Variability.</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "大数据通常被描述为具有“6V”特征。请列出这六个 V。",
+      "answerZh": "①Volume（规模）、Velocity（速度）、Variety（多样性）；②Value（价值）、Veracity（真实性）、Variability（可变性）。"
     },
     {
       "id": "en-ap-02",
@@ -658,7 +660,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Explain the meaning of any three of the six Vs, and give one example for each selected V from the Netflix case above.</p>",
       "answer": "<p>①Volume: As its name suggests, big data is used to refer to enormous amounts of information. In the Netflix case, every play, pause, skip, and rating is recorded, and the data reaches the petabyte scale. ②Velocity: Velocity means that big data should be processed fast, in a stream-like manner because it just keeps coming. Netflix records the actions of 280 million users every day, and the AI must update its recommendations quickly. ③Variety: Big data is usually not homogeneous. For example, the data of an enterprise consists of its emails, documentation, images and photos, transaction records, etc.  Netflix collects not only numbers but also video and image content.                                                                                                                                       ④Value: The meaning that you extract from data using special tools must bring real value by serving a specific goal, be it improving customer experience or increasing sales. A single click seems useless, but together they help Netflix raise suggestion accuracy and keep users watching. ⑤Veracity: Veracity describes whether the data can be trusted. Hygiene of data in analytics is important because otherwise, you cannot guarantee the accuracy of your results. In Netflix, mistaken clicks or accidental skips must be removed before the data can be used. ⑥Variability: Variability describes how fast and to what extent data under investigation is changing. Users' tastes change with new films and different regions, so Netflix must keep improving its system, as the material says “keeps its suggestions accurate and improving”.</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "从六个 V 中任选三个解释其含义，并结合上文 Netflix 案例为每个所选特征各举一例。",
+      "answerZh": "①规模（Volume）：顾名思义，大数据指海量的信息。在 Netflix 案例中，每一次播放、暂停、跳过和评分都会被记录下来，数据量达到 PB 级。②速度（Velocity）：速度指大数据必须被快速处理，因为数据源源不断，需要以流式方式处理。Netflix 每天记录 2.8 亿用户的行为，AI 必须快速更新推荐。③多样性（Variety）：大数据通常不是同质的，例如企业的数据包括邮件、文档、图像和照片、交易记录等；Netflix 收集的不仅是数字，还有视频和图像内容。④价值（Value）：利用特殊工具从数据中提取的意义必须服务于特定目标并带来真正的价值，无论是改善客户体验还是增加销售额；单次点击看似无用，但汇集起来能帮助 Netflix 提高推荐准确度、让用户持续观看。⑤真实性（Veracity）：真实性描述数据是否可信。数据分析中的数据清洁很重要，否则无法保证结果的准确性；在 Netflix，错误点击或误跳过必须在数据使用前剔除。⑥可变性（Variability）：可变性描述所研究数据变化的速度和程度。用户的品味会随新片上映和地区不同而变化，因此 Netflix 必须持续改进系统，正如材料所说，使其推荐“保持准确并持续改进”。"
     },
     {
       "id": "en-ap-03",
@@ -668,7 +672,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>The OSI model has seven layers. Please list them from bottom to top.</p>",
       "answer": "<p>Physical, data link, network, transport, session, presentation, application.</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "OSI 模型共有七层，请从下到上依次列出。",
+      "answerZh": "物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。"
     },
     {
       "id": "en-ap-04",
@@ -678,7 +684,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Please introduce four main areas of Artificial Intelligence: Deep Learning, Neural Networks, Natural Language Processing and Computer Vision.</p>",
       "answer": "<p>①Deep Learning: DL is an ML technique. It teaches a machine to process inputs through layer in order to classify, infer and predict the outcome. ②Neural networks: Neural networks work on the similar principles as of human neural cells. They are a series of algorithms that capture the relationship between various underlying variables and process the data as a human brain does.\t\t ③Natural Language Processing: NLP is a science of reading, understanding, and interpreting a language by machine. Once a machine understand what the user intends to communicate, it responds accordingly. ④Computer Vision: Computer Vision algorithms tries to understand an image by breaking down an image and studying different parts of the objects. This helps the machine classify and learn from a set of images to make a better output decision based on previous observations.</p>",
       "key": true,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "请介绍人工智能的四个主要领域：深度学习、神经网络、自然语言处理和计算机视觉。",
+      "answerZh": "①深度学习（Deep Learning）：DL 是一种机器学习技术，它教机器通过多层结构处理输入，从而对结果进行分类、推断和预测。②神经网络（Neural Networks）：神经网络的工作原理与人类神经细胞类似，它是一系列能够捕捉各种潜在变量之间关系、并像人脑一样处理数据的算法。③自然语言处理（Natural Language Processing）：NLP 是让机器阅读、理解和解释语言的一门科学，一旦机器理解了用户想表达的意思，就会相应地作出回应。④计算机视觉（Computer Vision）：计算机视觉算法试图通过分解图像、研究物体的不同部分来理解图像，这帮助机器从一组图像中分类和学习，从而根据先前的观察做出更好的输出决策。"
     },
     {
       "id": "en-ap-05",
@@ -688,7 +696,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>Explain the difference between structured and unstructured data, and give one example of each from the case.</p>",
       "answer": "<p>①Difference between structured and unstructured data. Structured data is highly organized data with fixed format, which can be easily stored in databases or spreadsheets. Unstructured data has no fixed format and cannot be organized into standard tables. ②Examples from the case. Structured data: the data stored in formatted databases and spreadsheets. Unstructured data: doctors' notes, X-ray and CT images, and readings from patients' wearables (any one of these).</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "请解释结构化数据与非结构化数据的区别，并结合案例分别各举一例。",
+      "answerZh": "①结构化数据与非结构化数据的区别：结构化数据是高度组织化、具有固定格式的数据，可以方便地存储在数据库或电子表格中；非结构化数据没有固定格式，无法组织成标准表格。②案例中的例子：结构化数据——存储在格式化数据库和电子表格中的数据；非结构化数据——医生的笔记、X 光片和 CT 影像、患者可穿戴设备的读数（任举其一即可）。"
     },
     {
       "id": "en-ap-06",
@@ -698,7 +708,9 @@ window.QUESTION_BANKS = {
       "stem": "<p>List three steps of using big data, name three data-mining methods, and explain why data must be preprocessed before analysis.</p>",
       "answer": "<p>①Three steps of using big data. data collection, data preprocessing, data analysis. ②Three data-mining methods. classification, prediction, clustering. ③Reason for preprocessing. Raw data often contains noise, missing values and inconsistent content. Preprocessing cleans and organizes data, so analysis results will be more accurate and reliable.</p>",
       "key": false,
-      "courseId": "english"
+      "courseId": "english",
+      "stemZh": "请列出使用大数据的三个步骤，说出三种数据挖掘方法，并解释为什么在分析前必须对数据进行预处理。",
+      "answerZh": "①使用大数据的三个步骤：数据采集、数据预处理、数据分析。②三种数据挖掘方法：分类、预测、聚类。③预处理的原因：原始数据通常包含噪声、缺失值和不一致的内容，预处理可以清洗和整理数据，使分析结果更准确、更可靠。"
     },
     {
       "id": "mcu-single-1-01",
