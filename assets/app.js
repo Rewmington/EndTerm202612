@@ -480,7 +480,8 @@
     const base = course.id === 'all' ? allQuestions() : allQuestions().filter((q) => q.courseId === course.id);
     const byType = filterQuestions(base, { ignoreCategory: true });
     const c = counts(base);
-    const categories = Array.from(new Set(base.map((q) => q.category).filter(Boolean)));
+    const categories = Array.from(new Set(byType.map((q) => q.category).filter(Boolean)));
+    if (state.category !== 'all' && categories.indexOf(state.category) < 0) state.category = 'all';
     const shown = filterQuestions(base);
     const pg = paginate(shown);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
@@ -630,7 +631,7 @@
         ${choiceHtml}
         <div class="answer-panel ${visible ? 'show' : ''}">
           <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '已展开 · 点击收起' : '点击展开'}</span></button>
-          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}${q.answerZh ? `<p class="qzh zh-answer"><span class="qzh-tag">译文</span>${esc(q.answerZh)}</p>` : ''}</div>
+          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}${q.answerZh ? `<p class="qzh zh-answer"><span class="qzh-tag">译文</span>${esc(q.answerZh)}</p>` : ''}${q.analysis ? `<div class="answer-analysis">${q.analysis}</div>` : ''}</div>
         </div>
       </div>
       <div class="qfooter"><button class="note-toggle" data-act="toggle-note" data-id="${esc(q.id)}">${svg('note')} ${note ? '查看/编辑笔记' : '写一句背诵笔记'}</button></div>
@@ -761,7 +762,8 @@
       const q = getQ(id);
       if (!q) return;
       const plain = (s) => String(s || '').replace(/<[^>]+>/g, '\n').replace(/\n{2,}/g, '\n').trim();
-      const text = '【' + (q.no || '') + ' ' + (TYPES[q.type] || {}).label + '】\n' + plain(q.stem) + (q.stemZh ? '\n中文：' + q.stemZh : '') + '\n\n参考答案：\n' + plain(q.answer) + (q.answerZh ? '\n译文：' + q.answerZh : '');
+      const analysis = q.analysis ? '\n\n解析：\n' + plain(q.analysis) : '';
+      const text = '【' + (q.no || '') + ' ' + (TYPES[q.type] || {}).label + '】\n' + plain(q.stem) + (q.stemZh ? '\n中文：' + q.stemZh : '') + '\n\n参考答案：\n' + plain(q.answer) + (q.answerZh ? '\n译文：' + q.answerZh : '') + analysis;
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
       else toast('当前浏览器不支持一键复制');
     } else if (act === 'goto-q' && id) {
