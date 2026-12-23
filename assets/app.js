@@ -172,6 +172,7 @@
     wrong: new Set(load('wrong', [])),
     mastered: new Set(load('mastered', [])),
     notes: load('notes', {}),
+    perPage: load('perPage', 10),
     fontScale: load('fontScale', 1),
     theme: load('theme', 'light')
   };
@@ -236,11 +237,19 @@
     list.forEach((q) => { if (out[q.type] !== undefined) out[q.type]++; });
     return out;
   }
-  /* ---------- pagination: 选择题 10/页，其他 5/页 ---------- */
-  const PAGE_CHOICE = 10;
-  const PAGE_OTHER = 5;
+  /* ---------- pagination: 每页题数可设 5 / 10 / 20（默认 10） ---------- */
+  const PER_PAGE_OPTIONS = [5, 10, 20];
   function pageSize() {
-    return (state.type === 'single' || state.type === 'multiple') ? PAGE_CHOICE : PAGE_OTHER;
+    const v = Number(state.perPage);
+    return PER_PAGE_OPTIONS.indexOf(v) >= 0 ? v : 10;
+  }
+  function perPageHtml() {
+    const cur = pageSize();
+    return `<div class="perpage" role="group" aria-label="每页显示题数">
+      <span>每页</span>
+      ${PER_PAGE_OPTIONS.map((n) => `<button type="button" class="perpage-btn ${cur === n ? 'active' : ''}" data-act="set-perpage" data-size="${n}" aria-pressed="${cur === n}">${n}</button>`).join('')}
+      <span>题</span>
+    </div>`;
   }
   function paginate(list) {
     const size = pageSize();
@@ -529,6 +538,7 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, n]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${n}</i></button>`).join('')}</div>
         <span class="spacer"></span>
+        ${perPageHtml()}
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
         <button class="btn btn-sm btn-danger" data-act="clear-wrong">${svg('trash')} 清空错题本</button>
       </div>
@@ -542,6 +552,7 @@
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, num]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${num}</i></button>`).join('')}</div>
         <span class="spacer"></span>
+        ${perPageHtml()}
         ${course ? `<button class="btn btn-sm" data-act="redo-course" data-course="${esc(course.id)}" title="重做《${esc(course.name)}》全部题目：清除选择题选项并隐藏答案">${svg('refresh')} 重做本科目</button>` : ''}
         <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
@@ -665,6 +676,15 @@
       state.category = el.dataset.cat;
       state.page = 1;
       render();
+    } else if (act === 'set-perpage') {
+      const size = parseInt(el.dataset.size, 10);
+      if (PER_PAGE_OPTIONS.indexOf(size) >= 0) {
+        state.perPage = size;
+        save('perPage', size);
+        state.page = 1;
+        render();
+        toast('已设为每页 ' + size + ' 题');
+      }
     } else if (act === 'only-wrong') {
       state.onlyWrong = !state.onlyWrong;
       state.page = 1;
@@ -770,7 +790,7 @@
       const colKey = el.dataset.col || 'culture';
       const col = KEY_COLUMNS[colKey] || KEY_COLUMNS.culture;
       const idx = col.ids.indexOf(id);
-      const page = idx >= 0 ? Math.floor(idx / PAGE_OTHER) + 1 : 1;
+      const page = idx >= 0 ? Math.floor(idx / pageSize()) + 1 : 1;
       navigate('key', { keyCol: colKey, page });
       setTimeout(() => {
         const card = document.querySelector('[data-qid="' + CSS.escape(id) + '"]');
@@ -832,7 +852,7 @@
       app: 'beanti', kind: 'full', version: 1, exportedAt: new Date().toISOString(),
       wrong: Array.from(state.wrong),
       mastered: Array.from(state.mastered), notes: state.notes,
-      answerOverrides: state.answerOverrides, attempts: state.attempts, theme: state.theme, fontScale: state.fontScale
+      answerOverrides: state.answerOverrides, attempts: state.attempts, perPage: pageSize(), theme: state.theme, fontScale: state.fontScale
     }, null, 2));
     toast('完整备份已导出');
   }
@@ -844,7 +864,7 @@
       toast('仅支持导入本站导出的错题本或备份文件');
       return;
     }
-    const known = ['wrong', 'mastered', 'notes', 'answerOverrides', 'attempts', 'theme'].some((k) => k in data);
+    const known = ['wrong', 'mastered', 'notes', 'answerOverrides', 'attempts', 'perPage', 'theme'].some((k) => k in data);
     if (!known) { toast('未识别的文件，请选择本站导出的错题本或备份'); return; }
     let wrongAdded = 0;
     if (Array.isArray(data.wrong)) {
@@ -856,6 +876,7 @@
     if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
     if (data.answerOverrides && typeof data.answerOverrides === 'object') Object.assign(state.answerOverrides, data.answerOverrides);
     if (data.attempts && typeof data.attempts === 'object') Object.assign(state.attempts, data.attempts);
+    if (PER_PAGE_OPTIONS.indexOf(data.perPage) >= 0) state.perPage = data.perPage;
     if (data.theme === 'dark' || data.theme === 'light') state.theme = data.theme;
     if (typeof data.fontScale === 'number' && isFinite(data.fontScale)) {
       state.fontScale = Math.min(1.35, Math.max(0.85, Math.round(data.fontScale * 100) / 100));
@@ -864,7 +885,7 @@
     save('wrong', Array.from(state.wrong));
     save('mastered', Array.from(state.mastered)); save('notes', state.notes);
     save('answerOverrides', state.answerOverrides); save('attempts', state.attempts);
-    save('theme', state.theme); save('fontScale', state.fontScale);
+    save('theme', state.theme); save('fontScale', state.fontScale); save('perPage', state.perPage);
     closeModal(); render();
     toast(data.kind === 'wrong' ? '错题本已导入，新增 ' + wrongAdded + ' 题' : '备份已导入，已恢复错题、进度与笔记');
   }
@@ -899,7 +920,7 @@
       <div class="modal-body">
         <p style="margin-top:0">下载的文件可保存在 U 盘或云盘，换设备时用顶部的导入按钮恢复即可继续复习。</p>
         <p><b>仅错题本</b>：只导出错题本里的题目编号，适合单独备份错题、发给同学。<br>
-        <b>完整备份</b>：包含错题本、已掌握标记、笔记、选择题作答记录与主题设置。</p>
+        <b>完整备份</b>：包含错题本、已掌握标记、笔记、选择题作答记录、每页题数与主题设置。</p>
         <p class="small muted">题库内容由静态文件提供，不在导出范围内。</p>
       </div>
       <div class="modal-foot"><button class="btn" data-act="close-modal">取消</button>

@@ -389,6 +389,19 @@ a { color: var(--primary); text-decoration: none; }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
 .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .filter-note { font-size: calc(12px * var(--fs)); color: var(--muted); margin: 0 0 12px; }
+.perpage {
+  display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 5px;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+  font-size: calc(11.5px * var(--fs)); color: var(--muted); white-space: nowrap;
+}
+.perpage > span { padding: 0 3px; }
+.perpage-btn {
+  min-width: 26px; height: 22px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text-2); font-size: calc(12px * var(--fs)); font-weight: 650;
+}
+.perpage-btn:hover { color: var(--primary); background: var(--primary-soft); }
+.perpage-btn.active { background: var(--primary); color: #fff; }
+[data-theme="dark"] .perpage-btn.active { color: #fff; }
 
 /* ---------- pagination ---------- */
 .pager {
