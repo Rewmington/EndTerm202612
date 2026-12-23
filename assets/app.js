@@ -73,6 +73,25 @@
         'en-ap-03': ['应用题', 'OSI 七层模型'],
         'en-ap-04': ['应用题', 'AI 四大领域']
       }
+    },
+    os: {
+      courseId: 'os', courseName: '操作系统', label: '操作系统 · 重点题',
+      title: '操作系统重点题', eyebrow: '操作系统 · 重点题专栏', tag: '★ 重点题',
+      sectionTitle: '操作系统 · 重点题专栏',
+      sectionSub: '一、案例分析 01 / 02 / 03 · 二、实践应用 01 / 02 / 03 / 04',
+      spotTitle: '操作系统重点 7 题',
+      spotDesc: '共 7 道重点题：案例分析第 01、02、03 题；实践应用全部 4 题（01、02、03、04）。题卡带「★ 重点题」标记，点下面任意一块可直达。',
+      desc: '《操作系统》重点题 7 道：一、案例分析第 01、02、03 题；二、实践应用第 01、02、03、04 题。',
+      ids: ['os-case-01', 'os-case-02', 'os-case-03', 'os-practice-01', 'os-practice-02', 'os-practice-03', 'os-practice-04'],
+      hints: {
+        'os-case-01': ['案例 01', 'FCFS / SJF / HRRN 调度'],
+        'os-case-02': ['案例 02', '银行家算法与安全序列'],
+        'os-case-03': ['案例 03', '分页地址变换与越界'],
+        'os-practice-01': ['实践 01', 'FIFO 与 LRU 缺页率'],
+        'os-practice-02': ['实践 02', '磁盘调度 FCFS 与 SCAN'],
+        'os-practice-03': ['实践 03', 'Linux 目录与权限管理'],
+        'os-practice-04': ['实践 04', 'Linux 复制与 Vim 操作']
+      }
     }
   };
   const ALL_KEY_IDS = Object.keys(KEY_COLUMNS).reduce((acc, k) => acc.concat(KEY_COLUMNS[k].ids), []);
