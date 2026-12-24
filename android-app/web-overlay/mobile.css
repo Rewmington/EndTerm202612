@@ -1,0 +1,47 @@
+/* 离线 App 专属适配：仅作用于打包进安卓应用的页面 */
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 安卓触控目标略放大，防止误触 */
+.option { touch-action: manipulation; }
+button, .chip, .tab { touch-action: manipulation; }
+
+/* 长代码、英文与表格在平板上也能横向滚动查看，不撑破题卡 */
+.qbody, .answer-body { overflow-wrap: anywhere; }
+pre.code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.qtable-wrap, .table-wrap { overflow-x: auto; }
+
+/* 移动端抽屉给底部留出安全空间 */
+@media (max-width: 820px) {
+  /* 工具栏筛选项较多，移动端取消整块吸顶，避免滚动刷题时占掉半屏 */
+  .toolbar { position: static; justify-content: flex-start; }
+  /* 隐藏桌面端右推占位，避免换行后把「每页题数」挤到右侧、各行左边缘错位 */
+  .toolbar > .spacer { display: none; flex: 0 0 0; width: 0; }
+  .qactions { padding-left: 0; gap: 6px; }
+  .sidebar {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 24px;
+  }
+  .modal {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+  }
+  .modal-body { overflow-wrap: anywhere; }
+}
+
+/* 窄屏顶栏收起标题，保证菜单、搜索、字号、主题、导入导出、错题本完整可用 */
+@media (max-width: 600px) {
+  .topbar-title { display: none; }
+  .topbar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .topbar-spacer { min-width: 0; }
+  .searchbox.expand { position: absolute; left: 50px; right: 10px; width: auto; z-index: 45; background: var(--surface); box-shadow: var(--shadow-md); }
+}
+
+@media (min-width: 821px) and (max-width: 1180px) {
+  .sidebar { width: 236px; flex-basis: 236px; }
+  .main-wrap { min-width: 0; }
+}

@@ -55,23 +55,45 @@
       }
     },
     english: {
-      courseId: 'english', courseName: '专业英语', label: '专业英语 · 标红重点',
-      title: '标红重点题', eyebrow: '专业英语 · 标红重点专栏', tag: '★ 标红重点',
-      sectionTitle: '专业英语 · 标红重点专栏',
-      sectionSub: '原文中标红的 8 道题：中译英 1 · 英译中 1 · 名词解释 2 · 应用题 4',
-      spotTitle: '专业英语标红重点',
-      spotDesc: '原卷中题号标红的题目已整理为「标红重点」，题卡上带有「★ 标红重点」标记，点下面任意一块可直达。',
-      desc: '《专业英语》题库原文中标红的 8 道题：中译英 1 题、英译中 1 题、名词解释 2 题、应用题 4 题。',
-      ids: ['en-tr-01', 'en-et-01', 'en-tm-01', 'en-tm-06', 'en-ap-01', 'en-ap-02', 'en-ap-03', 'en-ap-04'],
+      courseId: 'english', courseName: '专业英语', label: '专业英语 · 必考题',
+      title: '专业英语必考题', eyebrow: '专业英语 · 必考题专栏', tag: '★ 必考',
+      sectionTitle: '专业英语 · 必考题专栏',
+      sectionSub: '全部 24 题均为必考：中译英 5 · 英译中 5 · 名词解释 10 · 应用题 4',
+      spotTitle: '专业英语必考题（24 题）',
+      spotDesc: '新版题库已删去非必考内容，剩余 24 题全部为必考；题卡带「★ 必考」标记，名词解释与应用题附中文翻译，点下面任意一块可直达。',
+      desc: '《专业英语》新版必考题库共 24 题：中译英 5 题、英译中 5 题、名词解释 10 题（两组各 5 题）、应用题 4 题（两组各 2 题），全部为必考内容。',
+      ids: [
+        'en-tr-01', 'en-tr-02', 'en-tr-03', 'en-tr-04', 'en-tr-05',
+        'en-et-01', 'en-et-02', 'en-et-03', 'en-et-04', 'en-et-05',
+        'en-tm-01', 'en-tm-02', 'en-tm-03', 'en-tm-04', 'en-tm-05',
+        'en-tm-06', 'en-tm-07', 'en-tm-08', 'en-tm-09', 'en-tm-10',
+        'en-ap-01', 'en-ap-02', 'en-ap-03', 'en-ap-04'
+      ],
       hints: {
-        'en-tr-01': ['中译英', '处理硬件常见部件'],
-        'en-et-01': ['英译中', '大数据定义'],
-        'en-tm-01': ['名词解释', '独立式嵌入式系统'],
-        'en-tm-06': ['名词解释', '局域网 LAN'],
-        'en-ap-01': ['应用题', '6V 特征'],
-        'en-ap-02': ['应用题', '6V 含义与案例'],
-        'en-ap-03': ['应用题', 'OSI 七层模型'],
-        'en-ap-04': ['应用题', 'AI 四大领域']
+        'en-tr-01': ['中译英 1', '处理硬件常见部件'],
+        'en-tr-02': ['中译英 2', '嵌入式系统定义'],
+        'en-tr-03': ['中译英 3', '客户-服务器与对等网'],
+        'en-tr-04': ['中译英 4', '以太网与局域网'],
+        'en-tr-05': ['中译英 5', '图形与多媒体'],
+        'en-et-01': ['英译中 1', '大数据定义'],
+        'en-et-02': ['英译中 2', 'AI 与生活质量'],
+        'en-et-03': ['英译中 3', '谷歌与 Netflix 推荐'],
+        'en-et-04': ['英译中 4', '云计算定义'],
+        'en-et-05': ['英译中 5', '输出硬件与软硬拷贝'],
+        'en-tm-01': ['名词 1', '独立式嵌入式系统'],
+        'en-tm-02': ['名词 2', '因特网 Internet'],
+        'en-tm-03': ['名词 3', '动画 Animation'],
+        'en-tm-04': ['名词 4', '机器学习 ML'],
+        'en-tm-05': ['名词 5', '混合云 Hybrid Cloud'],
+        'en-tm-06': ['名词 6', '局域网 LAN'],
+        'en-tm-07': ['名词 7', '多媒体 Multimedia'],
+        'en-tm-08': ['名词 8', '大数据 Big Data'],
+        'en-tm-09': ['名词 9', '徒手画 Freehand'],
+        'en-tm-10': ['名词 10', '硬件 Hardware'],
+        'en-ap-01': ['应用 1', '6V 特征列举'],
+        'en-ap-02': ['应用 2', '6V 含义与 Netflix 案例'],
+        'en-ap-03': ['应用 3', 'OSI 七层模型'],
+        'en-ap-04': ['应用 4', 'AI 四大领域']
       }
     },
     os: {
@@ -109,7 +131,8 @@
   }
   function keyColumnOf(q) {
     return Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].ids.indexOf(q.id) >= 0) ||
-      (q.key ? (q.courseId === 'english' ? 'english' : 'culture') : null);
+      Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].courseId === q.courseId) ||
+      (q.key && q.courseId === 'culture' ? 'culture' : null);
   }
   const TYPES = {
     single: { label: '单选题', short: '单选' },
@@ -141,6 +164,8 @@
     spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
     cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2M6 3v2m4-2v2m4-2v2"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    pin: '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     refresh: '<path d="M20 11a8 8 0 1 0-2.2 6.4"/><path d="M20 4v7h-7"/>',
     chev: '<path d="m9 6 6 6-6 6"/>'
   };
@@ -155,6 +180,9 @@
   }
   function save(key, value) {
     try { localStorage.setItem(NS + key, JSON.stringify(value)); } catch (e) { /* quota / privacy mode */ }
+    if (window.BeantiSyncMeta && typeof window.BeantiSyncMeta.track === 'function') {
+      window.BeantiSyncMeta.track(key, value);
+    }
   }
 
   const state = {
@@ -638,11 +666,11 @@
       </div>
       <div class="qbody">
         ${q.title ? `<div class="qtitle">${esc(q.title)}</div>` : ''}
-        <div class="qstem">${rich(q, 'stem')}${q.stemZh ? `<p class="qzh"><span class="qzh-tag">中文</span>${esc(q.stemZh)}</p>` : ''}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
+        <div class="qstem">${rich(q, 'stem')}${q.stemZh ? `<p class="qzh"><span class="qzh-tag">中文</span>${esc(q.stemZh).replace(/\n/g, '<br>')}</p>` : ''}${!isChoice && options ? `<ul class="options">${options}</ul>` : ''}</div>
         ${choiceHtml}
         <div class="answer-panel ${visible ? 'show' : ''}">
           <button class="answer-label" data-act="toggle-answer" data-id="${esc(q.id)}">${svg(visible ? 'eyeoff' : 'eye')}<span>参考答案</span><span class="spacer"></span><span class="small muted">${visible ? '已展开 · 点击收起' : '点击展开'}</span></button>
-          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}${q.answerZh ? `<p class="qzh zh-answer"><span class="qzh-tag">译文</span>${esc(q.answerZh)}</p>` : ''}${q.analysis ? `<div class="answer-analysis">${q.analysis}</div>` : ''}</div>
+          <div class="answer-body">${rich(q, 'answer') || '<p class="muted">（暂无答案，待补充）</p>'}${q.answerZh ? `<p class="qzh zh-answer"><span class="qzh-tag">译文</span>${esc(q.answerZh).replace(/\n/g, '<br>')}</p>` : ''}${q.analysis ? `<div class="answer-analysis">${q.analysis}</div>` : ''}</div>
         </div>
       </div>
       <div class="qfooter"><button class="note-toggle" data-act="toggle-note" data-id="${esc(q.id)}">${svg('note')} ${note ? '查看/编辑笔记' : '写一句背诵笔记'}</button></div>
@@ -962,7 +990,18 @@
       banner = `<div class="exam-banner ${ongoing ? 'ongoing' : ''}">
         <div class="exam-banner-label">${ongoing ? '正在进行' : '下一场考试'}</div>
         <div class="exam-banner-name">${esc(next.name)}</div>
-        <div class="exam-banner-meta">${examDateLine(next)} ${examRange(next)} · ${next.place ? '考场 ' + esc(next.place) : '考场待公布'}</div>
+        <div class="exam-banner-grid">
+          <div class="exam-banner-cell time">
+            <div class="ebc-label">${svg('clock')}<span>考试时间</span></div>
+            <div class="ebc-main">${examRange(next)}</div>
+            <div class="ebc-sub">${s.getMonth() + 1}月${s.getDate()}日 · ${WEEKDAYS[s.getDay()]}</div>
+          </div>
+          <div class="exam-banner-cell place ${next.place ? 'has-room' : 'tbd'}">
+            <div class="ebc-label">${svg('pin')}<span>考试考场</span></div>
+            <div class="ebc-main">${next.place ? esc(next.place) : '待公布'}</div>
+            <div class="ebc-sub">${next.place ? '考场已确认' : '等待学校通知'}</div>
+          </div>
+        </div>
         <div class="exam-banner-row">
           <span class="exam-count">${ongoing ? '剩余 ' + countdownText(e - now).replace(/^还有 /, '') : countdownText(s - now)}</span>
           ${courseId ? `<button type="button" class="exam-banner-btn" data-act="exam-go" data-course="${esc(courseId)}">去刷对应题库 ${svg('chev')}</button>` : ''}
@@ -980,7 +1019,12 @@
       const inner = `<span class="exam-date"><b>${s.getMonth() + 1}/${s.getDate()}</b><small>${s.getFullYear()} · ${WEEKDAYS[s.getDay()]}</small></span>
         <span class="exam-info">
           <span class="exam-name">${esc(ex.name)}${tag ? `<em class="exam-state ${st}">${tag}</em>` : ''}</span>
-          <span class="exam-meta">${examRange(ex)} · ${ex.place ? '考场 ' + esc(ex.place) : '考场待公布'}</span>
+          <span class="exam-chips">
+            <span class="exam-chip time">${svg('clock')}<b>${examRange(ex)}</b></span>
+            ${ex.place
+              ? `<span class="exam-chip room has-room">${svg('pin')}<b>${esc(ex.place)}</b></span>`
+              : `<span class="exam-chip room tbd">${svg('pin')}<span>考场待公布</span></span>`}
+          </span>
         </span>
         ${courseId ? `<span class="exam-go">去刷题 ${svg('chev')}</span>` : ''}`;
       return courseId
@@ -1072,6 +1116,17 @@
       render();
     });
   }
+
+  window.BeantiSyncRuntime = {
+    reloadFromStorage() {
+      state.answerOverrides = load('answerOverrides', {});
+      state.attempts = load('attempts', {});
+      state.wrong = new Set(load('wrong', []));
+      state.mastered = new Set(load('mastered', []));
+      state.notes = load('notes', {});
+      render();
+    }
+  };
 
   const forcedTheme = new URLSearchParams(location.search).get('theme');
   if (forcedTheme === 'dark' || forcedTheme === 'light') state.theme = forcedTheme;

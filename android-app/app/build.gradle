@@ -1,0 +1,90 @@
+apply plugin: 'com.android.application'
+
+def webAssetsDir = new File(project.buildDir, 'generated/web-assets')
+def webOverlayDir = rootProject.file('web-overlay')
+webAssetsDir.mkdirs()
+
+tasks.register('syncWebAssets') {
+    inputs.file(rootProject.file('../index.html'))
+    inputs.dir(rootProject.file('../assets'))
+    inputs.dir(rootProject.file('../data'))
+    inputs.dir(webOverlayDir)
+    outputs.dir(webAssetsDir)
+    doLast {
+        project.delete(webAssetsDir)
+        webAssetsDir.mkdirs()
+        copy {
+            from(rootProject.file('..')) {
+                include 'index.html'
+                include 'assets/**'
+                include 'data/**'
+            }
+            into webAssetsDir
+        }
+        copy {
+            from webOverlayDir
+            into webAssetsDir
+        }
+        if (!new File(webAssetsDir, 'mobile.js').exists() || !new File(webAssetsDir, 'mobile.css').exists()) {
+            throw new GradleException('Mobile bridge files were not copied into web assets')
+        }
+
+        def indexFile = new File(webAssetsDir, 'index.html')
+        def html = indexFile.getText('UTF-8')
+            .replace('</head>', '  <link rel="stylesheet" href="mobile.css">\n</head>')
+            .replace('</body>', '  <script src="mobile.js"></script>\n</body>')
+            .replace(
+                '背题助手 · 数据保存在本机浏览器，支持随时导入导出 · GitHub Pages 静态站点',
+                '背题助手离线版 · 题库与学习记录保存在本机 · 支持导入导出迁移'
+            )
+        indexFile.write(html, 'UTF-8')
+    }
+}
+
+android {
+    namespace 'com.beanti.tiku'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.beanti.tiku'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '1.1.2'
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir webAssetsDir
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    def keystorePropertiesFile = rootProject.file('keystore.properties')
+    if (keystorePropertiesFile.exists()) {
+        def props = new Properties()
+        keystorePropertiesFile.withInputStream { props.load(it) }
+        signingConfigs {
+            release {
+                storeFile rootProject.file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+                minifyEnabled false
+            }
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'syncWebAssets'
+}

@@ -1,0 +1,59 @@
+{
+  "name": "beanti-desktop",
+  "version": "1.1.1",
+  "description": "背题助手 Windows 离线桌面版（含坚果云 WebDAV 同步）",
+  "main": "main.js",
+  "author": "Beanti",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/prepare-assets.js && electron .",
+    "build": "node scripts/prepare-assets.js && node scripts/build-release.js"
+  },
+  "devDependencies": {
+    "electron": "37.10.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.beanti.tiku",
+    "productName": "背题助手",
+    "directories": {
+      "output": "release-1.1.1"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/icon.ico",
+      "package.json",
+      "dist-web/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "背题助手-Windows安装版-v1.1.1.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "背题助手"
+    },
+    "portable": {
+      "artifactName": "背题助手-Windows便携版-v1.1.1.exe"
+    }
+  }
+}
