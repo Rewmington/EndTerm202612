@@ -114,6 +114,25 @@
         'os-practice-03': ['实践 03', 'Linux 目录与权限管理'],
         'os-practice-04': ['实践 04', 'Linux 复制与 Vim 操作']
       }
+    },
+    mcu: {
+      courseId: 'mcu', courseName: '单片机系统及应用', label: '单片机 · 重点大题',
+      title: '单片机重点大题', eyebrow: '单片机系统及应用 · 重点大题专栏', tag: '★ 重点大题',
+      sectionTitle: '单片机 · 重点大题专栏',
+      sectionSub: '辨析 01 / 02 · 计算 09 / 10 · 程序填空 11 / 12 / 13',
+      spotTitle: '单片机重点大题 7 题',
+      spotDesc: '共 7 道优先背诵大题（来自新版「单片机题库＋答案」范围）：最小系统与复位、中断系统 2 道辨析，外部中断与数码管、单双工与限流电阻 2 道计算，以及动态显示、定时器中断、24C02 写入 3 道程序填空。题卡带「★ 重点大题」标记，均已补全参考答案。',
+      desc: '《单片机系统及应用》7 道优先重点大题：辨析题第 01、02 题，综合计算题第 09、10 题，程序填空题第 11、12、13 题；参考答案已补全缺失算式与小问并修正原答案笔误。',
+      ids: ['mcu-essay-01', 'mcu-essay-02', 'mcu-essay-09', 'mcu-essay-10', 'mcu-essay-11', 'mcu-essay-12', 'mcu-essay-13'],
+      hints: {
+        'mcu-essay-01': ['辨析 01', '最小系统组成 · 复位电路'],
+        'mcu-essay-02': ['辨析 02', '5 个中断源 · RETI · IP'],
+        'mcu-essay-09': ['计算 09', 'IT0 触发方式 · 8ms/125Hz'],
+        'mcu-essay-10': ['计算 10', '单/半/全双工 · 限流 150Ω'],
+        'mcu-essay-11': ['程序 11', '数码管显示“2026”填空'],
+        'mcu-essay-12': ['程序 12', 'T0 方式1 定时 10ms'],
+        'mcu-essay-13': ['程序 13', 'ADC/DAC 计算 · 24C02 写入']
+      }
     }
   };
   const ALL_KEY_IDS = Object.keys(KEY_COLUMNS).reduce((acc, k) => acc.concat(KEY_COLUMNS[k].ids), []);
@@ -994,7 +1013,7 @@
           <div class="exam-banner-cell time">
             <div class="ebc-label">${svg('clock')}<span>考试时间</span></div>
             <div class="ebc-main">${examRange(next)}</div>
-            <div class="ebc-sub">${s.getMonth() + 1}月${s.getDate()}日 · ${WEEKDAYS[s.getDay()]}</div>
+            <div class="ebc-sub">${s.getMonth() + 1}月${s.getDate()}日 <em class="ebc-week">${WEEKDAYS[s.getDay()]}</em></div>
           </div>
           <div class="exam-banner-cell place ${next.place ? 'has-room' : 'tbd'}">
             <div class="ebc-label">${svg('pin')}<span>考试考场</span></div>
@@ -1016,7 +1035,7 @@
       const isNext = i === nextIdx;
       const tag = st === 'done' ? '已结束' : (st === 'ongoing' ? '进行中' : (isNext ? '下一场' : ''));
       const courseId = ex.courseId && allCourses().some((c) => c.id === ex.courseId) ? ex.courseId : '';
-      const inner = `<span class="exam-date"><b>${s.getMonth() + 1}/${s.getDate()}</b><small>${s.getFullYear()} · ${WEEKDAYS[s.getDay()]}</small></span>
+      const inner = `<span class="exam-date"><small>${s.getFullYear()}年</small><b>${s.getMonth() + 1}/${s.getDate()}</b><span class="exam-week">${WEEKDAYS[s.getDay()]}</span></span>
         <span class="exam-info">
           <span class="exam-name">${esc(ex.name)}${tag ? `<em class="exam-state ${st}">${tag}</em>` : ''}</span>
           <span class="exam-chips">
