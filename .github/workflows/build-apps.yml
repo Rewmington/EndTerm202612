@@ -123,8 +123,8 @@ jobs:
           cd release-assets
           NOTES="- \`beanti-windows-setup-*.exe\`：Windows 安装版\n- \`beanti-windows-portable-*.exe\`：Windows 便携版（免安装）\n- \`beanti-android-*.apk\`：Android 正式签名版\n- \`SHA256SUMS-*.txt\`：文件 SHA-256 校验值\n\n离线安装包（不含独立教学视频）。"
           printf '%b\n' "$NOTES" > "$RUNNER_TEMP/release-notes.md"
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" * --clobber
+          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" * --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG_NAME" --target "$GITHUB_SHA" --title "背题助手 $TAG_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" beanti-* SHA256SUMS-*
+            gh release create "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "背题助手 $TAG_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" beanti-* SHA256SUMS-*
           fi
