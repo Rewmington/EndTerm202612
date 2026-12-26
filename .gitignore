@@ -3,3 +3,7 @@
 *.log
 *.apk
 *.exe
+
+# 独立教学视频与播放器页（仅保留在本地，不进入题库仓库与网站）
+assets/video/
+ai-video-guide.html

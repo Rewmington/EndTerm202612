@@ -18,7 +18,7 @@
 
 - **按课程与题型分区**：课程卡片进入题库，题型导航分为单选、多选、填空、解答；课程与题目全部来自静态数据文件，网页只读展示。
 - **分页浏览与每页题数**：每个学科、每个题型分页展示；课程、专题专栏和错题本工具栏都可设置每页 5 / 10 / 20 题（默认 10 题，选择会记住并随完整备份保存），切换每页题数、题型、章节、搜索时会回到第 1 页。
-- **人工智能重点题**：一、案例分析 02、04、05、06、07、09；二、分析计算 02、05、07、12；三、场景应用 01、06（共 12 题），有独立专栏并带「★ 重点题」标记。专栏网页版附「▶ 视频精讲」入口直达 `ai-video-guide.html`：内嵌约 26 分钟中文配音讲解视频（`assets/video/ai-key-guide.mp4`，含 `.srt` 字幕与海报图），支持按题/按「读题—口诀—步骤—作答」分段跳转、口诀速记、遮住答案自测、口诀打印速记表；`ai-video-guide.html?embed=1` 为纯播放器模式，可用 iframe 嵌入其他网页。离线 EXE/APK 构建已自动排除 `assets/video/` 目录，不会增大安装包体积。
+- **人工智能重点题**：一、案例分析 02、04、05、06、07、09；二、分析计算 02、05、07、12；三、场景应用 01、06（共 12 题），有独立专栏并带「★ 重点题」标记。
 - **企业文化重点题**：第 01、04、07、10 题标「★ 必考」，第 02、03 题标「背一个」，第 13、16、19、22、25 题标「★ 重点题目」；独立专栏「企业文化 · 必考与重点」集中展示这 11 题。
 - **操作系统重点题**：一、案例分析第 01、02、03 题；二、实践应用第 01、02、03、04 题（全部 4 题，含新增的 Linux 目录权限与 Vim 操作两题），共 7 题，有独立专栏并带「★ 重点题」标记。
 - **计算机体系结构期末重点**：依据期末复习重点 PDF 标定 26 题（单选 10、多选 10、大题 6），与 A/B 卷去重合并：原题直接标记，同源大题合并新增小问（多周期对比、三类 I/O 方式、补码加法溢出），新单选与变体多选归入「期末重点」分类；指令字段（`arch-multi-a-01`）与 Cache 写策略（`arch-multi-a-02`）答案按重点资料口径取 AB。独立专栏「计算机体系结构 · 期末重点」集中展示。
@@ -85,6 +85,13 @@ cd desktop-app
 npm run build
 ```
 
+也可以用 GitHub Actions 在云端打包（工作流：`.github/workflows/build-apps.yml`）：
+
+- **手动触发**：仓库 **Actions → Build Offline Apps (Windows & Android) → Run workflow**。可选填 `release_tag`（如 `v1.1.2`）：填了会在构建成功后自动创建（或更新同名）GitHub Release 并附上安装包；留空则只在本次 Action 运行页底部提供 Artifacts 下载（保留 14 天）。
+- **标签自动触发**：推送 `v*` 开头的标签（如 `git tag v1.1.2 && git push origin v1.1.2`）会自动构建并发布 Release。
+- **Release 附件命名**（GitHub Release 会把中文文件名替换为点号，故统一用 ASCII 名）：`beanti-windows-setup-vX.exe`（安装版）、`beanti-windows-portable-vX.exe`（便携版）、`beanti-android-vX.apk`（正式签名版），另附 `SHA256SUMS-*.txt`。
+- **安卓签名 Secrets**：工作流已配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（对应本地 `release-keystore.jks` 与 `keystore.properties`），云端打出的 APK 与本地正式版签名一致，可直接覆盖安装升级。证书与口令本身不提交进仓库。
+
 ## 部署到 GitHub Pages
 
 1. 将本仓库推送到 GitHub（仓库名任意）。
@@ -92,7 +99,7 @@ npm run build
 3. Build and deployment 选择 **Deploy from a branch**，Branch 选 `main`（或 `master`），目录选 `/ (root)`，保存。
 4. 等待部署完成后访问 `https://<用户名>.github.io/<仓库名>/`。
 
-站点没有构建步骤，不需要 Node / Python 运行时。人工智能精讲视频正片约 51 MB（低于 GitHub 单文件 100 MB 限制），与 `ai-video-guide.html`、`assets/video/` 一并正常 `git add` 提交即可，无需 Git LFS。
+站点没有构建步骤，不需要 Node / Python 运行时。教学视频为独立内容，不纳入题库网站与仓库（`assets/video/`、`ai-video-guide.html` 已加入 `.gitignore`，仅保留在本地；离线 EXE/APK 构建也会排除 `assets/video/`）。
 
 ## 题库数据
 

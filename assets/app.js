@@ -608,7 +608,6 @@
         <h1 class="page-title">${esc(col.title)}</h1>
         <p class="page-desc">${esc(col.desc)}</p>
       </div>
-      ${state.keyCol === 'ai' && location.protocol !== 'file:' ? `<div class="chip-row" style="margin-bottom:14px;align-items:center"><a class="btn btn-sm btn-primary" href="ai-video-guide.html" target="_blank" rel="noopener">▶ 视频精讲：12 道重点题背诵与解题（含配音字幕）</a><span style="font-size:12px;color:#64748b">约 26 分钟，可按题 / 口诀 / 解题步骤跳转</span></div>` : ''}
       ${toolbarHtml(tabs, [], shown.length)}
       <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
   }
