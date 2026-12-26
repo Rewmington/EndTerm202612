@@ -10,7 +10,10 @@ fs.mkdirSync(outDir, { recursive: true });
 
 fs.copyFileSync(path.join(repoRoot, 'index.html'), path.join(outDir, 'index.html'));
 for (const dir of ['assets', 'data']) {
-  fs.cpSync(path.join(repoRoot, dir), path.join(outDir, dir), { recursive: true });
+  fs.cpSync(path.join(repoRoot, dir), path.join(outDir, dir), {
+    recursive: true,
+    filter: (src) => path.basename(src) !== 'video' || !src.startsWith(path.join(repoRoot, 'assets'))
+  });
 }
 
 for (const required of ['assets/sync.js', 'assets/app.js', 'assets/styles.css', 'data/questions.js', 'data/exams.js']) {

@@ -133,6 +133,50 @@
         'mcu-essay-12': ['程序 12', 'T0 方式1 定时 10ms'],
         'mcu-essay-13': ['程序 13', 'ADC/DAC 计算 · 24C02 写入']
       }
+    },
+    arch: {
+      courseId: 'arch', courseName: '计算机体系结构', label: '计算机体系结构 · 期末重点',
+      title: '计算机体系结构期末重点', eyebrow: '计算机体系结构 · 期末重点专栏', tag: '★ 重点题',
+      sectionTitle: '计算机体系结构 · 期末重点专栏',
+      sectionSub: '单选 01–10 · 多选 01–10 · 大题 6 道（对应期末复习重点资料）',
+      spotTitle: '计算机体系结构期末重点 26 题',
+      spotDesc: '依据期末复习重点资料标定，共 26 题：单选 10、多选 10、计算与综合大题 6（同源大题已合并新增小问，重点多选已按资料口径核对为 AB）。题卡带「★ 重点题」标记，点下面任意一块可直达。',
+      desc: '《计算机体系结构》期末复习重点资料对应题目共 26 题：单选第 01–10 题、多选第 01–10 题，以及流水线/单周期、安全漏洞、MESI/Amdahl/DMA、8 位补码编码、直接映射 Cache 共 6 道大题。已与 A/B 卷题库去重合并并补齐小问。',
+      ids: [
+        'arch-single-a-01', 'arch-single-a-02', 'arch-single-d-01', 'arch-single-a-03', 'arch-single-a-04',
+        'arch-single-a-05', 'arch-single-d-02', 'arch-single-a-06', 'arch-single-d-03', 'arch-single-a-07',
+        'arch-multi-a-03', 'arch-multi-a-01', 'arch-multi-a-04', 'arch-multi-d-01', 'arch-multi-a-02',
+        'arch-multi-a-05', 'arch-multi-d-02', 'arch-multi-a-06', 'arch-multi-d-03', 'arch-multi-d-04',
+        'arch-comp-a-02', 'arch-calc-a-03', 'arch-calc-b-02', 'arch-comp-a-01', 'arch-calc-a-01', 'arch-calc-a-02'
+      ],
+      hints: {
+        'arch-single-a-01': ['单选 01', '冯·诺依曼存储程序'],
+        'arch-single-a-02': ['单选 02', 'IEEE 754 有效位数'],
+        'arch-single-d-01': ['单选 03', 'RISC 区别于 CISC'],
+        'arch-single-a-03': ['单选 04', '补码算术右移'],
+        'arch-single-a-04': ['单选 05', '五级流水 ID 阶段'],
+        'arch-single-a-05': ['单选 06', 'Cache 地址映射方式'],
+        'arch-single-d-02': ['单选 07', 'DMA 传送控制者'],
+        'arch-single-a-06': ['单选 08', '单周期核心特点'],
+        'arch-single-d-03': ['单选 09', 'MESI 四状态辨析'],
+        'arch-single-a-07': ['单选 10', '目录协议可扩展性'],
+        'arch-multi-a-03': ['多选 01', '多核并行与能效优势'],
+        'arch-multi-a-01': ['多选 02', '指令基本字段（AB）'],
+        'arch-multi-a-04': ['多选 03', '共享存储多处理器'],
+        'arch-multi-d-01': ['多选 04', '三大流水线冒险'],
+        'arch-multi-a-02': ['多选 05', '基本写策略（AB）'],
+        'arch-multi-a-05': ['多选 06', '多级 Cache 优势'],
+        'arch-multi-d-02': ['多选 07', '机器级数据表示'],
+        'arch-multi-a-06': ['多选 08', '内存屏障作用'],
+        'arch-multi-d-03': ['多选 09', 'ALU 三类运算'],
+        'arch-multi-d-04': ['多选 10', 'RISC 典型特征'],
+        'arch-comp-a-02': ['计算 01', '五级流水时间与加速比'],
+        'arch-calc-a-03': ['计算 02', 'LW 单周期与多周期'],
+        'arch-calc-b-02': ['大题 03', '安全漏洞与推测执行'],
+        'arch-comp-a-01': ['大题 04', 'MESI · Amdahl · DMA'],
+        'arch-calc-a-01': ['大题 05', '指令编码与补码加法'],
+        'arch-calc-a-02': ['大题 06', '直接映射 Cache 命中率']
+      }
     }
   };
   const ALL_KEY_IDS = Object.keys(KEY_COLUMNS).reduce((acc, k) => acc.concat(KEY_COLUMNS[k].ids), []);
@@ -564,6 +608,7 @@
         <h1 class="page-title">${esc(col.title)}</h1>
         <p class="page-desc">${esc(col.desc)}</p>
       </div>
+      ${state.keyCol === 'ai' && location.protocol !== 'file:' ? `<div class="chip-row" style="margin-bottom:14px;align-items:center"><a class="btn btn-sm btn-primary" href="ai-video-guide.html" target="_blank" rel="noopener">▶ 视频精讲：12 道重点题背诵与解题（含配音字幕）</a><span style="font-size:12px;color:#64748b">约 26 分钟，可按题 / 口诀 / 解题步骤跳转</span></div>` : ''}
       ${toolbarHtml(tabs, [], shown.length)}
       <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
   }

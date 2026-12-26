@@ -17,6 +17,7 @@ tasks.register('syncWebAssets') {
             from(rootProject.file('..')) {
                 include 'index.html'
                 include 'assets/**'
+                exclude 'assets/video/**'
                 include 'data/**'
             }
             into webAssetsDir

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人工智能重点12题 · 视频精讲与背诵指南</title>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --soft: #64748b;
+  --line: #e2e8f0;
+  --brand: #2563eb;
+  --brand-soft: #eff6ff;
+  --cyan: #0891b2;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --violet: #6d28d9;
+  --violet-bg: #f5f3ff;
+  --green: #15803d;
+  --green-bg: #f0fdf4;
+  --red: #b91c1c;
+  --red-bg: #fef2f2;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(15,23,42,.06), 0 6px 20px rgba(15,23,42,.04);
+}
+html[data-theme="dark"] {
+  --bg: #0b1222; --surface: #121c33; --surface-2: #0f182d; --ink: #e8eefc; --muted: #b6c4de; --soft: #8ea0bf;
+  --line: #253556; --brand: #60a5fa; --brand-soft: rgba(59,130,246,.14); --cyan: #22d3ee; --amber: #fbbf24; --amber-bg: rgba(245,158,11,.12);
+  --violet: #a78bfa; --violet-bg: rgba(139,92,246,.14); --green: #4ade80; --green-bg: rgba(34,197,94,.12);
+  --red: #fca5a5; --red-bg: rgba(239,68,68,.12); --shadow: 0 6px 22px rgba(0,0,0,.28);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+a { color: var(--brand); text-decoration: none; }
+button, input { font: inherit; }
+.container { max-width: 1520px; margin: 0 auto; padding: 0 24px; }
+.hero { background: linear-gradient(135deg, #0f1f4b 0%, #17357a 55%, #0e4f73 100%); color: #fff; padding: 26px 0 24px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.hero-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.hero h1 { margin: 4px 0 8px; font-size: 28px; letter-spacing: .5px; }
+.hero .eyebrow { color: #67e8f9; font-weight: 700; font-size: 13px; letter-spacing: 2px; }
+.hero p { margin: 0; color: #dbeafe; font-size: 14.5px; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all .15s; }
+.btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; color: #fff; }
+.hero .btn-ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.hero .btn-ghost:hover { background: rgba(255,255,255,.22); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; padding-top: 22px; padding-bottom: 48px; }
+.player-col { position: sticky; top: 14px; max-height: calc(100vh - 28px); display: flex; flex-direction: column; gap: 12px; }
+.player-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.player-box video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #050b1c; }
+.live-bar { padding: 12px 16px; border-top: 1px solid var(--line); background: var(--surface-2); }
+.live-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--soft); margin-bottom: 5px; gap: 8px; flex-wrap: wrap; }
+.live-tag { color: var(--brand); font-weight: 700; }
+.live-text { font-size: 14px; color: var(--ink); line-height: 1.6; max-height: 5.6em; overflow-y: auto; }
+.chapters-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; flex: 1; min-height: 120px; overflow-y: auto; }
+.chapters-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); padding: 0 4px 8px; font-weight: 600; }
+.chap-row { border-radius: 9px; margin-bottom: 3px; overflow: hidden; }
+.chap-main { width: 100%; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; gap: 8px; padding: 8px 9px; text-align: left; cursor: pointer; font-size: 13.5px; }
+.chap-main:hover { background: var(--surface-2); }
+.chap-row.active .chap-main { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.chap-num { flex-shrink: 0; min-width: 24px; height: 22px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.chap-row.active .chap-num { background: var(--brand); color: #fff; border-color: var(--brand); }
+.chap-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--soft); flex-shrink: 0; }
+.chap-subs { display: flex; gap: 5px; flex-wrap: wrap; padding: 2px 8px 8px 40px; }
+.sub-chip { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); cursor: pointer; }
+.sub-chip:hover { border-color: var(--brand); color: var(--brand); }
+
+.guide-col { min-width: 0; }
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 16px; position: sticky; top: 0; z-index: 10; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tab { border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 5px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.controls-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.mode-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.mode-btn { font-size: 12.5px; padding: 5px 11px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.mode-btn.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); font-weight: 700; }
+.search-input { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 6px 12px; border-radius: 8px; font-size: 13px; width: 190px; outline: none; }
+.search-input:focus { border-color: var(--brand); }
+
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; scroll-margin-top: 128px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.qcard.playing { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37,99,235,.12), var(--shadow); }
+.qcard-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.qcard-head h2 { margin: 4px 0 0; font-size: 20px; line-height: 1.4; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 6px; margin-right: 6px; }
+.badge.case { background: var(--violet-bg); color: var(--violet); }
+.badge.calc { background: rgba(8,145,178,.12); color: var(--cyan); }
+.badge.app { background: var(--amber-bg); color: var(--amber); }
+.badge.key { background: var(--amber-bg); color: var(--amber); }
+.qcard-body { padding: 16px 20px 18px; }
+.q-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.jump-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.jpill { font-size: 12px; padding: 4px 10px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); color: var(--brand); cursor: pointer; font-weight: 600; }
+.jpill:hover { background: var(--brand-soft); }
+.mn-box { background: linear-gradient(135deg, rgba(8,145,178,.08), rgba(37,99,235,.08)); border: 1px solid rgba(8,145,178,.28); border-radius: 11px; padding: 14px 16px; margin-bottom: 14px; }
+.mn-title { font-size: 12.5px; font-weight: 800; color: var(--cyan); letter-spacing: 1px; margin-bottom: 4px; }
+.mn-text { font-size: 19px; font-weight: 800; color: var(--amber); line-height: 1.5; margin-bottom: 6px; }
+.mn-sub { font-size: 13.5px; color: var(--muted); }
+.sec-title { font-size: 15px; font-weight: 800; color: var(--ink); margin: 16px 0 9px; display: flex; align-items: center; gap: 8px; }
+.sec-title::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--brand); }
+.mm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mm-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 13.5px; }
+.mm-label { font-weight: 800; color: var(--brand); margin-bottom: 4px; font-size: 13.5px; }
+.step-list { display: grid; gap: 8px; }
+.step-row { background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 8px; padding: 9px 13px; font-size: 13.8px; }
+.step-row b { color: var(--ink); margin-right: 6px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; }
+th { background: var(--surface-2); color: var(--brand); text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 11px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.ans-box { background: var(--green-bg); border: 1px solid rgba(21,128,61,.2); border-radius: 10px; padding: 12px 14px; }
+.ans-box ul { margin: 6px 0 0; padding-left: 20px; }
+.ans-box li { font-size: 13.8px; margin-bottom: 4px; }
+.pit-box { background: var(--red-bg); border: 1px solid rgba(185,28,28,.18); border-radius: 10px; padding: 11px 14px; font-size: 13.2px; color: var(--red); }
+.pit-box ul { margin: 4px 0 0; padding-left: 18px; }
+details.fold { border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; background: var(--surface-2); }
+details.fold summary { cursor: pointer; padding: 9px 14px; font-weight: 700; font-size: 13.5px; color: var(--muted); }
+details.fold .fold-body { padding: 0 14px 12px; white-space: pre-wrap; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+details.fold.answer-fold { background: var(--green-bg); border-color: rgba(21,128,61,.2); }
+details.fold.answer-fold summary { color: var(--green); }
+
+/* Modes */
+body.mode-mnemonic .hide-in-mn { display: none; }
+.selftest-hint, .reveal-toggle { display: none; }
+body.mode-selftest .selftest-hint { display: block; font-size: 13.5px; color: var(--amber); font-weight: 600; }
+body.mode-selftest .reveal-toggle { display: inline-flex; }
+body.mode-selftest .mn-box .maskable { display: none; }
+body.mode-selftest .mn-box.revealed-ok .maskable { display: block; }
+
+.cheatsheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-top: 10px; box-shadow: var(--shadow); }
+.cheatsheet h2 { margin-top: 0; font-size: 20px; }
+.embed-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 30px; }
+.embed-box pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; user-select: all; }
+.footer-note { text-align: center; color: var(--soft); font-size: 12.5px; padding-bottom: 30px; }
+
+/* Embed widget mode (?embed=1) */
+body.embed-mode .hero, body.embed-mode .guide-col, body.embed-mode .footer-note, body.embed-mode .chapters-box { display: none; }
+body.embed-mode .container { padding: 0; max-width: none; }
+body.embed-mode .layout { display: block; padding: 0; margin: 0; }
+body.embed-mode .player-col { position: static; max-height: none; overflow: visible; }
+body.embed-mode .player-box { border-radius: 0; border: 0; box-shadow: none; }
+body.embed-mode .embed-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; background: var(--surface); border-top: 1px solid var(--line); }
+.embed-chips { display: none; }
+body.embed-mode .embed-chips { display: flex; }
+.embed-chip { white-space: nowrap; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12px; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.embed-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.embed-inline-link { display: none; font-weight: 700; } body.embed-mode .embed-inline-link { display: inline; }
+.embed-open { display: none; position: absolute; top: 8px; left: 10px; z-index: 5; font-size: 12px; background: rgba(15,23,42,.75); color: #fff; padding: 4px 10px; border-radius: 6px; }
+body.embed-mode .embed-open { display: inline-block; }
+.player-wrap { position: relative; }
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .player-col { position: static; max-height: none; }
+  .mm-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  .hero, .player-col, .controls, .embed-box, .jpill, .q-actions, .reveal-btn, .footer-note { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; padding: 0; }
+  .container { max-width: 100%; padding: 0; }
+  .qcard, .cheatsheet { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+  details.fold .fold-body { display: block !important; }
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="eyebrow">ARTIFICIAL INTELLIGENCE · 期末重点精讲</div>
+      <h1>《人工智能》重点 12 题：背诵口诀与解题思路</h1>
+      <p>视频全长 26.2 分钟 · 中文语音讲解 + 高清课件字幕 · 案例分析 6 题 / 分析计算 4 题 / 场景应用 2 题 ｜ 考试：12月28日 08:00–09:50（二教108）</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="index.html#/key/ai" target="_blank" rel="noopener">返回题库重点专栏</a>
+      <button class="btn btn-ghost" id="wideBtn">宽屏影院切换</button>
+      <button class="btn btn-ghost" id="printBtn">打印速记讲义</button>
+      <button class="btn btn-ghost" id="themeBtn">深浅色切换</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+    <aside class="player-col" id="playerCol">
+      <div class="player-box">
+        <div class="player-wrap">
+          <video id="video" controls playsinline preload="metadata" poster="assets/video/ai-key-poster.jpg">
+            <source src="assets/video/ai-key-guide.mp4" type="video/mp4">
+            <track kind="subtitles" label="中文字幕" srclang="zh" src="assets/video/ai-key-guide.srt">
+            您的浏览器不支持 HTML5 视频，请下载或直接用浏览器打开 MP4 文件。
+          </video>
+        </div>
+        <div class="live-bar">
+          <div class="live-meta">
+            <span class="live-tag" id="liveTag">当前：片头与导览</span>
+            <span style="display:flex;gap:10px;align-items:center"><a class="embed-inline-link" href="ai-video-guide.html" target="_blank" rel="noopener">打开完整讲义 ↗</a><span>进度 <b id="curTime">00:00</b> / 26:10</span></span>
+          </div>
+          <div class="live-text" id="liveText">点击左侧任意重点题即可跳转到对应讲解；也可点击题目下方的「口诀」「步骤」小标签精确跳到某一步。</div>
+        </div>
+        <div class="embed-chips" id="embedChips"></div>
+      </div>
+      <div class="chapters-box" id="chapBox">
+        <div class="chapters-head"><span>视频目录（点击跳转播放）</span><span>分段精确到秒</span></div>
+        <div id="chapList"></div>
+      </div>
+    </aside>
+
+    <main class="guide-col">
+      <div class="controls">
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" data-cat="all">全部重点 (12)</button>
+          <button class="tab" data-cat="case">案例分析 (6)</button>
+          <button class="tab" data-cat="calc">分析计算 (4)</button>
+          <button class="tab" data-cat="app">场景应用 (2)</button>
+        </div>
+        <div class="controls-row">
+          <div class="mode-group" id="modeGroup">
+            <button class="mode-btn active" data-mode="full">完整讲解模式</button>
+            <button class="mode-btn" data-mode="mnemonic">只背口诀速记</button>
+            <button class="mode-btn" data-mode="selftest">遮住答案自测</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" id="revealAllBtn" style="display:none;font-size:12.5px;padding:5px 10px">全部揭示</button>
+            <input class="search-input" id="searchInput" placeholder="搜索口诀 / 关键词…">
+          </div>
+        </div>
+      </div>
+
+      <div id="cardsRoot"></div>
+
+      <section class="cheatsheet" id="cheatsheet">
+        <h2>附：12 题口诀一页速记表（适合考前 5 分钟过一遍）</h2>
+        
+          <div class="sec-title">案例分析（6 题）</div>
+          <div class="table-wrap"><table>
+            <tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例02 换脸</td><td>数无授权品三漏，技非中立三方责</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例04 分拣</td><td>甲符号乙连接丙行为；补规则补样本靠试错</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例05 通用</td><td>弱AI边界窄，表现好非通用，拼接可破</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例06 借阅</td><td>若逾期且未续则停权；产生式模块，谓词严谨</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例07 过河</td><td>1岸0岸，一独三带先同岸后避险，2ⁿ⁺¹剪枝</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">案例09 影像</td><td>偏移代表少缺质控；向善分数据算法产品伦理</td></tr>
+          </table></div>
+          <div class="sec-title">分析计算（4 题）</div>
+          <div class="table-wrap"><table>
+            <tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">计算02 八数码</td><td>错位不数零，中心6错位，f小优先扩</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">计算05 子句</td><td>箭头化非或，存在换常量，最外且拆花括号</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">计算07 遗传</td><td>己除总，按题给不等式判；留三换末位再变首位</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">计算12 可信度</td><td>单推相乘；同正和减积；异号和除一减min绝</td></tr>
+          </table></div>
+          <div class="sec-title">场景应用（2 题）</div>
+          <div class="table-wrap"><table>
+            <tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">应用01 专家</td><td>知库工存推理+获取解释界面；冲突专一优先；异响搭子</td></tr><tr><td style="font-weight:700;white-space:nowrap;color:var(--brand)">应用06 ID3</td><td>增益=总熵−加权熵；纯零半一；训练满分测崩即过拟合</td></tr>
+          </table></div>
+        <div class="ans-box" style="margin-top:12px">通用答题心法：案例题先表态再分主体，计算题先写公式再代数字，开放应用题按「数据—算法—产品—伦理」四层展开；所有「说明含义」的问题最后一定要写一句文字解释。</div>
+      </section>
+
+      <details class="fold embed-box" id="embedInfo" open style="margin-top:20px">
+        <summary>如何把这个视频镶嵌到其他网页里？（点击展开 / 收起嵌入代码）</summary>
+        <div class="fold-body" style="padding:10px 14px 14px">
+          <p style="margin:6px 0"><b>方式一：用 iframe 嵌入本页的「纯播放器模式」（推荐，自带章节跳转按钮）</b></p>
+          <pre id="iframeCode">&lt;iframe src="ai-video-guide.html?embed=1" width="100%" height="520" style="border:0;border-radius:12px" allowfullscreen loading="lazy"&gt;&lt;/iframe&gt;</pre>
+          <p style="margin:10px 0 6px"><b>方式二：直接嵌入 MP4 原生视频标签（最轻量，任何静态网页都能用）</b></p>
+          <pre id="videoCode">&lt;video controls playsinline preload="metadata" poster="assets/video/ai-key-poster.jpg" style="width:100%;border-radius:12px;background:#000"&gt;
+  &lt;source src="assets/video/ai-key-guide.mp4" type="video/mp4"&gt;
+  &lt;track kind="subtitles" srclang="zh" label="中文字幕" src="assets/video/ai-key-guide.srt"&gt;
+&lt;/video&gt;</pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn btn-primary" data-copy="iframeCode">复制 iframe 代码</button>
+            <button class="btn" data-copy="videoCode">复制 video 代码</button>
+          </div>
+          <p style="font-size:12px;color:var(--soft);margin:10px 0 0">提示：所有视频文件都在 <code>assets/video/</code> 目录下（正片 ai-key-guide.mp4、字幕 ai-key-guide.srt、AI 片头 ai-intro.mp4）。部署到 GitHub Pages 或任何静态空间后，保持相对路径不变即可直接播放；如需单独分享正片，也可直接发 <code>assets/video/ai-key-guide.mp4</code> 文件。</p>
+        </div>
+      </details>
+    </main>
+  </div>
+  <div class="footer-note">《人工智能》12 道重点题与题库重点专栏保持一致（案例 02/04/05/06/07/09 · 计算 02/05/07/12 · 应用 01/06）。口诀与步骤为辅助记忆整理，答题要点以题库标准参考答案为基准核对。</div>
+</div>
+
+<script>
+window.AI_GUIDE = {"questions":[{"index":1,"id":"ai-case-02","no":"02","category":"案例分析题","catShort":"案例分析","group":"case","title":"一键换脸：训练数据与产品责任","stem":"某短视频平台上线“一键换脸”特效，用户上传照片即可把自己的脸换到影视片段中。上线后出现多起冒用他人形象发布虚假视频、实施诈骗的事件。平台称特效仅供娱乐、技术中立，责任在用户；研究者指出其训练数据含大量未获授权的公众人物影像。\n（1）结合材料，指出该特效在训练数据与产品设计两个环节存在的问题。\n（2）平台“技术中立、责任在用户”的说法是否成立？分别说明平台、开发者、使用者应承担的责任。","answer":"（1）训练数据方面：未经授权抓取公众人物影像用于训练，侵犯肖像权与个人信息权益，数据来源不合法；数据集缺少授权凭证与用途约定，也没有对被换脸对象履行告知与取得同意。产品设计方面：只提供“一键换脸”的合成能力，未在显著位置标注“合成内容”，也未提供数字水印或可追溯标识；对上传的照片不做身份核验，任何人都能把他人面部用于合成；把娱乐性排在可滥用性之前，缺少高风险场景的拦截设计。\n（2）该说法不成立。“技术中立”只在技术方案本身不预设用途时部分成立；一旦技术被产品化并投入运营，平台对可预见的滥用负有防范义务。\n平台作为服务提供者，负有内容审核、显著标识、投诉处置与技术溯源的义务，明知换脸易被用于诈骗仍不设防，属未尽合理注意义务。开发者在设计与训练环节应做影响评估，采用授权数据，内置水印与鉴伪能力，对高风险用途设置技术限制。使用者不得冒用他人形象制作、传播虚假视频，实施诈骗的应承担法律责任并赔偿损失。","coreOne":"训练数据讲合法授权，产品设计防可预见的滥用；定性技术中立不成立，三方责任分开写。","mnemonic":"数无授权品三漏，技非中立三方责","mnemonicSub":"数据缺授权、无约定；产品漏标识、漏核验、漏拦截；平台管审核溯源、开发做水印评估、用户守法不冒用。","examTip":"AI伦理与法律高频母题。固定三段式：按题目指定环节找问题 → 对“技术中立”先表态再限定 → 平台、开发者、使用者三方逐一配义务。看到“仅供娱乐、责任在用户”必答“说法不成立”。","memoryMap":[{"label":"训练数据 2 个坑","text":"① 未经授权抓取公众人物影像：侵犯肖像权与个人信息权益，来源不合法；② 缺授权凭证与用途约定，未告知同意。"},{"label":"产品设计 3 个漏","text":"① 未显著标注“合成内容”、无数字水印溯源；② 上传照片无身份核验；③ 把娱乐排在防滥用之前，缺高风险拦截。"},{"label":"定性金句（直接背）","text":"技术中立只在技术方案本身不预设用途时部分成立；一旦产品化运营，对可预见的滥用负有防范义务。"},{"label":"三方责任口诀","text":"平台：审核、标识、处置、溯源（合理注意义务）；开发：评估、授权数据、内置水印鉴伪、限制高风险；用户：不冒用不造假，诈骗担责赔偿。"}],"solveSteps":[{"t":"第 1 步：圈材料词","d":"“未获授权影像”对应数据侵权；“技术中立”对应免责抗辩；“一键合成”对应缺标识与防滥用设计。"},{"t":"第 2 步：严格按设问分点","d":"第（1）问只从“训练数据”和“产品设计”两栏作答，每点写“问题 + 依据/后果”，不要混成一锅。"},{"t":"第 3 步：先破后立写表态","d":"第（2）问第一句写“不成立”，紧跟“部分成立的条件 + 产品化后的防范义务”这句限定，显得辩证严谨。"},{"t":"第 4 步：三主体对称排布","d":"用“平台作为服务提供者…开发者…使用者…”三小段，每段动词开头列 3–4 个具体义务。"}],"workedTitle":"主体—义务对应表（背熟直接套）","table":{"headers":["主体","核心义务关键词","材料对应动作"],"rows":[["平台（服务提供者）","内容审核 · 显著标识 · 投诉处置 · 技术溯源","明知易用于诈骗却不设防＝未尽合理注意义务"],["开发者（技术端）","影响评估 · 授权数据 · 内置水印与鉴伪 · 用途限制","训练前取得授权，给合成视频加可追踪标记"],["使用者（用户端）","不得冒用形象 · 不得制作传播虚假视频","实施诈骗承担法律责任并赔偿损失"]]},"answerOutline":["数据：未授权侵犯肖像权与个人信息权益；无凭证与用途约定。","产品：无合成标识/水印、无身份核验、无高风险拦截。","定性：不成立；产品化后对可预见滥用有防范义务。","平台审处溯源、开发内置鉴伪、用户守法赔偿。"],"pitfalls":["全盘否定“技术中立”却不写“方案本身不预设用途时部分成立”的限定。","漏写“肖像权”或“个人信息权益”具体权利名，只写“侵权了”。","只批判使用者道德，漏掉平台“合理注意义务”这一采分核心。"],"narr":{"s1":"第一讲，一键换脸案例，典型的人工智能伦理与法治大题。材料有两条线索：一是训练数据里有未授权的明星影像，二是平台拿技术中立当挡箭牌，说责任全在用户。第一问限定从训练数据和产品设计两个环节找问题，第二问问中立说法成不成立，并分平台、开发者、使用者写责任。记住，凡是看到“仅供娱乐、责任在用户”这种话，标准立场一定是：不成立。","s2":"背诵口诀只有十二个字：数无授权品三漏，技非中立三方责。展开就是：训练数据缺授权凭证、无用途约定和告知同意；产品设计漏了三样——合成标识与水印、身份核验、高风险拦截。“技术中立”这句话不能简单骂死，要写成辩证句：方案本身不预设用途时部分成立，一旦产品化运营，对可预见的滥用就有防范义务。三方责任记住：平台管审核溯源，开发者装水印做评估，使用者不冒用、诈骗要赔偿。","s3":"做题分四步。第一步圈关键词：未授权对应肖像权和个人信息权益，仅供娱乐对应免责借口。第二步严格按设问的两栏写答案，每点都是“问题加依据”。第三步先写“该说法不成立”，再补限定句。第四步把三方主体分成三小段，用动词开头列义务。右边这张主体义务表就是阅卷标准框架：平台侧重点是内容审核、显著标识、投诉处置、技术溯源；开发者侧重点是影响评估、授权数据、内置水印鉴伪、限制高风险用途；使用者则是不得冒用制作虚假视频，诈骗承担法律责任并赔偿。","s4":"最后提醒三个扣分重灾区。第一，有人把技术中立一棍子打死，却没写“不预设用途时部分成立”，逻辑不够严密。第二，只写“侵犯权益”，没点出“肖像权”和“个人信息权益”这两个名词。第三，只骂用户素质低，漏掉平台“明知换脸易用于诈骗仍不设防，属于未尽合理注意义务”这句核心定性。把这四句答案要点按框架默写一遍，这道题就稳了。"},"stepsTime":{"stem":{"start":36.779,"end":65.701,"narration":"第一讲，一键换脸案例，典型的人工智能伦理与法治大题。材料有两条线索：一是训练数据里有未授权的明星影像，二是平台拿技术中立当挡箭牌，说责任全在用户。第一问限定从训练数据和产品设计两个环节找问题，第二问问中立说法成不成立，并分平台、开发者、使用者写责任。记住，凡是看到“仅供娱乐、责任在用户”这种话，标准立场一定是：不成立。"},"mnemonic":{"start":65.701,"end":98.714,"narration":"背诵口诀只有十二个字：数无授权品三漏，技非中立三方责。展开就是：训练数据缺授权凭证、无用途约定和告知同意；产品设计漏了三样——合成标识与水印、身份核验、高风险拦截。“技术中立”这句话不能简单骂死，要写成辩证句：方案本身不预设用途时部分成立，一旦产品化运营，对可预见的滥用就有防范义务。三方责任记住：平台管审核溯源，开发者装水印做评估，使用者不冒用、诈骗要赔偿。"},"steps":{"start":98.714,"end":138.236,"narration":"做题分四步。第一步圈关键词：未授权对应肖像权和个人信息权益，仅供娱乐对应免责借口。第二步严格按设问的两栏写答案，每点都是“问题加依据”。第三步先写“该说法不成立”，再补限定句。第四步把三方主体分成三小段，用动词开头列义务。右边这张主体义务表就是阅卷标准框架：平台侧重点是内容审核、显著标识、投诉处置、技术溯源；开发者侧重点是影响评估、授权数据、内置水印鉴伪、限制高风险用途；使用者则是不得冒用制作虚假视频，诈骗承担法律责任并赔偿。"},"worked":{"start":138.236,"end":166.821,"narration":"最后提醒三个扣分重灾区。第一，有人把技术中立一棍子打死，却没写“不预设用途时部分成立”，逻辑不够严密。第二，只写“侵犯权益”，没点出“肖像权”和“个人信息权益”这两个名词。第三，只骂用户素质低，漏掉平台“明知换脸易用于诈骗仍不设防，属于未尽合理注意义务”这句核心定性。把这四句答案要点按框架默写一遍，这道题就稳了。"}},"startTime":36.779},{"index":2,"id":"ai-case-04","no":"04","category":"案例分析题","catShort":"案例分析","group":"case","title":"三套方案的AI技术路线","stem":"某物流企业拟搭建自动化包裹分拣系统，有三套备选方案：方案甲把分拣经验写成规则，由推理机判断去向；方案乙用已标注图像训练卷积神经网络；方案丙不预设分类规则与样本，由机械臂反复试抓，依据分拣成功率持续优化动作策略。\n（1）分别指出三套方案对应的技术路线。\n（2）说明三条路线的知识来源与局限，以及遇到新品类包裹时如何补救。","answer":"（1）甲对应符号主义（知识驱动），以知识表示与逻辑推理为核心；乙对应连接主义（数据驱动），用大量样本训练神经网络，从数据中学习特征；丙对应行为主义（进化主义），强调感知—动作闭环，在环境中试错、按反馈调整行为。\n（2）知识来源与局限：甲的知识来自专家显式经验，可解释、易修改，但知识获取困难，覆盖不了长尾情况；乙的知识来自标注数据，泛化能力强，但依赖大量高质量标注，缺乏可解释性；丙的知识来自环境反馈，能适应动态场景，但学习效率低，难以保证安全边界。\n遇到新品类包裹：甲需由专家补充规则；乙需补充该品类样本并重新训练或增量学习；丙可在试抓中自行调整动作。","coreOne":"甲规则→符号主义，乙神经网络→连接主义，丙试错反馈→行为主义；补救分别对应：补规则、补样本、继续试。","mnemonic":"甲写规则符号派，乙练网络连接派，丙靠试错行为派；甲补规则乙补数，丙在环境自调整","mnemonicSub":"知识来源三连：专家经验 / 标注数据 / 环境反馈；局限对应：获取难长尾漏 / 费标注难解释 / 学得慢边界险。","examTip":"三大学派辨析是送分题。抓题干里的“技术指纹”：规则推理机、CNN+标注图像、机械臂试错成功率。知识来源、优势、局限、补救必须按甲、乙、丙同一顺序对齐写。","memoryMap":[{"label":"方案甲：符号主义","text":"又称知识驱动。核心：知识表示 + 逻辑推理。知识来源：专家显式经验。补救：专家补充规则。"},{"label":"方案乙：连接主义","text":"又称数据驱动。核心：大量样本训练神经网络学特征。知识来源：标注数据。补救：补该品类样本，重新训练或增量学习。"},{"label":"方案丙：行为主义","text":"又称进化主义 / 强化试错。核心：感知—动作闭环，在环境中试错、按反馈调行为。知识来源：环境反馈。"},{"label":"局限一句话对照","text":"甲：可解释易修改，但知识获取困难、盖不住长尾；乙：泛化强，但依赖大量高质量标注、黑箱难解释；丙：适应动态，但学习效率低、难保安全边界。"}],"solveSteps":[{"t":"第 1 步：信号词定位学派","d":"看到“写成规则、推理机”写符号主义；看到“标注图像、卷积神经网络”写连接主义；看到“不预设规则、反复试抓、成功率反馈”写行为主义。"},{"t":"第 2 步：名称写全别名","d":"写成“甲对应符号主义（知识驱动）”，把括号里的别名带上，阅卷老师一眼给分。"},{"t":"第 3 步：四要素对齐比较","d":"每条路线都按“知识来源 → 优势 → 局限”三小句写，甲乙丙结构对称，不漏项。"},{"t":"第 4 步：新品类一一对应","d":"新品类包裹=新分布/长尾情况：甲加专家规则；乙补样本重训或增量学习；丙无需重训，在试抓中自行调整策略。"}],"workedTitle":"三大学派对比总表（直接默写）","table":{"headers":["维度","甲：符号主义","乙：连接主义","丙：行为主义"],"rows":[["核心/别名","知识驱动 · 推理机","数据驱动 · 神经网络","进化主义 · 感知动作闭环"],["知识来源","专家显式经验","人工标注样本","环境反馈/试错成功率"],["优势","可解释、易修改","泛化能力强","适应动态场景"],["局限","知识获取难、长尾覆盖差","依赖高质量标注、缺可解释性","学习效率低、难保证安全边界"],["新品类补救","专家补充规则","补样本重训或增量学习","试抓中自行调整动作"]]},"answerOutline":["（1）甲符号主义（知识驱动）；乙连接主义（数据驱动）；丙行为主义（进化主义）。","甲来源专家经验：可解释但获取难；补规则。","乙来源标注数据：泛化强但费标注黑箱；补样本重训。","丙来源环境反馈：适应动态但学得慢、边界险；试抓自调整。"],"pitfalls":["把丙写成“连接主义”或“强化学习学派”而漏掉教材术语“行为主义”。","优势与局限张冠李戴（例如说符号主义“泛化能力强”）。","补救措施只写“重新训练”，忘了甲靠规则、丙靠在线试错。"],"narr":{"s1":"第二讲，物流包裹分拣的三套方案，考人工智能三大学派。这道题材料写得非常工整，就是送分题。方案甲把经验写成规则交给推理机；方案乙用标注好的图片训练卷积神经网络；方案丙不预设规则和样本，让机械臂反复试抓，按成功率优化动作。第一问写三条技术路线，第二问写知识来源、局限和遇到新品类包裹怎么补救。","s2":"口诀分两段。前半段记路线：甲写规则符号派，乙练网络连接派，丙靠试错行为派。后半段记补救：甲补规则乙补数，丙在环境自调整。三家的知识来源也顺着背：甲来自专家显式经验，所以叫知识驱动；乙来自人工标注数据，所以叫数据驱动；丙来自环境反馈，靠感知到动作的闭环试错，所以教材叫行为主义，也叫进化主义。","s3":"作答时，三家的优势和局限要对齐写。甲符号主义：可解释、容易改规则，但专家经验获取困难，覆盖不了小众长尾包裹。乙连接主义：学样本特征，泛化能力强，但依赖大量高质量标注，而且是黑箱，可解释性差。丙行为主义：在真实环境里互动，适应动态场景，缺点是学习效率低，早期试抓可能抓坏包裹，安全边界难保证。因此遇到新品类：甲让专家补规则，乙补样本重新训练或做增量学习，丙继续试抓自己调动作。","s4":"这题最容易丢分的有三处：第一，把方案丙笼统写成“强化学习”而不写“行为主义”，建议两个都带上但一定出现教材术语“行为主义”。第二，把乙的“泛化能力强”安到甲头上。第三，补救措施一刀切全写重新训练。右边这张五行对比表把核心、来源、优势、局限、补救全装进去了，考前默写两遍，一分不丢。"},"stepsTime":{"stem":{"start":166.821,"end":194.58,"narration":"第二讲，物流包裹分拣的三套方案，考人工智能三大学派。这道题材料写得非常工整，就是送分题。方案甲把经验写成规则交给推理机；方案乙用标注好的图片训练卷积神经网络；方案丙不预设规则和样本，让机械臂反复试抓，按成功率优化动作。第一问写三条技术路线，第二问写知识来源、局限和遇到新品类包裹怎么补救。"},"mnemonic":{"start":194.58,"end":220.12,"narration":"口诀分两段。前半段记路线：甲写规则符号派，乙练网络连接派，丙靠试错行为派。后半段记补救：甲补规则乙补数，丙在环境自调整。三家的知识来源也顺着背：甲来自专家显式经验，所以叫知识驱动；乙来自人工标注数据，所以叫数据驱动；丙来自环境反馈，靠感知到动作的闭环试错，所以教材叫行为主义，也叫进化主义。"},"steps":{"start":220.12,"end":255.131,"narration":"作答时，三家的优势和局限要对齐写。甲符号主义：可解释、容易改规则，但专家经验获取困难，覆盖不了小众长尾包裹。乙连接主义：学样本特征，泛化能力强，但依赖大量高质量标注，而且是黑箱，可解释性差。丙行为主义：在真实环境里互动，适应动态场景，缺点是学习效率低，早期试抓可能抓坏包裹，安全边界难保证。因此遇到新品类：甲让专家补规则，乙补样本重新训练或做增量学习，丙继续试抓自己调动作。"},"worked":{"start":255.131,"end":280.129,"narration":"这题最容易丢分的有三处：第一，把方案丙笼统写成“强化学习”而不写“行为主义”，建议两个都带上但一定出现教材术语“行为主义”。第二，把乙的“泛化能力强”安到甲头上。第三，补救措施一刀切全写重新训练。右边这张五行对比表把核心、来源、优势、局限、补救全装进去了，考前默写两遍，一分不丢。"}},"startTime":166.821},{"index":3,"id":"ai-case-05","no":"05","category":"案例分析题","catShort":"案例分析","group":"case","title":"弱AI、强AI与通用智能","stem":"某公司发布“通用智能助手”，宣称能完成人类大部分认知任务。实测中写文案、出题、翻译表现良好，遇到长期规划或多步调用外部工具则频繁出错。按弱人工智能与强人工智能的划分，它属于哪一类？说明依据并说明“多数认知任务表现良好”能否推出“具备通用智能”？说明专用与通用的差别。","answer":"属于弱人工智能（专用人工智能）。依据：它的能力按任务分别训练与调用，边界由训练分布决定，缺少跨任务的统一表征与自主目标设定；在需要长期规划、多步工具调用时失败，说明不具备可迁移的通用推理能力。“能完成人类大部分认知任务”的宣传与实测不符。\n不能推出。专用指系统在限定任务、限定分布内达到或超过人的水平；通用指能在开放环境中自主完成种类不受限的任务，并把一种任务中学到的东西迁移到新任务。多数任务表现良好仍可能只是多个专用能力的拼接，一旦任务超出既定接口就会失效；\n材料中“长期规划与多步工具调用失败”正是反例。若要主张“具备通用智能”，需要给出跨任务迁移与开放环境自主完成的证据，仅凭在若干既定任务上的良好表现不足以支撑。","coreOne":"判弱AI；不能推出通用智能（表现好可能是专用能力拼接）；专用=限定任务限定分布，通用=开放环境+跨任务迁移。","mnemonic":"各练各的边界窄，规划工具易露怯；专用限任务限分布，通用迁移开放界；表现好非通用证，找反例破拼接","mnemonicSub":"定性抓“按任务训练 + 缺迁移 + 反例”；反驳抓“专用能力拼接 + 超出接口失效”；概念抓“限定”与“开放迁移”对仗。","examTip":"概念辨析 + 逻辑反驳题。必须回答三个明确判断：① 属于弱人工智能（专用AI）；② 不能推出具备通用智能；③ 专用与通用的差别在“任务范围”和“跨任务迁移”。","memoryMap":[{"label":"第1问定性","text":"弱人工智能（专用人工智能）。AI 按任务分别训练调用，能力边界由训练分布决定。"},{"label":"材料中的两条证据","text":"① 缺少跨任务统一表征与自主目标设定；② 长期规划、多步调用外部工具频繁出错，说明不具备可迁移的通用推理能力。"},{"label":"专用 vs 通用（对仗背）","text":"专用：在限定任务、限定分布内达到或超过人类水平。通用：在开放环境中自主完成种类不受限的任务，并把一种任务学到的迁移到新任务。"},{"label":"为什么不能推出","text":"多数任务表现良好仍可能只是“多个专用能力的拼接”，超出既定接口就失效；长期规划失败就是材料给出的现成反例。"}],"solveSteps":[{"t":"第 1 步：先给明确结论","d":"第一句直接写“属于弱人工智能（专用人工智能）”，绝不模棱两可。"},{"t":"第 2 步：用理论+材料双证据","d":"理论说“训练分布决定边界、缺统一表征与自主目标”，材料引“长期规划与多步工具调用失败”。"},{"t":"第 3 步：回答“能否推出”写“不能”","d":"逻辑上是“以偏概全”：列举若干任务表现好 ≠ 开放任务集通用；多个专用模块拼接也能在评测集上好看。"},{"t":"第 4 步：指出怎样才算通用证据","d":"补一句升华：主张通用智能需给出“跨任务迁移 + 开放环境自主完成”的证据，而非既定接口内的表现。"}],"workedTitle":"专用智能 vs 通用智能（对比背诵）","table":{"headers":["比较维度","专用人工智能（弱AI）","通用人工智能（强AI方向）"],"rows":[["任务范围","限定任务、特定接口内","开放环境，任务种类不受限"],["能力边界","由训练分布决定，超分布易失效","不局限于单一训练分布"],["核心能力标志","特定任务上达到或超过人类水平","跨任务迁移 + 自主设定与规划目标"],["本题对应表现","文案、出题、翻译良好；长期规划与多步工具调用失败","需证明能把A任务能力迁移到全新B任务"]]},"answerOutline":["属于弱AI：按任务分别训练，边界由训练分布决定。","证据：缺跨任务统一表征与自主目标，长期规划失败。","不能推出：多数任务好可能只是多个专用能力拼接。","专用=限定任务限定分布；通用=开放环境自主完成+跨任务迁移。"],"pitfalls":["被“写文案、翻译都很好”带偏，判成强人工智能。","只写“不能推出”不给逻辑解释（拼接说 + 反例法才是采分点）。","专用与通用的区别只写“一个弱一个强”，循环论证不得分。"],"narr":{"s1":"第三讲，通用智能助手案例，考弱人工智能、强人工智能以及专用与通用的辨析。某公司宣称产品能完成人类大部分认知任务，实测写文案、出题、翻译确实不错，但一到长期规划和多步调用外部工具就频繁出错。题目其实是三小问：它属于哪一类？多数认知任务表现好能不能推出具备通用智能？专用和通用有什么差别？答案是：弱人工智能，不能推出，差别看开放性和迁移。","s2":"背诵口诀：各练各的边界窄，规划工具易露怯；专用限任务限分布，通用迁移开放界；表现好非通用证，找反例破拼接。解释一下：它的能力是一个任务一个任务分别训练出来的，边界由训练分布决定，缺少跨任务的统一表征，也不会自己设定目标。而通用智能的关键词只有两个：开放环境自主完成任务，以及把A任务学到的本事迁移到全新的B任务。","s3":"这题最精彩的是逻辑反驳部分，考试一定要写出层次感。为什么“多数任务表现良好”推不出“通用智能”？因为一套系统可能根本没有统一的通用推理核心，而是把文案模型、翻译模型、出题模型这些“多个专用能力拼接”在一起，在既定接口里看着很强，一旦要求跨越多步去规划、调用陌生工具，超出接口边界立刻失效。材料里的“长期规划失败”就是现成的反例。反过来，如果厂商想主张通用智能，必须拿出跨任务迁移和开放环境自主完成的证据。","s4":"三个避坑点：第一，别被“大部分认知任务”的宣传话术唬住，实测反例优先。第二，回答“能否推出”必须写“不能”两个字，并解释为什么不能。第三，专用与通用的差别千万别写成“专用就是弱，通用就是强”，那是循环论证。按右表背：专用限定任务限定分布，通用开放环境跨任务迁移，既准确又有专业味。"},"stepsTime":{"stem":{"start":280.129,"end":311.665,"narration":"第三讲，通用智能助手案例，考弱人工智能、强人工智能以及专用与通用的辨析。某公司宣称产品能完成人类大部分认知任务，实测写文案、出题、翻译确实不错，但一到长期规划和多步调用外部工具就频繁出错。题目其实是三小问：它属于哪一类？多数认知任务表现好能不能推出具备通用智能？专用和通用有什么差别？答案是：弱人工智能，不能推出，差别看开放性和迁移。"},"mnemonic":{"start":311.665,"end":340.726,"narration":"背诵口诀：各练各的边界窄，规划工具易露怯；专用限任务限分布，通用迁移开放界；表现好非通用证，找反例破拼接。解释一下：它的能力是一个任务一个任务分别训练出来的，边界由训练分布决定，缺少跨任务的统一表征，也不会自己设定目标。而通用智能的关键词只有两个：开放环境自主完成任务，以及把A任务学到的本事迁移到全新的B任务。"},"steps":{"start":340.726,"end":378.135,"narration":"这题最精彩的是逻辑反驳部分，考试一定要写出层次感。为什么“多数任务表现良好”推不出“通用智能”？因为一套系统可能根本没有统一的通用推理核心，而是把文案模型、翻译模型、出题模型这些“多个专用能力拼接”在一起，在既定接口里看着很强，一旦要求跨越多步去规划、调用陌生工具，超出接口边界立刻失效。材料里的“长期规划失败”就是现成的反例。反过来，如果厂商想主张通用智能，必须拿出跨任务迁移和开放环境自主完成的证据。"},"worked":{"start":378.135,"end":403.712,"narration":"三个避坑点：第一，别被“大部分认知任务”的宣传话术唬住，实测反例优先。第二，回答“能否推出”必须写“不能”两个字，并解释为什么不能。第三，专用与通用的差别千万别写成“专用就是弱，通用就是强”，那是循环论证。按右表背：专用限定任务限定分布，通用开放环境跨任务迁移，既准确又有专业味。"}},"startTime":280.129},{"index":4,"id":"ai-case-06","no":"06","category":"案例分析题","catShort":"案例分析","group":"case","title":"产生式与谓词逻辑表示","stem":"某图书馆的借阅规则写明：读者所借图书已逾期且未办理续借，则暂停其借阅权限。技术员小李准备把这条规则存入知识库。\n（1）请指出该规则用产生式表示时的前提与结论。\n（2）说明产生式表示法和谓词逻辑表示法在描述这类知识时各自的长处。","answer":"前提（IF部分）：读者所借图书已逾期，且未办理续借。结论（THEN部分）：暂停该读者的借阅权限。\n产生式：以IF-THEN规则独立存储，一规则一模块，增删改互不影响；接近经验表达；推理方向自然，便于解释。\n谓词逻辑：语法语义严格，能精确刻画对象、属性及关系；支持形式化演绎与一致性检查，结论可靠。","coreOne":"IF（已逾期 且 未续借）→ THEN（暂停借阅权限）；产生式赢在模块化与可解释，谓词赢在严格精确与形式演绎。","mnemonic":"若逾期且未续，则停借阅权；产生式一规一模块、近经验好解释，谓词语义严、关系准、演绎可查验","mnemonicSub":"前提两条件用“且”绑死；产生式4优点抓“模块、经验、方向自然、解释”，谓词3优点抓“严格、精确关系、演绎一致”。","examTip":"知识表示法基础题，答案短、分值全在关键词上。写规则时“且”不能丢；比较长处方必须出现教材原词：模块化、知识获取/表达自然、形式化演绎、一致性检查。","memoryMap":[{"label":"IF 前提（两条件并列）","text":"读者所借图书已逾期，且未办理续借。注意是两个条件的合取，缺一不可。"},{"label":"THEN 结论（动作）","text":"暂停该读者的借阅权限。结论写成明确的动作或状态断言。"},{"label":"产生式表示法长处","text":"以 IF-THEN 独立存储，一规则一模块，增删改互不影响（模块化）；接近经验表达；推理方向自然；便于解释。"},{"label":"谓词逻辑长处","text":"语法语义严格；能精确刻画对象、属性及关系；支持形式化演绎与一致性检查，结论可靠。"}],"solveSteps":[{"t":"第 1 步：找“则”字切分","d":"中文规则里“若/如果……则……”前半截是前提，后半截是结论；本题省略了“若”，直接从“且未办理续借”后找结论。"},{"t":"第 2 步：前提写成合取式","d":"规范写法：IF 已逾期(读者,书) ∧ 未续借(读者) THEN 暂停借阅(读者)。文字作答保留“且”字即可。"},{"t":"第 3 步：两套优势分栏列点","d":"产生式抓“规则独立、维护方便、像人说话、好向用户解释”；谓词抓“数学严格、对象属性关系都能画、机器自动证明”。"},{"t":"第 4 步：一句话串场景","d":"规则库适合用产生式（和业务规则一一对应），复杂关系定理证明适合谓词逻辑——有这句对比更显理解。"}],"workedTitle":"两种表示法对比（关键词必须命中）","table":{"headers":["比较点","产生式表示法（IF-THEN）","谓词逻辑表示法"],"rows":[["基本结构","条件 → 动作/结论，一规则一模块","谓词 + 项 + 量词 + 联结词，形式化公式"],["维护方式","独立存储，增删改一条不影响其他规则","公理体系关联紧，改动需检查一致性"],["表达贴近性","接近领域专家经验与业务规则","严格精确，擅长对象、属性、关系"],["推理与解释","推理方向自然，推理链好解释","支持形式化演绎与一致性检查，结论可靠"]]},"answerOutline":["前提（IF）：所借图书已逾期，且未办理续借。","结论（THEN）：暂停该读者的借阅权限。","产生式：IF-THEN独立模块，增删互不影响；近经验；推理方向自然；便于解释。","谓词：语法语义严格；精确刻画对象属性关系；支持形式化演绎与一致性检查，结论可靠。"],"pitfalls":["把“已逾期”和“未续借”拆成两条独立规则，改变“同时满足才暂停”的逻辑。","结论写错对象（如写成“罚款”），必须忠于原文“暂停借阅权限”。","只写“简单、好用”，缺少“模块化、一致性检查、形式化演绎”术语。"],"narr":{"s1":"第四讲，图书馆借阅规则，考知识表示里的产生式与谓词逻辑。题目只有一句业务规则：读者所借图书已逾期且未办理续借，则暂停其借阅权限。第一问指出产生式的前提和结论，第二问比较产生式与谓词逻辑各自的长处。这题不需要长篇大论，但专业术语必须精准命中。","s2":"口诀：若逾期且未续，则停借阅权；产生式一规一模块、近经验好解释，谓词语义严、关系准、演绎可查验。这里最关键的一个字是“且”：逾期和没续借必须同时成立才触发规则，所以它们合取在一个前提里，千万别拆成两条规则。结论就是动作：暂停这位读者的借阅权限。","s3":"背两家的长处，记四个对四个。产生式四个长处：第一，以 IF-THEN 独立存储，一条规则就是一个模块，增删改互不影响；第二，接近领域专家的经验表达；第三，推理方向自然，顺着前提推到结论；第四，便于向用户解释为什么这么判。谓词逻辑三个长处：第一，语法语义严格，没有歧义；第二，能精确刻画对象、属性以及对象之间的关系；第三，支持形式化演绎和一致性检查，推出来的结论可靠。","s4":"避坑提醒：第一，别把前提拆成“逾期就停”和“未续借就停”两条规则，这在逻辑上是错的。第二，写优势别用大白话“简单好用”糊弄，要把“模块化、便于解释、形式化演绎、一致性检查”这几个词写上去。右边这张表按四行对比记忆，默写一遍不到三分钟。"},"stepsTime":{"stem":{"start":403.712,"end":426.35,"narration":"第四讲，图书馆借阅规则，考知识表示里的产生式与谓词逻辑。题目只有一句业务规则：读者所借图书已逾期且未办理续借，则暂停其借阅权限。第一问指出产生式的前提和结论，第二问比较产生式与谓词逻辑各自的长处。这题不需要长篇大论，但专业术语必须精准命中。"},"mnemonic":{"start":426.35,"end":448.042,"narration":"口诀：若逾期且未续，则停借阅权；产生式一规一模块、近经验好解释，谓词语义严、关系准、演绎可查验。这里最关键的一个字是“且”：逾期和没续借必须同时成立才触发规则，所以它们合取在一个前提里，千万别拆成两条规则。结论就是动作：暂停这位读者的借阅权限。"},"steps":{"start":448.042,"end":480.197,"narration":"背两家的长处，记四个对四个。产生式四个长处：第一，以 IF-THEN 独立存储，一条规则就是一个模块，增删改互不影响；第二，接近领域专家的经验表达；第三，推理方向自然，顺着前提推到结论；第四，便于向用户解释为什么这么判。谓词逻辑三个长处：第一，语法语义严格，没有歧义；第二，能精确刻画对象、属性以及对象之间的关系；第三，支持形式化演绎和一致性检查，推出来的结论可靠。"},"worked":{"start":480.197,"end":501.466,"narration":"避坑提醒：第一，别把前提拆成“逾期就停”和“未续借就停”两条规则，这在逻辑上是错的。第二，写优势别用大白话“简单好用”糊弄，要把“模块化、便于解释、形式化演绎、一致性检查”这几个词写上去。右边这张表按四行对比记忆，默写一遍不到三分钟。"}},"startTime":403.712},{"index":5,"id":"ai-case-07","no":"07","category":"案例分析题","catShort":"案例分析","group":"case","title":"农夫过河的状态空间表示","stem":"农夫要把狼、羊、菜运过河，小船每次只能载农夫和其中一样东西。农夫不在时狼会吃羊、羊会吃菜。用四元组（农夫，狼，羊，菜）表示状态，写出初始状态与目标状态并列出全部合法操作算子，说明判定操作后状态合法的条件，并指出状态数很大时这种表示法的代价。","answer":"状态用四元组（F，W，S，V）表示，各分量取1表示在该岸、取0表示在对岸。初始状态（1，1，1，1），目标状态（0，0，0，0）。\n合法算子共4个：农夫独自过河；带狼过河；带羊过河；带菜过河。①独自过河：（F，W，S，V）→（¬F，W，S，V）；②带狼过河，需W=F：（F，W，S，V）→（¬F，¬W，S，V）；③带羊过河，需S=F：（F，W，S，V）→（¬F，W，¬S，V）；④带菜过河，需V=F：（F，W，S，V）→（¬F，W，S，¬V）。合法性条件：被移动对象必须与农夫同岸；移动后若出现“农夫不在的岸上狼与羊同处”或“农夫不在的岸上羊与菜同处”，该状态非法。表示为状态空间后，“求解”变成在状态图上从初始节点到目标节点找一条合法路径，可用广度优先或深度优先搜索完成，搜索算法与问题本身的语义解耦，换问题只需换状态定义与算子。代价是状态数随对象数量指数增长：n个对象对应2的(n+1)次方个状态，本题仅16个状态尚可枚举，对象增多后状态空间迅速膨胀，需要启发信息剪枝。","coreOne":"四元组(F,W,S,V)，1本岸0对岸；初(1,1,1,1)终(0,0,0,0)；4算子先查同岸再查对岸安全；n物2^(n+1)状态会指数爆炸。","mnemonic":"一在本岸零对岸，幺幺幺幺到零零；一独三带四算子，先查同岸后避险；n个对象二幂加一，空间爆炸靠剪枝","mnemonicSub":"编码→初终态→4个算子（携带前提：与农夫同岸 F=W 等）→合法性两查（动作同岸 + 对岸不相遇）→搜索与代价。","examTip":"状态空间表示经典大题。算子不能只写名字，必须写出四元组变换式（把 ¬F 写出来）；合法性分“操作前提”和“结果状态”两层；代价必答“指数增长 + 启发式剪枝”。","memoryMap":[{"label":"状态定义与初终态","text":"(F, W, S, V) 依次是农夫、狼、羊、菜，1 表示本岸、0 表示对岸。初态 (1,1,1,1)，目标态 (0,0,0,0)。"},{"label":"4 个操作算子","text":"① 独自：F取反；② 带狼（需 W=F）：F、W 同取反；③ 带羊（需 S=F）：F、S 同取反；④ 带菜（需 V=F）：F、V 同取反。"},{"label":"状态合法性两查","text":"一查动作：被带对象必须与农夫同岸。二查落点：移动后任一岸若无农夫，则不能“狼羊同处”或“羊菜同处”。"},{"label":"意义与代价","text":"求解 = 在状态图上找初态到终态的合法路径（BFS/DFS），算法与语义解耦；代价：n 个对象有 2^(n+1) 个状态，指数膨胀需启发式剪枝。"}],"solveSteps":[{"t":"第 1 步：先写编码约定","d":"交代 F/W/S/V 含义和 1/0 含义，否则后面 ¬F 阅卷人看不懂你的记号。"},{"t":"第 2 步：算子写“条件+变换”","d":"如带狼：条件 W=F（狼与农夫同岸），变换 (F,W,S,V)→(¬F,¬W,S,V)。¬表示取反（0变1，1变0）。"},{"t":"第 3 步：检验针对“对岸”","d":"判断口诀：谁吃谁？狼吃羊、羊吃菜。只有当“吃的一方与食物同岸，且农夫不在场”才危险。"},{"t":"第 4 步：结尾拔高两层","d":"一层写建模好处（把应用题变成图搜索，换问题只换状态与算子）；一层写代价（2^(n+1) 指数增长，要剪枝）。"}],"workedTitle":"四个算子规范写法（¬X 表示 X 取反）","table":{"headers":["算子","触发前提（同岸）","状态变换"],"rows":[["① 农夫独自过河","无条件（农夫总能动）","(F,W,S,V) → (¬F, W, S, V)"],["② 带狼过河","需 W = F（狼与农夫同岸）","(F,W,S,V) → (¬F, ¬W, S, V)"],["③ 带羊过河","需 S = F（羊与农夫同岸）","(F,W,S,V) → (¬F, W, ¬S, V)"],["④ 带菜过河","需 V = F（菜与农夫同岸）","(F,W,S,V) → (¬F, W, S, ¬V)"]]},"answerOutline":["四元组 (F,W,S,V) 取 0/1；初态 (1,1,1,1)，目标 (0,0,0,0)。","4 个算子：独过、带狼、带羊、带菜，写条件与 ¬F 变换。","合法条件：被移对象与农夫同岸；移动后无农夫的岸上不得狼羊同处或羊菜同处。","转化为状态图路径搜索（BFS/DFS），与语义解耦；n 物共 2^(n+1) 状态，指数增长需启发式剪枝。"],"pitfalls":["忘写携带前提 W=F，导致出现“隔空把对岸的狼装船带走”。","只检查当前岸，忘了船到岸后农夫在那边，要检查“剩下的岸”。","代价只写“状态很多”，没点明“指数增长 2^(n+1)”与“启发信息剪枝”。"],"narr":{"s1":"第五讲，农夫带狼羊菜过河，状态空间表示法的招牌大题。船一次只能载农夫和一样东西，农夫不在场时，狼吃羊、羊吃菜。题目要求用四元组表示状态，写初始状态、目标状态、全部合法算子、合法性条件和状态数很大时的代价。这道题规范步骤比速度重要。","s2":"背诵口诀：一在本岸零对岸，幺幺幺幺到零零；一独三带四算子，先查同岸后避险；n个对象二幂加一，空间爆炸靠剪枝。解释一下：F、W、S、V 依次是农夫、狼、羊、菜，1代表还在本岸，0代表已到对岸。一开始全在本岸，所以是四个1；目标全运过去，就是四个0。四个算子就是农夫自己过、带狼过、带羊过、带菜过。","s3":"写算子要既写条件又写变换。独过没有前提，把 F 取反变成 ¬F 即可。带狼的前提条件记作 W 等于 F，意思是狼必须和农夫在同一岸；满足后农夫和狼一起换边，所以是 ¬F 逗号 ¬W。带羊、带菜同理。状态合法性分两步：先看这次动作能不能做，被带的东西在不在农夫这岸；再看动作做完安不安全，如果某一岸没有农夫，就不能出现狼和羊待在一起，或者羊和菜待在一起。顺带一个加分冷知识：十六种组合里，扣掉农夫不在场而自相残杀的六种，真正合法的状态只有十个。","s4":"最后两问别忘升华：把它变成状态空间后，“求解”就是在状态图上找一条从初态到终态的合法路径，用广度优先或深度优先搜索就能解，好处是搜索算法和问题语义解耦，换问题只需换状态定义和算子。代价是状态数随对象数量指数增长：n 个对象对应 2 的 n 加 1 次方个状态，本题十六个尚可枚举，对象增多后必须靠启发信息剪枝。避开三个坑：别漏同岸前提、别只查一岸、别忘写指数增长。"},"stepsTime":{"stem":{"start":501.466,"end":523.821,"narration":"第五讲，农夫带狼羊菜过河，状态空间表示法的招牌大题。船一次只能载农夫和一样东西，农夫不在场时，狼吃羊、羊吃菜。题目要求用四元组表示状态，写初始状态、目标状态、全部合法算子、合法性条件和状态数很大时的代价。这道题规范步骤比速度重要。"},"mnemonic":{"start":523.821,"end":548.978,"narration":"背诵口诀：一在本岸零对岸，幺幺幺幺到零零；一独三带四算子，先查同岸后避险；n个对象二幂加一，空间爆炸靠剪枝。解释一下：F、W、S、V 依次是农夫、狼、羊、菜，1代表还在本岸，0代表已到对岸。一开始全在本岸，所以是四个1；目标全运过去，就是四个0。四个算子就是农夫自己过、带狼过、带羊过、带菜过。"},"steps":{"start":548.978,"end":588.375,"narration":"写算子要既写条件又写变换。独过没有前提，把 F 取反变成 ¬F 即可。带狼的前提条件记作 W 等于 F，意思是狼必须和农夫在同一岸；满足后农夫和狼一起换边，所以是 ¬F 逗号 ¬W。带羊、带菜同理。状态合法性分两步：先看这次动作能不能做，被带的东西在不在农夫这岸；再看动作做完安不安全，如果某一岸没有农夫，就不能出现狼和羊待在一起，或者羊和菜待在一起。顺带一个加分冷知识：十六种组合里，扣掉农夫不在场而自相残杀的六种，真正合法的状态只有十个。"},"worked":{"start":588.375,"end":623.852,"narration":"最后两问别忘升华：把它变成状态空间后，“求解”就是在状态图上找一条从初态到终态的合法路径，用广度优先或深度优先搜索就能解，好处是搜索算法和问题语义解耦，换问题只需换状态定义和算子。代价是状态数随对象数量指数增长：n 个对象对应 2 的 n 加 1 次方个状态，本题十六个尚可枚举，对象增多后必须靠启发信息剪枝。避开三个坑：别漏同岸前提、别只查一岸、别忘写指数增长。"}},"startTime":501.466},{"index":6,"id":"ai-case-09","no":"09","category":"案例分析题","catShort":"案例分析","group":"case","title":"影像辅助诊断的数据问题与技术向善","stem":"某三甲医院上线了一套肺结节影像辅助诊断系统。系统在厂商提供的测试集上准确率达到96%，但上线三个月后，医生发现它对基层医院转来的、用老旧设备拍摄的影像漏诊率明显偏高；另有患者反映，系统给出高风险提示后，没有任何人向其解释判断依据。\n（1）结合材料，从数据角度指出该系统存在的问题，并说明问题的成因。\n（2）作为一名即将从事人工智能相关工作的技术人员，请谈谈你会如何在开发环节落实技术向善。","answer":"（1）①分布不一致：训练集以本院设备影像为主，基层设备影像的质量、噪声不同，属数据偏移。②代表性不足：未覆盖低质量影像与不同人群，泛化差而漏诊偏高。③缺质量校验与分层采集。成因：数据来源单一，未做多源采集与分层抽样；标注缺临床专家参与，偏倚先于训练存在。\n（2）①数据：多源采集与分层抽样；偏见检测；隐私脱敏与授权。②算法：可解释模型或特征归因；置信度阈值，低置信度转人工。\n③产品：高风险强制人工复核；决策日志；解释界面；辅助而非替代。④伦理合规：伦理审查与影响评估；明确责任；履行告知。","coreOne":"数据三问题：分布偏移、代表性不足、缺质控分层；成因：单一来源+无分层抽样+缺临床专家；向善四层：数据、算法、产品、伦理。","mnemonic":"分布偏、代表少、缺质控，单源采样少专家；数据多元查偏见，算法解释低信转；产品人工做复核，伦理审查告知责","mnemonicSub":"成因对应问题：单源→分布偏；无分层抽样→代表少；标注缺专家→偏倚先于训练。向善四层固定顺序：数据→算法→产品→伦理合规。","examTip":"“医疗AI + 技术向善”综合题。96% 准确率是烟雾弹（测试集与真实部署分布不同）。第（2）问要落在“开发环节可操作的措施”，每层写 2–3 个工程抓手，拒绝空喊口号。","memoryMap":[{"label":"问题①：分布不一致（数据偏移）","text":"训练/厂商测试以本院设备为主；基层老旧设备影像质量、噪声分布不同 → 上线后分布外样本漏诊率高。"},{"label":"问题②③：代表性不足 + 缺质控","text":"未覆盖低质量影像与不同人群，泛化差；缺少数据质量校验与分层采集机制。"},{"label":"成因一句话","text":"数据来源单一，未做多源采集与分层抽样；标注缺少临床专家参与，数据偏倚在训练前就已存在。"},{"label":"向善四层框架","text":"数据层：多源分层抽样、偏见检测、隐私脱敏授权；算法层：可解释/特征归因、置信度阈值低信转人工；产品层：高风险人工复核、日志、解释界面、辅助非替代；伦理层：审查与影响评估、明责任、履行告知。"}],"solveSteps":[{"t":"第 1 步：戳破 96% 迷雾","d":"开篇点出“厂商测试集准确率不代表跨机构泛化能力，问题出在数据分布偏移”，立刻切入核心。"},{"t":"第 2 步：问题与成因配对写","d":"分布不一致/代表性不足/缺质量校验是“现象”，来源单一、未分层抽样、缺专家标注是“根因”，两小问都答全。"},{"t":"第 3 步：向善按开发链条四层展开","d":"从数据进模型前（采集脱敏偏见检测）→ 建模时（可解释与阈值）→ 上线产品（人工复核留痕解释）→ 全流程合规（伦理审查告知责任）。"},{"t":"第 4 步：回扣材料细节","d":"材料说医生没给解释、漏诊高——所以必须写“解释界面/特征归因”和“低置信度转人工复核”，体现结合材料。"}],"workedTitle":"技术向善四层落地清单（开发视角）","table":{"headers":["层面","必背工程措施","解决材料中哪个痛点"],"rows":[["① 数据层","多源采集与分层抽样 · 偏见检测 · 隐私脱敏与授权","基层设备漏诊高（代表性不足、数据偏移）"],["② 算法层","可解释模型/特征归因 · 置信度阈值，低置信度转人工","高风险提示无依据、模型盲目自信"],["③ 产品层","高风险强制人工复核 · 决策日志 · 解释界面 · 辅助而非替代","医生/患者无处查证，责任不清"],["④ 伦理合规层","伦理审查与影响评估 · 明确责任划分 · 履行告知义务","未解释未告知、合规缺位"]]},"answerOutline":["问题：分布不一致（数据偏移）、代表性不足、缺质量校验与分层采集。","成因：来源单一、未多源分层抽样；标注缺临床专家，偏倚先于训练存在。","向善四层：数据多元+偏见检测+脱敏授权；算法可解释+低信阈值转人工；产品人工复核+日志+解释界面+辅助非替代；伦理审查+明责任+告知。"],"pitfalls":["只谈模型参数/算法不够先进，忽略题目明问的“从数据角度”。","第（2）问只写“遵守法律、以人为本”口号，没有“分层抽样、特征归因、阈值转人工”等开发动作。","漏答成因，只答了存在的问题。"],"narr":{"s1":"第六讲，肺结节影像辅助诊断，人工智能伦理与数据治理的综合大题。系统厂商自报准确率百分之九十六，但上线三个月后，基层医院用老旧设备拍的片子漏诊率明显偏高；而且患者被提示高风险后，没有任何人向他解释依据。第一问从数据角度找问题并说明成因，第二问站在即将从业的技术人员角度，谈开发环节怎么落实技术向善。注意，百分之九十六是个烟雾弹，测试集好看不代表换家医院还准。","s2":"口诀很长但拆开极顺：分布偏、代表少、缺质控，单源采样少专家；数据多元查偏见，算法解释低信转；产品人工做复核，伦理审查告知责。前半段对应第（1）问：数据三个毛病是分布偏移、代表性不足、缺质量校验和分层采集；成因是来源太单一、没做多源采集和分层抽样、标注没请临床专家把关，导致偏倚在训练之前就已经种下。","s3":"后半段口诀就是第（2）问的“四层向善法”。第一层数据层：多源采集和分层抽样，主动把基层老旧设备影像收进来，再做偏见检测、隐私脱敏和授权。第二层算法层：用可解释模型或特征归因技术，让系统说清“凭哪块结节影像判高风险”，并设置信度阈值，低置信度自动转人工。第三层产品层：高风险结果强制医生人工复核，全程留决策日志，给医生和患者看解释界面，始终坚持辅助医生而非替代医生。第四层伦理合规层：上线前做伦理审查和影响评估，明确责任归属，履行对患者的告知义务。","s4":"避坑三点：第一，审题看清“从数据角度”，别跑去写神经网络层数不够深。第二，第二问必须落在“开发环节”的具体动作上，只喊“以人为本、科技向善”的口号最多拿一半分。第三，检查材料里两个抱怨——“漏诊高”和“没解释”，我们的四层措施分别用分层抽样和特征归因、解释界面精准回应了，这种闭环最讨阅卷老师喜欢。"},"stepsTime":{"stem":{"start":623.852,"end":657.021,"narration":"第六讲，肺结节影像辅助诊断，人工智能伦理与数据治理的综合大题。系统厂商自报准确率百分之九十六，但上线三个月后，基层医院用老旧设备拍的片子漏诊率明显偏高；而且患者被提示高风险后，没有任何人向他解释依据。第一问从数据角度找问题并说明成因，第二问站在即将从业的技术人员角度，谈开发环节怎么落实技术向善。注意，百分之九十六是个烟雾弹，测试集好看不代表换家医院还准。"},"mnemonic":{"start":657.021,"end":685.704,"narration":"口诀很长但拆开极顺：分布偏、代表少、缺质控，单源采样少专家；数据多元查偏见，算法解释低信转；产品人工做复核，伦理审查告知责。前半段对应第（1）问：数据三个毛病是分布偏移、代表性不足、缺质量校验和分层采集；成因是来源太单一、没做多源采集和分层抽样、标注没请临床专家把关，导致偏倚在训练之前就已经种下。"},"steps":{"start":685.704,"end":725.899,"narration":"后半段口诀就是第（2）问的“四层向善法”。第一层数据层：多源采集和分层抽样，主动把基层老旧设备影像收进来，再做偏见检测、隐私脱敏和授权。第二层算法层：用可解释模型或特征归因技术，让系统说清“凭哪块结节影像判高风险”，并设置信度阈值，低置信度自动转人工。第三层产品层：高风险结果强制医生人工复核，全程留决策日志，给医生和患者看解释界面，始终坚持辅助医生而非替代医生。第四层伦理合规层：上线前做伦理审查和影响评估，明确责任归属，履行对患者的告知义务。"},"worked":{"start":725.899,"end":751.605,"narration":"避坑三点：第一，审题看清“从数据角度”，别跑去写神经网络层数不够深。第二，第二问必须落在“开发环节”的具体动作上，只喊“以人为本、科技向善”的口号最多拿一半分。第三，检查材料里两个抱怨——“漏诊高”和“没解释”，我们的四层措施分别用分层抽样和特征归因、解释界面精准回应了，这种闭环最讨阅卷老师喜欢。"}},"startTime":623.852},{"index":7,"id":"ai-calc-02","no":"02","category":"分析计算题","catShort":"分析计算","group":"calc","title":"八数码问题与 A 算法","stem":"八数码问题中，0表示空格，初始状态与目标状态如下：\n初始状态        目标状态\n2  8  3         1  2  3\n1  6  4         8  0  4\n7  0  5         7  6  5取启发函数h(n)为与目标状态相比位置不对的棋子个数（不计空格），g(n)为已走步数，f(n)=g(n)+h(n)。\n（1）计算初始状态的h值与f值。\n（2）写出用A算法从初始状态起第一步的扩展过程：列出所扩展节点的f值并指出下一步优先扩展哪个节点。","answer":"（1）逐位比较（不计空格）：3、4、7、5已到位；2、8、1与目标不符，6占中心（目标中心为空格），也不在位。错位棋子2、8、1、6共4个，h(n0)=4；g(n0)=0，f(n0)=4。\n（2）扩展n0（f=4）。空格居中下，可上、左、右移生成3个子节点。①空格上移（6下移）：2 8 3 / 1 0 4 / 7 6 5，g=1，h=3，f=4（优先扩展）；②空格左移（7右移）：2 8 3 / 1 6 4 / 0 7 5，g=1，h=5，f=6；③空格右移（5左移）：2 8 3 / 1 6 4 / 7 5 0，g=1，h=5，f=6。开表中最小f值为4，故下一步扩展节点①。","coreOne":"错位棋子数（不算0）得 h=4，g=0，f=4；空格在下中可上移/左移/右移，子节点 f 分别为 4、6、6，优先扩展上移节点。","mnemonic":"错位计数不数零，g步加h算f值；空格居中能三走，子代g加一再重数h；开表挑最小f扩展","mnemonicSub":"判错位用“当前位置数字 ≠ 目标位置数字”：注意目标中心是 0，所以初始中心的 6 也算错位！","examTip":"A算法八数码第一步，几乎照着模板换数就能考。必须写清每个子节点的盘面、g、h、f 四个量，并写明“开表中 f 最小者先扩展”。","memoryMap":[{"label":"启发函数 h 怎么数","text":"h(n) = 与目标状态相比位置不对的棋子个数（不计空格 0）。数错位的格子，不看移动距离。"},{"label":"初始状态 h 与 f","text":"到位的是 3、4、7、5；错位的是 2、8、1、6，共 4 个 → h=4；g=0 → f=g+h=4。"},{"label":"空格移动三方向","text":"初始空格 0 在第 3 行第 2 列（下中），可上移（与 6 换）、左移（与 7 换）、右移（与 5 换），无下移。"},{"label":"三个子节点 f 值","text":"① 上移：2 8 3 / 1 0 4 / 7 6 5，g=1，h=3，f=4；② 左移：g=1，h=5，f=6；③ 右移：g=1，h=5，f=6。"}],"solveSteps":[{"t":"第 1 步：画对照表数错位","d":"把初始 3×3 与目标 3×3 上下对齐，逐格打勾叉（0 格跳过），最不容易漏数中心 6。"},{"t":"第 2 步：求 g、h、f","d":"初始 g(n₀)=0，h(n₀)=4，所以 f(n₀)=0+4=4。"},{"t":"第 3 步：判断空格位置与走法","d":"空格在下边中间，有 3 个邻居可走：上、左、右。每次只动空格，g 从 0 变成 1。"},{"t":"第 4 步：重算子节点 h 比 f","d":"每个新盘面重新与目标逐格比对 h（不要偷懒以为只变一个数就改加减 1 而不核对），开表最小 f 为 4 的是节点①。"}],"workedTitle":"第一步扩展结果（g=1 后逐一重算）","table":{"headers":["候选操作","扩展后的棋盘（按行写）","g","h","f=g+h"],"rows":[["初始节点 n₀","2 8 3 / 1 6 4 / 7 0 5","0","4","4"],["① 空格上移（6 下移）","2 8 3 / 1 0 4 / 7 6 5","1","3","4 ← 最小，优先扩展"],["② 空格左移（7 右移）","2 8 3 / 1 6 4 / 0 7 5","1","5","6"],["③ 空格右移（5 左移）","2 8 3 / 1 6 4 / 7 5 0","1","5","6"]]},"answerOutline":["（1）错位棋子为 2、8、1、6，共 4 个；h(n₀)=4，g(n₀)=0，f(n₀)=4。","（2）先扩展 n₀（f=4）；空格在下中，可上移、左移、右移生成 3 个子节点。","①上移：g=1,h=3,f=4；②左移：g=1,h=5,f=6；③右移：g=1,h=5,f=6。","开表中最小 f 为 4，故下一步优先扩展节点①（空格上移）。"],"pitfalls":["把中心格的 6 当成已到位（目标中心是空格 0，6 并不在目标位上）。","把空格 0 的位置差异也计进 h（题目明确“不计空格”）。","只写子节点数字没把棋盘写出来，或下一步没解释“因为开表中 f=4 最小”。"],"narr":{"s1":"第七讲进入计算题，第一道是八数码 A 算法。规则：0 表示空格，启发函数 h 是“与目标状态相比位置不对的棋子个数”，注意括号里特别强调“不计空格”；g 是已走步数，f 等于 g 加 h。第一问算初始的 h 和 f，第二问写出从初始状态起第一步的扩展过程，列出子节点 f 值并指出下一步优先扩展谁。","s2":"口诀：错位计数不数零，g步加h算f值；空格居中能三走，子代g加一再重数h；开表挑最小f扩展。这道题有个经典陷阱：初始正中间是 6，有人以为中心位置固定不变所以 6 到位了——错！目标状态的正中心是空格 0，6 应该在左下角隔壁的第二行？我们看目标第三行是 7 6 5，所以 6 的目标位在第三行中间，初始的 6 不在位！","s3":"逐格核对初始与目标：左上角 2 对 1 错位，上中 8 对 2 错位，右上 3 对 3 到位；左中 1 对 8 错位，正中 6 对空格 0 也算错位，右中 4 对 4 到位；下左 7 对 7 到位，下中 0 是空格不计，下右 5 对 5 到位。所以错位的是 2、8、1、6，一共 4 个，h 等于 4，g 等于 0，f 等于 4。初始空格 0 在第三行正中间，只能往上、左、右三个方向移。空格上移和 6 互换后，6 恰好回到目标第三行中间，所以新盘面只剩 2、8、1 三个错位，h 变成 3，g 为 1，f 为 4。左移和右移都会把原本到位的 7 或 5 挪乱，h 都变成 5，f 都是 6。","s4":"所以下一步扩展谁？A 算法每次从 open 开表里挑 f 值最小的节点扩展。三个子节点里最小的是 f 等于 4 的节点①，也就是空格上移那一支。避坑总结：第一，空格不计入 h；第二，中心 6 算错位；第三，每个子节点都要写出 g、h、f 三个数值和完整三行盘面；第四，最后一句写明“因开表中 f 值最小（为4），优先扩展节点①”，采分点闭环。"},"stepsTime":{"stem":{"start":751.605,"end":776.494,"narration":"第七讲进入计算题，第一道是八数码 A 算法。规则：0 表示空格，启发函数 h 是“与目标状态相比位置不对的棋子个数”，注意括号里特别强调“不计空格”；g 是已走步数，f 等于 g 加 h。第一问算初始的 h 和 f，第二问写出从初始状态起第一步的扩展过程，列出子节点 f 值并指出下一步优先扩展谁。"},"mnemonic":{"start":776.494,"end":802.918,"narration":"口诀：错位计数不数零，g步加h算f值；空格居中能三走，子代g加一再重数h；开表挑最小f扩展。这道题有个经典陷阱：初始正中间是 6，有人以为中心位置固定不变所以 6 到位了——错！目标状态的正中心是空格 0，6 应该在左下角隔壁的第二行？我们看目标第三行是 7 6 5，所以 6 的目标位在第三行中间，初始的 6 不在位！"},"steps":{"start":802.918,"end":844.479,"narration":"逐格核对初始与目标：左上角 2 对 1 错位，上中 8 对 2 错位，右上 3 对 3 到位；左中 1 对 8 错位，正中 6 对空格 0 也算错位，右中 4 对 4 到位；下左 7 对 7 到位，下中 0 是空格不计，下右 5 对 5 到位。所以错位的是 2、8、1、6，一共 4 个，h 等于 4，g 等于 0，f 等于 4。初始空格 0 在第三行正中间，只能往上、左、右三个方向移。空格上移和 6 互换后，6 恰好回到目标第三行中间，所以新盘面只剩 2、8、1 三个错位，h 变成 3，g 为 1，f 为 4。左移和右移都会把原本到位的 7 或 5 挪乱，h 都变成 5，f 都是 6。"},"worked":{"start":844.479,"end":871.204,"narration":"所以下一步扩展谁？A 算法每次从 open 开表里挑 f 值最小的节点扩展。三个子节点里最小的是 f 等于 4 的节点①，也就是空格上移那一支。避坑总结：第一，空格不计入 h；第二，中心 6 算错位；第三，每个子节点都要写出 g、h、f 三个数值和完整三行盘面；第四，最后一句写明“因开表中 f 值最小（为4），优先扩展节点①”，采分点闭环。"}},"startTime":751.605},{"index":8,"id":"ai-calc-05","no":"05","category":"分析计算题","catShort":"分析计算","group":"calc","title":"谓词公式化子句集","stem":"给定公式∃y[P(y)∧(Q(y)→R(y))]。现把它转换成子句集。\n（1）用¬和∨改写内层的Q(y)→R(y)。\n（2）用新常量c替换y并去掉存在量词，写出化简后的整个公式。\n（3）按最外层的∧把结果拆成两个子句，并用集合列出。","answer":"（1）内层的蕴涵改写为¬Q(y)∨R(y)。\n（2）替换y并去掉存在量词，得到P(c)∧(¬Q(c)∨R(c))。\n（3）子句集为{P(c)，¬Q(c)∨R(c)}。","coreOne":"消→换非或得 ¬Q(y)∨R(y)；存在量词直接换新常量 c 去量词；按最外层 ∧ 拆成 { P(c), ¬Q(c)∨R(c) }。","mnemonic":"箭头先化非与或，存在直接换常量；最外且字切一刀，花括逗号装子句","mnemonicSub":"消蕴涵等价式：A→B ≡ ¬A∨B；Skolem 存在化：只含 ∃ 时直接换新常量 c（不要换函数，也别漏换 R(y) 里的 y）。","examTip":"子句集化归送分题，共 3 小问对应 3 个动作。评分点：等价符号写对、新常量命名不与已有冲突（本题用 c）、子句集用大括号加逗号而不是保留 ∧。","memoryMap":[{"label":"第（1）问：消去 →","text":"Q(y)→R(y) ≡ ¬Q(y)∨R(y)。口诀“非前或后”：否定前件 Q，再析取后件 R。"},{"label":"第（2）问：存在量化 Skolem","text":"公式只有 ∃y 没有外层 ∀，直接用新常量 c 替换所有 y（P(y) 和 R(y) 里的都要换），删去 ∃y[ ]，得 P(c)∧(¬Q(c)∨R(c))。"},{"label":"第（3）问：按 ∧ 拆子句","text":"最外层是 ∧ 连接的两部分：P(c) 和 (¬Q(c)∨R(c))。每个子句内部是文字的析取式（∨），拆开时去掉最外层括号。"},{"label":"规范集合写法","text":"S = { P(c), ¬Q(c)∨R(c) }。大括号 { } + 逗号分隔，子句之间绝不保留 ∧ 符号。"}],"solveSteps":[{"t":"第 1 步：背等价变换表","d":"消去 → 用 A→B ≡ ¬A∨B；以后若遇到双重否定 ¬¬A 消成 A、德摩根定律 ∀/∃ 否定内移，套路一样。"},{"t":"第 2 步：区分 ∃ 与 ∀ 下的 Skolem","d":"只有 ∃y 时换新常量 c；若原式是 ∀x∃y L(x,y)，y 才要换成函数 f(x)。本题只有 ∃y，所以直接换常量 c 最简。"},{"t":"第 3 步：全文一致替换变量","d":"式子里共有两处 y：P(y) 和 R(y)，都要变成 c，漏改 R 里的 y 直接全错。"},{"t":"第 4 步：检查集合格式三要素","d":"① 用大括号 { }；② 子句间用逗号；③ 每个子句里只允许有 ¬ 和 ∨，不能再出现 ∧ 或 →。"}],"workedTitle":"三步化归逐步对照","table":{"headers":["步骤","操作规则","结果公式"],"rows":[["原公式","存在量词约束的合取式","∃y [ P(y) ∧ (Q(y)→R(y)) ]"],["（1）消去 →","Q(y)→R(y) ≡ ¬Q(y)∨R(y)","∃y [ P(y) ∧ (¬Q(y)∨R(y)) ]"],["（2）Skolem 化去 ∃","新常量 c 替换全部 y，删去 ∃y","P(c) ∧ (¬Q(c)∨R(c))"],["（3）按最外层 ∧ 拆子句","每个合取项成为一个子句","子句集 { P(c)，¬Q(c)∨R(c) }"]]},"answerOutline":["（1）Q(y)→R(y) 改写为 ¬Q(y)∨R(y)。","（2）新常量 c 替换 y 并去存在量词：P(c)∧(¬Q(c)∨R(c))。","（3）子句集为 { P(c)，¬Q(c)∨R(c) }。"],"pitfalls":["子句集写成 “P(c) ∧ (¬Q(c)∨R(c))” 或保留最外层 ∧，格式错误。","只把 P(y) 里的 y 换成 c，忘了把 ¬Q(y)∨R(y) 里的 y 也换成 c。","存在量词画出蛇添足写成一元函数 c(x)（无 ∀ 约束直接换常量即可）。"],"narr":{"s1":"第八讲，谓词公式化子句集，送分计算题。给定公式是存在 y，括号里 P y 且 Q y 推出 R y。三小问已经把台阶搭好了：第一问把里面的箭头改写成非和或；第二问用新常量 c 替换 y 并去掉存在量词；第三问按最外层的“且”拆成两个子句并用集合列出来。","s2":"口诀：箭头先化非与或，存在直接换常量；最外且字切一刀，花括逗号装子句。核心等价公式就一条：A 推出 B，等价于 非A 或 B。所谓“非前或后”——把前件 Q 加个否定号，再和后件 R 用“或”连起来，就是 ¬Q(y)∨R(y)。","s3":"第二步去存在量词有个小考点：什么时候换常量，什么时候换函数？口诀叫“全称管不着，存在换常量；全程套存在，函数带变量”。本题头顶上只有一个存在量词，没有全称量词管着它，所以直接用全新常量 c 替换 y。注意式子里有两处 y，一个在 P 里，一个在 R 里，两处都要换成 c，得到 P(c) 且 (¬Q(c)∨R(c))。第三步切分：最外层只有一个“且”字连接左右两块，沿它切开，得到两个独立子句。","s4":"最后特别强调书写规范：子句集是一个集合，必须用花括号包起来，两个子句之间写逗号：{ P(c)，¬Q(c)∨R(c) }。每个子句里面只能是文字的析取，也就是只准出现“非”和“或”，绝对不能再保留外面的“且”字。这道题一分钟就能写完，但每年大把同学丢分在“忘了写花括号”或“子句间保留且字”上，千万别大意。"},"stepsTime":{"stem":{"start":871.204,"end":893.392,"narration":"第八讲，谓词公式化子句集，送分计算题。给定公式是存在 y，括号里 P y 且 Q y 推出 R y。三小问已经把台阶搭好了：第一问把里面的箭头改写成非和或；第二问用新常量 c 替换 y 并去掉存在量词；第三问按最外层的“且”拆成两个子句并用集合列出来。"},"mnemonic":{"start":893.392,"end":910.68,"narration":"口诀：箭头先化非与或，存在直接换常量；最外且字切一刀，花括逗号装子句。核心等价公式就一条：A 推出 B，等价于 非A 或 B。所谓“非前或后”——把前件 Q 加个否定号，再和后件 R 用“或”连起来，就是 ¬Q(y)∨R(y)。"},"steps":{"start":910.68,"end":941.713,"narration":"第二步去存在量词有个小考点：什么时候换常量，什么时候换函数？口诀叫“全称管不着，存在换常量；全程套存在，函数带变量”。本题头顶上只有一个存在量词，没有全称量词管着它，所以直接用全新常量 c 替换 y。注意式子里有两处 y，一个在 P 里，一个在 R 里，两处都要换成 c，得到 P(c) 且 (¬Q(c)∨R(c))。第三步切分：最外层只有一个“且”字连接左右两块，沿它切开，得到两个独立子句。"},"worked":{"start":941.713,"end":966.429,"narration":"最后特别强调书写规范：子句集是一个集合，必须用花括号包起来，两个子句之间写逗号：{ P(c)，¬Q(c)∨R(c) }。每个子句里面只能是文字的析取，也就是只准出现“非”和“或”，绝对不能再保留外面的“且”字。这道题一分钟就能写完，但每年大把同学丢分在“忘了写花括号”或“子句间保留且字”上，千万别大意。"}},"startTime":871.204},{"index":9,"id":"ai-calc-07","no":"07","category":"分析计算题","catShort":"分析计算","group":"calc","title":"轮盘赌选择与交叉变异","stem":"一次遗传算法练习中，个体A＝1001、B＝0110，适应度分别为2和6。轮盘赌的选中概率等于个体适应度除以总适应度。随机数小于A的选中概率时选A，其余情况选B。\n（1）计算A、B的选中概率；在随机数为0.60的条件下，确定本次选中对象。\n（2）另取A、B作父代，各自保留前三位并互换末位，得到哪两个子代？将首位为1开头的子代首位翻转，写出新编码。","answer":"（1）总适应度为8。A的选中概率为2÷8＝0.25，B的选中概率为6÷8＝0.75。0.60大于0.25，因此选中B。\n（2）100|1互换末位后得到1000；011|0互换末位后得到0111。1000的首位翻转成0000，此次变异后的两个子代为0000和0111。","coreOne":"P(A)=2/8=0.25，P(B)=0.75；本题规则“r<0.25选A，其余选B”，0.60≥0.25选B；交换末位得1000/0111，变异首位1→0000和0111。","mnemonic":"己除总得概率，按题给区间判；前三留末位换，首位为一就翻转","mnemonicSub":"最大陷阱：不要拿日常“0.6 大于 0.5”或“0.6 落在谁的累计区间”想当然，必须严格按题干写的判断规则执行！","examTip":"遗传算法三操作（选择、交叉、变异）小题。解题铁律：读三遍题目给的判定规则！本题特意写成“随机数小于A概率选A，其余选B”，而不是常规累计区间表述。","memoryMap":[{"label":"（1）轮盘赌概率","text":"总适应度 = 2+6 = 8。P(A) = 2÷8 = 0.25，P(B) = 6÷8 = 0.75。"},{"label":"（1）r=0.60 判谁","text":"题目规则：r < 0.25 选 A，其余情况选 B。因为 0.60 > 0.25，不属于“小于0.25”，所以选中 B！"},{"label":"（2）单点交叉（保留前三换末位）","text":"A = 100|1，B = 011|0。前三位不动，末位互换：A 的 1 给 B，B 的 0 给 A → 新 A′=1000，新 B′=0111。"},{"label":"（2）变异（首位为 1 的子代翻转首位）","text":"1000 首位是 1 → 翻成 0，变 0000；0111 首位是 0，不满足“首位为1”条件 → 保持不变 0111。"}],"solveSteps":[{"t":"第 1 步：算适应度总和与占比","d":"分母是个体适应度之和 8，不是个体个数 2，也不是 100%。"},{"t":"第 2 步：逐字对照触发条件","d":"把 r=0.60 代入不等式 r < 0.25 检验：不成立 → 走“其余情况”分支选 B。"},{"t":"第 3 步：画竖线做交叉","d":"用竖线把前三位和末位隔开：100|1 与 011|0，交换竖线右侧部分 → 100|0 和 011|1。"},{"t":"第 4 步：逐个判断变异条件","d":"变异条件是有前提的（“首位为1的子代”），满足才翻转 0↔1，不满足的原样保留，最后两个子代都写上。"}],"workedTitle":"交叉与变异全流程","table":{"headers":["阶段","个体 1（来自 A）","个体 2（来自 B）","说明"],"rows":[["原始父代","1 0 0 | 1（适应度 2）","0 1 1 | 0（适应度 6）","竖线前为保留的前三位"],["互换末位后","1 0 0 | 0 → 1000","0 1 1 | 1 → 0111","交叉后得到的两个子代"],["首位变异检查","首位=1，翻转 → 0000","首位=0，不变 → 0111","最终新编码：0000 和 0111"]]},"answerOutline":["（1）总适应度 8；P(A)=2/8=0.25，P(B)=6/8=0.75。","因 0.60 > 0.25（不满足 r<0.25），本次选中 B。","（2）保留前三位互换末位：1000 和 0111。","1000 首位为 1 翻转为 0，0111 不变；变异后两个子代为 0000 和 0111。"],"pitfalls":["惯性按“r < 0.25 区间判 A”想成“0.60 大于 0.25 所以选大的”虽然这题选 B 对，但务必按规则原文写不等式。","把“保留前三位互换末位”误做成三位交叉（交换后三位）。","把两个子代的首位都翻转，忽略 0111 首位是 0。"],"narr":{"s1":"第九讲，遗传算法里的轮盘赌选择、交叉和变异。个体 A 编码 1001，适应度 2；个体 B 编码 0110，适应度 6。第一问算选中概率并判断随机数 0.60 选谁；第二问把 A、B 各保留前三位互换末位得到两个子代，再把“首位为 1 的子代”的首位翻转。","s2":"口诀：己除总得概率，按题给区间判；前三留末位换，首位为一就翻转。总适应度是二加六等于八，所以 A 的选中概率是八分之二等于零点二五，B 是八分之六等于零点七五。这道题最坑人的地方在题目给的规则：它写的是“随机数小于 A 的概率时选 A，其余情况选 B”。零点六零不小于零点二五，所以落入“其余情况”，选中的是 B。千万别想当然用别的区间画法写错理由，直接把不等式写清楚：0.60 大于 0.25，故选 B。","s3":"交叉部分画条竖线最直观：A 写成 100 竖线 1，B 写成 011 竖线 0。题目说各自保留前三位并互换末位，那就只交换竖线右边那一位：左边 A 拿走 B 的 0 拼成 1000，右边 B 拿走 A 的 1 拼成 0111。接着看变异条件，注意它带前提——“将首位为 1 开头的子代首位翻转”。两个子代里只有 1000 的首位是 1，翻转后 1 变 0 得到 0000；而 0111 的首位是 0，不满足条件，原样不动，还是 0111。","s4":"避坑总结三点：第一，概率分母用适应度之和 8，别写成除以人数 2。第二，选择理由写明“0.60 大于 0.25，按题设规则选 B”，这样即使阅卷规则细看也无懈可击。第三，变异只作用于符合条件的那一个子代，最后把变异后的两个编码“0000 和 0111”并排写全，漏写一个都算没答完。"},"stepsTime":{"stem":{"start":966.429,"end":987.254,"narration":"第九讲，遗传算法里的轮盘赌选择、交叉和变异。个体 A 编码 1001，适应度 2；个体 B 编码 0110，适应度 6。第一问算选中概率并判断随机数 0.60 选谁；第二问把 A、B 各保留前三位互换末位得到两个子代，再把“首位为 1 的子代”的首位翻转。"},"mnemonic":{"start":987.254,"end":1022.398,"narration":"口诀：己除总得概率，按题给区间判；前三留末位换，首位为一就翻转。总适应度是二加六等于八，所以 A 的选中概率是八分之二等于零点二五，B 是八分之六等于零点七五。这道题最坑人的地方在题目给的规则：它写的是“随机数小于 A 的概率时选 A，其余情况选 B”。零点六零不小于零点二五，所以落入“其余情况”，选中的是 B。千万别想当然用别的区间画法写错理由，直接把不等式写清楚：0.60 大于 0.25，故选 B。"},"steps":{"start":1022.398,"end":1055.638,"narration":"交叉部分画条竖线最直观：A 写成 100 竖线 1，B 写成 011 竖线 0。题目说各自保留前三位并互换末位，那就只交换竖线右边那一位：左边 A 拿走 B 的 0 拼成 1000，右边 B 拿走 A 的 1 拼成 0111。接着看变异条件，注意它带前提——“将首位为 1 开头的子代首位翻转”。两个子代里只有 1000 的首位是 1，翻转后 1 变 0 得到 0000；而 0111 的首位是 0，不满足条件，原样不动，还是 0111。"},"worked":{"start":1055.638,"end":1081.448,"narration":"避坑总结三点：第一，概率分母用适应度之和 8，别写成除以人数 2。第二，选择理由写明“0.60 大于 0.25，按题设规则选 B”，这样即使阅卷规则细看也无懈可击。第三，变异只作用于符合条件的那一个子代，最后把变异后的两个编码“0000 和 0111”并排写全，漏写一个都算没答完。"}},"startTime":966.429},{"index":10,"id":"ai-calc-12","no":"12","category":"分析计算题","catShort":"分析计算","group":"calc","title":"可信度方法合成","stem":"某变电站故障诊断系统用可信度方法判断冷却系统故障，规则为：R1，IF油温高于85℃，THEN冷却系统故障，CF=0.6；R2，IF油位低于下限，THEN冷却系统故障，CF=0.7；R3，IF风扇转速正常，THEN冷却系统故障，CF=-0.5。前提可信度：油温超标0.8，油位偏低0.9，风扇转速正常1.0。\n（1）分别计算R1、R2、R3推出的结论可信度。\n（2）按同号合成公式计算R1与R2合成后的可信度。\n（3）再与R3的结论合成，求最终可信度，并说明该值的含义。","answer":"（1）CF1=0.6×0.8=0.48；CF2=0.7×0.9=0.63；CF3=-0.5×1.0=-0.5。\n（2）两者同为正，用CF=CF1+CF2-CF1×CF2：CF12=0.48+0.63-0.48×0.63=1.11-0.3024=0.8076≈0.81。\n（3）CF12与CF3异号，用CF=(CF1+CF2)/(1-min(|CF1|，|CF2|))：CF=(0.8076-0.5)/(1-0.5)=0.3076/0.5=0.6152≈0.62。含义：0.62大于0，冷却系统故障成立的可信度为中等偏上；风扇转速正常这一反向证据把可信度由0.81压到0.62，削弱但未推翻原结论。","coreOne":"单推 CF=规则×前提：0.48、0.63、-0.5；同正：CF1+CF2-CF1·CF2=0.8076；异号：(a+b)/(1-min(|a|,|b|))=0.6152≈0.62。","mnemonic":"单推规则乘前提，同正相加减小积；异号相加除一减最小绝；正数故障中等偏上，反证削弱未推翻","mnemonicSub":"三套公式背全：同正 CF1+CF2−CF1CF2；同负 CF1+CF2+CF1CF2（备用）；异号 (CF1+CF2)/(1−min(|CF1|,|CF2|))。","examTip":"不确定性推理可信度合成必考型。解题死规矩：① 先算各规则单独结论（规则强度 × 前提可信度，负号照乘）；② 中间结果保留 4 位小数别提前四舍五入；③ 第（3）问必须写“数值含义”。","memoryMap":[{"label":"第（1）问：三条单推","text":"CF1 = 0.6×0.8 = 0.48；CF2 = 0.7×0.9 = 0.63；CF3 = -0.5×1.0 = -0.5（反向证据为负值）。"},{"label":"第（2）问：R1 与 R2 同正合成","text":"CF12 = CF1 + CF2 − CF1×CF2 = 0.48 + 0.63 − 0.3024 = 0.8076 ≈ 0.81。"},{"label":"第（3）问：异号合成（关键公式）","text":"CF12 为正（+0.8076），CF3 为负（-0.5），异号！分子相加：0.8076-0.5=0.3076；分母：1 − min(|0.8076|,|-0.5|) = 1-0.5 = 0.5。"},{"label":"结果含义（必须写三句）","text":"0.6152 > 0，冷却系统故障成立的可信度为中等偏上；风扇转速正常这条反向证据把可信度从 0.81 压到 0.62，削弱了结论但未能推翻。"}],"solveSteps":[{"t":"第 1 步：列表抄三个 CF","d":"把每条规则的 CF规则 和 前提CF 并排写，逐项相乘，R3 注意负号保留。"},{"t":"第 2 步：先判号再套公式","d":"合成前永远先看两个数同正、同负还是异号！R1、R2 都正 → 同正公式；合成后与 R3（负） → 异号公式。"},{"t":"第 3 步：min 取较小绝对值","d":"分母是 1 − 两者绝对值的较小者 min(0.8076, 0.5)=0.5。注意不要把负号带进 min，取的是绝对值。"},{"t":"第 4 步：保留精度写含义","d":"带着 0.8076 算到底得 0.6152（≈0.62），然后解释正负号、强弱程度、反向证据起的作用。"}],"workedTitle":"计算链条一览（保留四位小数计算）","table":{"headers":["步骤","公式与代入","结果"],"rows":[["R1 / R2 / R3 单推","0.6×0.8 ； 0.7×0.9 ； -0.5×1.0","CF1=0.48，CF2=0.63，CF3=-0.5"],["R1+R2（同正）","0.48 + 0.63 − 0.48×0.63 = 1.11 − 0.3024","CF12 = 0.8076 ≈ 0.81"],["CF12 与 CF3（异号）","(0.8076 + (-0.5)) ÷ (1 − min(0.8076, 0.5)) = 0.3076 ÷ 0.5","CF = 0.6152 ≈ 0.62"],["含义","0.6152 > 0；相比 0.8076 下降但仍显著为正","故障中等偏上可信，反证削弱未推翻"]]},"answerOutline":["（1）CF1=0.48，CF2=0.63，CF3=-0.5。","（2）同正合成：CF12=0.48+0.63-0.48×0.63=0.8076≈0.81。","（3）异号合成：(0.8076-0.5)/(1-0.5)=0.3076/0.5=0.6152≈0.62。","含义：大于0，故障成立可信度中等偏上；风扇正常这一反向证据削弱了但未推翻原结论。"],"pitfalls":["异号公式分母写成 1−max(|a|,|b|)（应为 min，较小绝对值）。","分子把异号相加误写成绝对值相加 (0.8076+0.5)，正确是带符号相加 0.8076-0.5。","只算出 0.6152 不写含义（题目明确问了“说明该值的含义”）。"],"narr":{"s1":"第十讲，变电站冷却系统故障诊断，考可信度方法的证据合成。规则一：油温高于八十五度则冷却系统故障，规则强度零点六；规则二：油位低于下限则故障，强度零点七；规则三：风扇转速正常则故障，强度负零点五。注意第三条是负值，代表反向证据！三个前提本身的可信度分别是零点八、零点九、一点零。","s2":"口诀：单推规则乘前提，同正相加减小积；异号相加除一减最小绝；正数故障中等偏上，反证削弱未推翻。先把两条合成公式在草稿纸上写熟：同正合成是 CF1 加 CF2 减去两者乘积；异号合成是两者相加做分子，除以“一减去两者绝对值的较小者”做分母。","s3":"跟着公式走三步。第一，单条规则结论等于规则强度乘前提可信度：零点六乘零点八得零点四八；零点七乘零点九得零点六三；负零点五乘一点零得负零点五。第二，零点四八和零点六三都是正数，套同正公式：零点四八加零点六三得一点一一，减去零点四八乘零点六三（等于零点三零二四），结果是零点八零七六，约等于零点八一。第三，拿这个结果零点八零七六和负零点五合成，一正一负属于异号！分子是零点八零七六减零点五等于零点三零七六；分母是一减去两者绝对值的较小者，零点八零七六和零点五比，较小的是零点五，一减零点五等于零点五。零点三零七六除以零点五，正好等于零点六一五二，约等于零点六二。","s4":"最后第（3）问的后半句“说明含义”千万不能空着，这是白送的三分。标准表述背下来：最终可信度零点六二大于零，说明冷却系统故障成立的可信度为中等偏上；风扇转速正常这一反向证据把可信度由零点八一压低到了零点六二，起到了削弱作用，但不足以推翻故障结论。避坑提醒：中间值别急着四舍五入成零点八一再往下算；分母取 min 最小绝对值，别写成 max。"},"stepsTime":{"stem":{"start":1081.448,"end":1107.637,"narration":"第十讲，变电站冷却系统故障诊断，考可信度方法的证据合成。规则一：油温高于八十五度则冷却系统故障，规则强度零点六；规则二：油位低于下限则故障，强度零点七；规则三：风扇转速正常则故障，强度负零点五。注意第三条是负值，代表反向证据！三个前提本身的可信度分别是零点八、零点九、一点零。"},"mnemonic":{"start":1107.637,"end":1129.808,"narration":"口诀：单推规则乘前提，同正相加减小积；异号相加除一减最小绝；正数故障中等偏上，反证削弱未推翻。先把两条合成公式在草稿纸上写熟：同正合成是 CF1 加 CF2 减去两者乘积；异号合成是两者相加做分子，除以“一减去两者绝对值的较小者”做分母。"},"steps":{"start":1129.808,"end":1188.644,"narration":"跟着公式走三步。第一，单条规则结论等于规则强度乘前提可信度：零点六乘零点八得零点四八；零点七乘零点九得零点六三；负零点五乘一点零得负零点五。第二，零点四八和零点六三都是正数，套同正公式：零点四八加零点六三得一点一一，减去零点四八乘零点六三（等于零点三零二四），结果是零点八零七六，约等于零点八一。第三，拿这个结果零点八零七六和负零点五合成，一正一负属于异号！分子是零点八零七六减零点五等于零点三零七六；分母是一减去两者绝对值的较小者，零点八零七六和零点五比，较小的是零点五，一减零点五等于零点五。零点三零七六除以零点五，正好等于零点六一五二，约等于零点六二。"},"worked":{"start":1188.644,"end":1220.356,"narration":"最后第（3）问的后半句“说明含义”千万不能空着，这是白送的三分。标准表述背下来：最终可信度零点六二大于零，说明冷却系统故障成立的可信度为中等偏上；风扇转速正常这一反向证据把可信度由零点八一压低到了零点六二，起到了削弱作用，但不足以推翻故障结论。避坑提醒：中间值别急着四舍五入成零点八一再往下算；分母取 min 最小绝对值，别写成 max。"}},"startTime":1081.448},{"index":11,"id":"ai-app-01","no":"01","category":"场景应用题","catShort":"场景应用","group":"app","title":"电梯故障诊断专家系统","stem":"某小区拟建设电梯故障诊断专家系统，可采集的现象包括：运行中有异响、平层误差大、门不能关闭、按钮无响应。\n（1）简述专家系统组成结构，并说明知识库、综合数据库、推理机三者分工。\n（2）说明多条规则同时被触发时为什么必须进行冲突消解，并写出至少两种常用的冲突消解策略。\n（3）针对运行中有异响这一现象，写出至少3条产生式规则。","answer":"（1）专家系统由知识库、综合数据库（工作存储器）、推理机、知识获取机构、解释机构、人机界面六部分组成。分工：知识库存放诊断规则，是推理依据，质量决定系统水平；综合数据库存事实与中间结果，动态变化；推理机负责规则与事实匹配、决定启用顺序并执行推理。\n（2）原因：一条事实常同时满足多条规则前提，构成冲突集；无统一规则就定不了先执行哪条，可能结论矛盾、顺序不可复现，甚至反复激活而死循环。策略：①专一性排序（前提更具体者优先）；②规则优先级排序；③数据新近性排序；④上下文限制；⑤就近原则。\n（3）产生式规则（IF前提THEN结论）：R1：IF运行中有异响AND平层误差大THEN故障类型为曳引系统异常，建议检查钢丝绳与曳引轮；R2：IF运行中有异响AND门不能关闭THEN故障类型为门机系统卡阻，建议检查门锁与门机皮带。R3：IF运行中有异响AND按钮无响应THEN故障类型为控制柜或供电异常，建议检查接触器与电源；R4：IF运行中有异响AND平层误差大AND门不能关闭THEN故障类型为机械系统综合故障，建议停机检修。","coreOne":"六组成：知库、综合库、推理机 + 获取、解释、界面；冲突消解背原因+4策略；异响规则用“异响 AND 另一现象 → 子系统故障+建议”。","mnemonic":"知库工存与推理，获取解释加界面；规则事实分两家，匹配顺序推理机；冲突先专一，异响搭子断系统","mnemonicSub":"三者分工：知识库（静态规则依据）、综合数据库（动态事实中间结果）、推理机（匹配+排序+执行）；冲突策略写专一性/优先级/新近性/上下文。","examTip":"专家系统结构 + 规则编写大题。第（3）问写产生式规则时最忌“IF 异响 THEN 某故障”太武断——要用 AND 组合其他采集现象，把故障定位到具体子系统并给检查建议。","memoryMap":[{"label":"（1）六部分组成","text":"知识库、综合数据库（工作存储器）、推理机、知识获取机构、解释机构、人机界面。前三大件必写分工。"},{"label":"三大件分工一句话","text":"知识库：存诊断规则，是推理依据，质量决定水平（静态）。综合数据库：存当前事实与中间结果（动态变化）。推理机：规则与事实匹配、决定启用顺序、执行推理。"},{"label":"（2）为什么冲突消解","text":"一条事实常同时满足多条规则前提 → 构成“冲突集”；不定先后会结论矛盾、执行顺序不可复现，甚至反复激活死循环。"},{"label":"（2）冲突消解策略（任选2+）","text":"① 专一性排序（前提条件更具体者优先）；② 规则优先级排序；③ 数据新近性排序；④ 上下文限制；⑤ 就近原则。"}],"solveSteps":[{"t":"第 1 步：六块拼图先列全","d":"口诀“知库、综合、推理、获取、解释、界面”一口气写六名，再展开前三个的分工。"},{"t":"第 2 步：冲突原因抓“冲突集”","d":"点出术语“冲突集”，再写三个危害：结论矛盾、顺序不可复现、死循环。"},{"t":"第 3 步：策略写名+一句解释","d":"例如“专一性排序：前提更具体的规则优先触发”，比只写四个字更稳。"},{"t":"第 4 步：异响规则“1+N”组合","d":"以“异响 AND 平层误差大 / 门不能关闭 / 按钮无响应”为前件，后件写“故障类型 + 建议检查部件”，写 3–4 条。"}],"workedTitle":"针对“运行中有异响”的产生式规则库（直接背）","table":{"headers":["规则","IF 前提（AND 组合）","THEN 结论与处理建议"],"rows":[["R1 曳引系统","运行中有异响 AND 平层误差大","故障类型为曳引系统异常；建议检查钢丝绳与曳引轮"],["R2 门机系统","运行中有异响 AND 门不能关闭","故障类型为门机系统卡阻；建议检查门锁与门机皮带"],["R3 控制供电","运行中有异响 AND 按钮无响应","故障类型为控制柜或供电异常；建议检查接触器与电源"],["R4 综合故障（加分）","运行中有异响 AND 平层误差大 AND 门不能关闭","故障类型为机械系统综合故障；建议停机检修"]]},"answerOutline":["六部分：知识库、综合数据库、推理机、知识获取机构、解释机构、人机界面。","分工：知库静态存规则定水平；综合库动态存事实中间结果；推理机匹配规则决定顺序执行推理。","冲突：事实同满足多规则成冲突集，不消解易矛盾/不可复现/死循环。策略：专一性（前提更具体优先）、优先级、新近性等。","异响规则：异响+平层误差→曳引异常；异响+门不关→门机卡阻；异响+按钮无反应→控制/供电异常。"],"pitfalls":["六部分组成只写三大件，漏掉知识获取、解释机构、人机界面。","规则前件只写一个“异响”就断某个零件坏了，覆盖面太宽不严谨。","冲突策略只写“优先级排序”，漏掉最常考的“专一性排序”。"],"narr":{"s1":"第十一讲，场景应用第一道，电梯故障诊断专家系统。小区电梯能采集四种现象：运行异响、平层误差大、门不能关闭、按钮无响应。三小问：专家系统组成结构，以及知识库、综合数据库、推理机三者分工；多规则同时触发为什么必须冲突消解，写出至少两种策略；针对“运行中有异响”写至少三条产生式规则。","s2":"口诀：知库工存与推理，获取解释加界面；规则事实分两家，匹配顺序推理机；冲突先专一，异响搭子断系统。前两句背六大组成：知识库、综合数据库也叫工作存储器、推理机，再加上知识获取机构、解释机构、人机界面。中间两句背三大件分工：知识库存的是静态诊断规则，质量决定系统水平；综合数据库存的是动态事实和中间推理结果；推理机负责把规则和事实做匹配，决定先启用哪条，并执行推理。","s3":"第二问为什么必须冲突消解？因为一条事实往往同时满足多条规则的前提，形成一堆待执行规则的“冲突集”。如果不定个先后顺序，可能出现结论互相矛盾、这次这么推下次那么推不可复现，甚至规则反复激活造成死循环。常用策略背四个：专一性排序（前提条件写得更具体的那条规则优先）、规则优先级排序（事先给规则定等级）、数据新近性排序（刚进来的事实优先用）、上下文限制或就近原则。第三问写异响规则，诀窍是“异响搭子断系统”：单独一个异响太笼统，要拿异响和其他现象做“且”组合——异响加平层误差大，判曳引系统异常，建议查钢丝绳和曳引轮；异响加门不能关闭，判门机系统卡阻，建议查门锁和门机皮带；异响加按钮无响应，判控制柜或供电异常，建议查接触器和电源。学有余力再补第四条三条件综合故障，建议停机检修。","s4":"这题三个避坑点：第一，六大组成别只写前三个，后三个名词各值一分。第二，写冲突策略把“专一性排序”放第一个，它最经典。第三，产生式规则一律写成“IF … AND … THEN 故障类型 + 检查建议”的完整结构，别只写口语短句。右边这张规则表直接背，考场上换一套规则默下来又快又专业。"},"stepsTime":{"stem":{"start":1220.356,"end":1245.807,"narration":"第十一讲，场景应用第一道，电梯故障诊断专家系统。小区电梯能采集四种现象：运行异响、平层误差大、门不能关闭、按钮无响应。三小问：专家系统组成结构，以及知识库、综合数据库、推理机三者分工；多规则同时触发为什么必须冲突消解，写出至少两种策略；针对“运行中有异响”写至少三条产生式规则。"},"mnemonic":{"start":1245.807,"end":1279.983,"narration":"口诀：知库工存与推理，获取解释加界面；规则事实分两家，匹配顺序推理机；冲突先专一，异响搭子断系统。前两句背六大组成：知识库、综合数据库也叫工作存储器、推理机，再加上知识获取机构、解释机构、人机界面。中间两句背三大件分工：知识库存的是静态诊断规则，质量决定系统水平；综合数据库存的是动态事实和中间推理结果；推理机负责把规则和事实做匹配，决定先启用哪条，并执行推理。"},"steps":{"start":1279.983,"end":1346.393,"narration":"第二问为什么必须冲突消解？因为一条事实往往同时满足多条规则的前提，形成一堆待执行规则的“冲突集”。如果不定个先后顺序，可能出现结论互相矛盾、这次这么推下次那么推不可复现，甚至规则反复激活造成死循环。常用策略背四个：专一性排序（前提条件写得更具体的那条规则优先）、规则优先级排序（事先给规则定等级）、数据新近性排序（刚进来的事实优先用）、上下文限制或就近原则。第三问写异响规则，诀窍是“异响搭子断系统”：单独一个异响太笼统，要拿异响和其他现象做“且”组合——异响加平层误差大，判曳引系统异常，建议查钢丝绳和曳引轮；异响加门不能关闭，判门机系统卡阻，建议查门锁和门机皮带；异响加按钮无响应，判控制柜或供电异常，建议查接触器和电源。学有余力再补第四条三条件综合故障，建议停机检修。"},"worked":{"start":1346.393,"end":1370.517,"narration":"这题三个避坑点：第一，六大组成别只写前三个，后三个名词各值一分。第二，写冲突策略把“专一性排序”放第一个，它最经典。第三，产生式规则一律写成“IF … AND … THEN 故障类型 + 检查建议”的完整结构，别只写口语短句。右边这张规则表直接背，考场上换一套规则默下来又快又专业。"}},"startTime":1220.356},{"index":12,"id":"ai-app-06","no":"06","category":"场景应用题","catShort":"场景应用","group":"app","title":"ID3 决策树与过拟合","stem":"某高校采用机器学习分类算法开展课程学业预测研究，以学生出勤率、作业完成情况作为模型输入特征，构建预测模型判断学生期末能否通过课程考核，本次实验共采集8条学生样本数据用于模型训练与验证。编号1至2：出勤率高，作业已完成，结果为通过；编号3至4：出勤率高，作业未完成，结果为不通过；编号5至6：出勤率低，作业已完成，结果为通过；编号7至8：出勤率低，作业未完成，结果均为不通过。\n（1）用ID3算法分别计算两个特征的信息增益，确定决策树的根结点。\n（2）画出以该根结点划分后的第一层树结构。\n（3）该模型在训练集上准确率为100%，在测试集上只有62%。请指出这一现象的名称与成因，并给出两种改进措施。","answer":"（1）8条样本：“通过”4条、“不通过”4条，两类等量，H(S)=1。按“出勤率”划分：高4条（2通过、2不通过）H=1，低4条（2通过、2不通过）H=1，H(出勤率)=1，Gain(出勤率)=0。按“作业完成情况”划分：是4条全部通过H=0，否4条全部不通过H=0，H(作业)=0，Gain(作业)=1。Gain(作业)=1>Gain(出勤率)=0，选“作业完成情况”作为根结点。\n（2）以“作业完成情况”划分后的第一层树结构：作业完成情况。├─是：4条样本全部通过→叶结点“通过”；└─否：4条样本全部不通过→叶结点“不通过”。“是”“否”为分支取值，“通过”“不通过”为叶结点。出勤率增益为0，不参与划分；作业划分后两分支纯净，第二层全为叶结点。\n（3）现象名称：过拟合。模型把训练集的细节乃至噪声也学了进去，训练集极好、测试集明显下降，泛化能力不足。\n成因：①样本仅8条，覆盖不了真实分布；②“作业完成情况”与结果恰好一一对应，模型据此建立了绝对规则；③特征仅两个，依据单一。\n改进措施（任答两种）：①扩大样本、补充有区分度的特征；②剪枝，限制树深与叶结点最小样本数；③交叉验证选参；④集成学习降方差；⑤样本均衡。","coreOne":"H(S)=1；Gain(出勤率)=1-1=0，Gain(作业)=1-0=1，根结点选“作业完成情况”；两分支纯叶结点；训练100%测试62%是过拟合。","mnemonic":"熵减加权得增益，纯零半一是速记；作业纯度高它当根，出勤增益零出局；训练满分测崩是过拟合，加数剪枝交叉集成","mnemonicSub":"速记公式：H(S)=总熵；条件熵=各分支(样本占比×分支熵)求和；Gain=H(S)−条件熵。纯集 H=0，五五开 H=1。","examTip":"ID3 信息增益必考题 + 过拟合。核心公式：H(S) = −Σ pᵢ log₂ pᵢ，Gain(A) = H(S) − Σ (|Sᵥ|/|S|)·H(Sᵥ)。第（3）问“措施任答两种”建议写 3–4 种保底。","memoryMap":[{"label":"原始熵 H(S)","text":"共 8 条，通过 4、不通过 4，各占 1/2。H(S) = −2×(1/2·log₂(1/2)) = 1。"},{"label":"特征1：出勤率增益 = 0","text":"高：4 条（2过2不过）→ H=1；低：4 条（2过2不过）→ H=1。加权条件熵 = (4/8)×1 + (4/8)×1 = 1。Gain = 1−1 = 0。"},{"label":"特征2：作业增益 = 1","text":"已完成：4 条全通过 → 纯集 H=0；未完成：4 条全不通过 → 纯集 H=0。加权条件熵 = 0。Gain = 1−0 = 1。"},{"label":"根结点与过拟合","text":"Gain(作业)=1 > Gain(出勤率)=0，根结点选“作业完成情况”。训练 100% 测试 62% = 过拟合（泛化差）。"}],"solveSteps":[{"t":"第 1 步：背两个速记值","d":"两类各半熵为 1；子集全属于同一类（纯净）熵为 0。本题子集刚好全半开或全纯，不用按计算器！"},{"t":"第 2 步：写全加权平均","d":"条件熵别忘乘权重 4/8。Gain = 原熵 1 − 加权条件熵。选增益最大者做根结点。"},{"t":"第 3 步：画第一层两分支树","d":"根“作业完成情况” → 分支“已完成（是）” → 叶结点“通过”（4条）；分支“未完成（否）” → 叶结点“不通过”（4条）。两分支已纯净，停止生长！"},{"t":"第 4 步：过拟合成因与改进","d":"成因写三点（样本仅8条太少、作业与标签恰好一一对应形成绝对规则、特征仅2个太单一）；改进任选：扩样本补特征、剪枝限树深、交叉验证选参、集成学习降方差。"}],"workedTitle":"第一层决策树结构与过拟合对策","boxes":[{"t":"根结点：作业完成情况（Gain = 1）","lines":["├─ 分支「已完成（是）」── 4 条全部通过 ──▶ 叶结点：通过（H=0）","└─ 分支「未完成（否）」── 4 条全不通过 ──▶ 叶结点：不通过（H=0）"],"tone":"green"},{"t":"为什么出勤率不进第二层？","lines":["Gain(出勤率)=0；且作业划分后两分支已经纯净，无需再划分。"],"tone":"blue"},{"t":"过拟合：成因 ↔ 改进对应记","lines":["样本仅 8 条太少 → 扩大样本、样本均衡","特征仅 2 个依据单一 → 补充有区分度的特征","死记训练集偶然规律 → 剪枝（限树深/最小叶样本）、交叉验证、集成学习"],"tone":"amber"}],"answerOutline":["（1）H(S)=1；H(出勤率条件熵)=1 → Gain(出勤率)=0；H(作业条件熵)=0 → Gain(作业)=1；根结点选作业完成情况。","（2）作业完成情况 → 已完成：叶结点“通过”；未完成：叶结点“不通过”。","（3）现象：过拟合。成因：样本仅8条覆盖不足；作业与标签恰好绝对对应；特征仅2个太单一。","改进（写2–4条）：扩大样本并补充特征、剪枝限制树深与叶样本数、交叉验证选参、集成学习降方差。"],"pitfalls":["把条件熵算成两个分支熵直接相加而忘乘权重（本题 4/8=1/2，乘错也不影响结论但过程扣分）。","画完第一层树还非要在叶结点下面接着按出勤率分叉（已经纯净不能再分）。","把“过拟合”误写成“欠拟合”或“过学习不足”，措施与现象对不上。"],"narr":{"s1":"第十二讲收官大题，ID3 决策树与过拟合。八个学生样本：编号一到二出勤高作业已完成结果通过；三到四出勤高作业未完成结果不通过；五到六出勤低作业已完成结果通过；七到八出勤低作业未完成结果不通过。第一问用 ID3 算两个特征的信息增益定根结点；第二画画第一层树；第三问训练集准确率百分之百、测试集只有百分之六十二，指出现象名称、成因和两种改进措施。","s2":"口诀：熵减加权得增益，纯零半一是速记；作业纯度高它当根，出勤增益零出局；训练满分测崩是过拟合，加数剪枝交叉集成。先背熵的速记结论：一个集合两类五五开时熵等于一；如果一个子集里全是同一类、纯净了，熵就是零。信息增益等于划分前的总熵，减去划分后各分支按样本比例加权的条件熵。","s3":"咱们算起来。八个样本四个通过四个不通过，总熵 H(S) 等于一。先看按出勤率分：高组四个人，编号一到二通过、三到四不通过，正好是二通二不通，熵是一；低组五到六通过、七到八不通过，也是二通二不通，熵也是一。加权条件熵就是八分之四乘一加上八分之四乘一，等于一。增益等于一减一等于零！再看作业：已完成组四个人全通过，纯集熵为零；未完成组四个人全不通过，也是纯集熵为零。加权条件熵是零，增益等于一减零等于一。一比零大，根结点选“作业完成情况”。画第一层树：根是作业完成情况，拉两条分支——已完成通向叶结点“通过”，未完成通向叶结点“不通过”。两个分支都纯了，树直接停止生长。至于过拟合，训练满分、测试才六十二分就是典型过拟合：模型把训练数据的偶然细节背下来了。成因写样本只有八条太少、作业恰好和结果一一对应造成绝对规则、特征只有两个太单一。改进措施写两三条：扩大样本并补充特征、剪枝限制树深、交叉验证选参或集成学习降方差。","s4":"最后三个易错点：第一，算条件熵要体现权重四分之四，虽然本题都是零点五不影响结果，但过程写全才规范。第二，树画到纯净叶结点就停，别继续往下长出子树。第三，措施题目说“任答两种”，你写三到四种最保险，按“样本、特征、剪枝、验证”四个角度挑着写，绝对不踩空。到这里十二道重点题全部讲完，把口诀连起来再过一遍上考场！"},"stepsTime":{"stem":{"start":1370.517,"end":1403.062,"narration":"第十二讲收官大题，ID3 决策树与过拟合。八个学生样本：编号一到二出勤高作业已完成结果通过；三到四出勤高作业未完成结果不通过；五到六出勤低作业已完成结果通过；七到八出勤低作业未完成结果不通过。第一问用 ID3 算两个特征的信息增益定根结点；第二画画第一层树；第三问训练集准确率百分之百、测试集只有百分之六十二，指出现象名称、成因和两种改进措施。"},"mnemonic":{"start":1403.062,"end":1427.672,"narration":"口诀：熵减加权得增益，纯零半一是速记；作业纯度高它当根，出勤增益零出局；训练满分测崩是过拟合，加数剪枝交叉集成。先背熵的速记结论：一个集合两类五五开时熵等于一；如果一个子集里全是同一类、纯净了，熵就是零。信息增益等于划分前的总熵，减去划分后各分支按样本比例加权的条件熵。"},"steps":{"start":1427.672,"end":1500.934,"narration":"咱们算起来。八个样本四个通过四个不通过，总熵 H(S) 等于一。先看按出勤率分：高组四个人，编号一到二通过、三到四不通过，正好是二通二不通，熵是一；低组五到六通过、七到八不通过，也是二通二不通，熵也是一。加权条件熵就是八分之四乘一加上八分之四乘一，等于一。增益等于一减一等于零！再看作业：已完成组四个人全通过，纯集熵为零；未完成组四个人全不通过，也是纯集熵为零。加权条件熵是零，增益等于一减零等于一。一比零大，根结点选“作业完成情况”。画第一层树：根是作业完成情况，拉两条分支——已完成通向叶结点“通过”，未完成通向叶结点“不通过”。两个分支都纯了，树直接停止生长。至于过拟合，训练满分、测试才六十二分就是典型过拟合：模型把训练数据的偶然细节背下来了。成因写样本只有八条太少、作业恰好和结果一一对应造成绝对规则、特征只有两个太单一。改进措施写两三条：扩大样本并补充特征、剪枝限制树深、交叉验证选参或集成学习降方差。"},"worked":{"start":1500.934,"end":1529.795,"narration":"最后三个易错点：第一，算条件熵要体现权重四分之四，虽然本题都是零点五不影响结果，但过程写全才规范。第二，树画到纯净叶结点就停，别继续往下长出子树。第三，措施题目说“任答两种”，你写三到四种最保险，按“样本、特征、剪枝、验证”四个角度挑着写，绝对不踩空。到这里十二道重点题全部讲完，把口诀连起来再过一遍上考场！"}},"startTime":1370.517}],"outro":{"title":"12 题口诀一页总览 · 考前 5 分钟速刷","groups":[{"name":"案例分析（6 题）","items":["案例02 换脸：数无授权品三漏，技非中立三方责","案例04 分拣：甲符号乙连接丙行为；补规则补样本靠试错","案例05 通用：弱AI边界窄，表现好非通用，拼接可破","案例06 借阅：若逾期且未续则停权；产生式模块，谓词严谨","案例07 过河：1岸0岸，一独三带先同岸后避险，2ⁿ⁺¹剪枝","案例09 影像：偏移代表少缺质控；向善分数据算法产品伦理"]},{"name":"分析计算（4 题）","items":["计算02 八数码：错位不数零，中心6错位，f小优先扩","计算05 子句：箭头化非或，存在换常量，最外且拆花括号","计算07 遗传：己除总，按题给不等式判；留三换末位再变首位","计算12 可信度：单推相乘；同正和减积；异号和除一减min绝"]},{"name":"场景应用（2 题）","items":["应用01 专家：知库工存推理+获取解释界面；冲突专一优先；异响搭子","应用06 ID3：增益=总熵−加权熵；纯零半一；训练满分测崩即过拟合"]}]},"chapters":[{"index":0,"title":"片头 · 课程导览","start":0,"kind":"intro","qIndex":-1},{"index":1,"title":"案例分析 02 · 一键换脸：训练数据与产品责任","shortTitle":"02 一键换脸：训练数据与产品责任","start":36.779,"kind":"question","qIndex":0,"qId":"ai-case-02","group":"case"},{"index":2,"title":"案例分析 04 · 三套方案的AI技术路线","shortTitle":"04 三套方案的AI技术路线","start":166.821,"kind":"question","qIndex":1,"qId":"ai-case-04","group":"case"},{"index":3,"title":"案例分析 05 · 弱AI、强AI与通用智能","shortTitle":"05 弱AI、强AI与通用智能","start":280.129,"kind":"question","qIndex":2,"qId":"ai-case-05","group":"case"},{"index":4,"title":"案例分析 06 · 产生式与谓词逻辑表示","shortTitle":"06 产生式与谓词逻辑表示","start":403.712,"kind":"question","qIndex":3,"qId":"ai-case-06","group":"case"},{"index":5,"title":"案例分析 07 · 农夫过河的状态空间表示","shortTitle":"07 农夫过河的状态空间表示","start":501.466,"kind":"question","qIndex":4,"qId":"ai-case-07","group":"case"},{"index":6,"title":"案例分析 09 · 影像辅助诊断的数据问题与技术向善","shortTitle":"09 影像辅助诊断的数据问题与技术向善","start":623.852,"kind":"question","qIndex":5,"qId":"ai-case-09","group":"case"},{"index":7,"title":"分析计算 02 · 八数码问题与 A 算法","shortTitle":"02 八数码问题与 A 算法","start":751.605,"kind":"question","qIndex":6,"qId":"ai-calc-02","group":"calc"},{"index":8,"title":"分析计算 05 · 谓词公式化子句集","shortTitle":"05 谓词公式化子句集","start":871.204,"kind":"question","qIndex":7,"qId":"ai-calc-05","group":"calc"},{"index":9,"title":"分析计算 07 · 轮盘赌选择与交叉变异","shortTitle":"07 轮盘赌选择与交叉变异","start":966.429,"kind":"question","qIndex":8,"qId":"ai-calc-07","group":"calc"},{"index":10,"title":"分析计算 12 · 可信度方法合成","shortTitle":"12 可信度方法合成","start":1081.448,"kind":"question","qIndex":9,"qId":"ai-calc-12","group":"calc"},{"index":11,"title":"场景应用 01 · 电梯故障诊断专家系统","shortTitle":"01 电梯故障诊断专家系统","start":1220.356,"kind":"question","qIndex":10,"qId":"ai-app-01","group":"app"},{"index":12,"title":"场景应用 06 · ID3 决策树与过拟合","shortTitle":"06 ID3 决策树与过拟合","start":1370.517,"kind":"question","qIndex":11,"qId":"ai-app-06","group":"app"}],"segments":[{"start":5.167,"end":36.779,"qIndex":-1,"slideKind":"overview","narration":"同学们好，欢迎收看人工智能重点题冲刺课堂。距离考试已经很近了，这节课不讲偏题怪题，专门把考试划出的十二道重点大题一次讲透：案例分析六道，分析计算四道，场景应用两道。每道题我们都按同一个节奏来：先读题找考点，再背顺口溜口诀，接着拆解题步骤，最后看规范作答和易错点。你可以一边看视频，一边对照网页下方的口诀卡片自测。现在我们正式开始。"},{"start":36.779,"end":65.701,"qIndex":0,"slideKind":"stem","narration":"第一讲，一键换脸案例，典型的人工智能伦理与法治大题。材料有两条线索：一是训练数据里有未授权的明星影像，二是平台拿技术中立当挡箭牌，说责任全在用户。第一问限定从训练数据和产品设计两个环节找问题，第二问问中立说法成不成立，并分平台、开发者、使用者写责任。记住，凡是看到“仅供娱乐、责任在用户”这种话，标准立场一定是：不成立。"},{"start":65.701,"end":98.714,"qIndex":0,"slideKind":"mnemonic","narration":"背诵口诀只有十二个字：数无授权品三漏，技非中立三方责。展开就是：训练数据缺授权凭证、无用途约定和告知同意；产品设计漏了三样——合成标识与水印、身份核验、高风险拦截。“技术中立”这句话不能简单骂死，要写成辩证句：方案本身不预设用途时部分成立，一旦产品化运营，对可预见的滥用就有防范义务。三方责任记住：平台管审核溯源，开发者装水印做评估，使用者不冒用、诈骗要赔偿。"},{"start":98.714,"end":138.236,"qIndex":0,"slideKind":"steps","narration":"做题分四步。第一步圈关键词：未授权对应肖像权和个人信息权益，仅供娱乐对应免责借口。第二步严格按设问的两栏写答案，每点都是“问题加依据”。第三步先写“该说法不成立”，再补限定句。第四步把三方主体分成三小段，用动词开头列义务。右边这张主体义务表就是阅卷标准框架：平台侧重点是内容审核、显著标识、投诉处置、技术溯源；开发者侧重点是影响评估、授权数据、内置水印鉴伪、限制高风险用途；使用者则是不得冒用制作虚假视频，诈骗承担法律责任并赔偿。"},{"start":138.236,"end":166.821,"qIndex":0,"slideKind":"worked","narration":"最后提醒三个扣分重灾区。第一，有人把技术中立一棍子打死，却没写“不预设用途时部分成立”，逻辑不够严密。第二，只写“侵犯权益”，没点出“肖像权”和“个人信息权益”这两个名词。第三，只骂用户素质低，漏掉平台“明知换脸易用于诈骗仍不设防，属于未尽合理注意义务”这句核心定性。把这四句答案要点按框架默写一遍，这道题就稳了。"},{"start":166.821,"end":194.58,"qIndex":1,"slideKind":"stem","narration":"第二讲，物流包裹分拣的三套方案，考人工智能三大学派。这道题材料写得非常工整，就是送分题。方案甲把经验写成规则交给推理机；方案乙用标注好的图片训练卷积神经网络；方案丙不预设规则和样本，让机械臂反复试抓，按成功率优化动作。第一问写三条技术路线，第二问写知识来源、局限和遇到新品类包裹怎么补救。"},{"start":194.58,"end":220.12,"qIndex":1,"slideKind":"mnemonic","narration":"口诀分两段。前半段记路线：甲写规则符号派，乙练网络连接派，丙靠试错行为派。后半段记补救：甲补规则乙补数，丙在环境自调整。三家的知识来源也顺着背：甲来自专家显式经验，所以叫知识驱动；乙来自人工标注数据，所以叫数据驱动；丙来自环境反馈，靠感知到动作的闭环试错，所以教材叫行为主义，也叫进化主义。"},{"start":220.12,"end":255.131,"qIndex":1,"slideKind":"steps","narration":"作答时，三家的优势和局限要对齐写。甲符号主义：可解释、容易改规则，但专家经验获取困难，覆盖不了小众长尾包裹。乙连接主义：学样本特征，泛化能力强，但依赖大量高质量标注，而且是黑箱，可解释性差。丙行为主义：在真实环境里互动，适应动态场景，缺点是学习效率低，早期试抓可能抓坏包裹，安全边界难保证。因此遇到新品类：甲让专家补规则，乙补样本重新训练或做增量学习，丙继续试抓自己调动作。"},{"start":255.131,"end":280.129,"qIndex":1,"slideKind":"worked","narration":"这题最容易丢分的有三处：第一，把方案丙笼统写成“强化学习”而不写“行为主义”，建议两个都带上但一定出现教材术语“行为主义”。第二，把乙的“泛化能力强”安到甲头上。第三，补救措施一刀切全写重新训练。右边这张五行对比表把核心、来源、优势、局限、补救全装进去了，考前默写两遍，一分不丢。"},{"start":280.129,"end":311.665,"qIndex":2,"slideKind":"stem","narration":"第三讲，通用智能助手案例，考弱人工智能、强人工智能以及专用与通用的辨析。某公司宣称产品能完成人类大部分认知任务，实测写文案、出题、翻译确实不错，但一到长期规划和多步调用外部工具就频繁出错。题目其实是三小问：它属于哪一类？多数认知任务表现好能不能推出具备通用智能？专用和通用有什么差别？答案是：弱人工智能，不能推出，差别看开放性和迁移。"},{"start":311.665,"end":340.726,"qIndex":2,"slideKind":"mnemonic","narration":"背诵口诀：各练各的边界窄，规划工具易露怯；专用限任务限分布，通用迁移开放界；表现好非通用证，找反例破拼接。解释一下：它的能力是一个任务一个任务分别训练出来的，边界由训练分布决定，缺少跨任务的统一表征，也不会自己设定目标。而通用智能的关键词只有两个：开放环境自主完成任务，以及把A任务学到的本事迁移到全新的B任务。"},{"start":340.726,"end":378.135,"qIndex":2,"slideKind":"steps","narration":"这题最精彩的是逻辑反驳部分，考试一定要写出层次感。为什么“多数任务表现良好”推不出“通用智能”？因为一套系统可能根本没有统一的通用推理核心，而是把文案模型、翻译模型、出题模型这些“多个专用能力拼接”在一起，在既定接口里看着很强，一旦要求跨越多步去规划、调用陌生工具，超出接口边界立刻失效。材料里的“长期规划失败”就是现成的反例。反过来，如果厂商想主张通用智能，必须拿出跨任务迁移和开放环境自主完成的证据。"},{"start":378.135,"end":403.712,"qIndex":2,"slideKind":"worked","narration":"三个避坑点：第一，别被“大部分认知任务”的宣传话术唬住，实测反例优先。第二，回答“能否推出”必须写“不能”两个字，并解释为什么不能。第三，专用与通用的差别千万别写成“专用就是弱，通用就是强”，那是循环论证。按右表背：专用限定任务限定分布，通用开放环境跨任务迁移，既准确又有专业味。"},{"start":403.712,"end":426.35,"qIndex":3,"slideKind":"stem","narration":"第四讲，图书馆借阅规则，考知识表示里的产生式与谓词逻辑。题目只有一句业务规则：读者所借图书已逾期且未办理续借，则暂停其借阅权限。第一问指出产生式的前提和结论，第二问比较产生式与谓词逻辑各自的长处。这题不需要长篇大论，但专业术语必须精准命中。"},{"start":426.35,"end":448.042,"qIndex":3,"slideKind":"mnemonic","narration":"口诀：若逾期且未续，则停借阅权；产生式一规一模块、近经验好解释，谓词语义严、关系准、演绎可查验。这里最关键的一个字是“且”：逾期和没续借必须同时成立才触发规则，所以它们合取在一个前提里，千万别拆成两条规则。结论就是动作：暂停这位读者的借阅权限。"},{"start":448.042,"end":480.197,"qIndex":3,"slideKind":"steps","narration":"背两家的长处，记四个对四个。产生式四个长处：第一，以 IF-THEN 独立存储，一条规则就是一个模块，增删改互不影响；第二，接近领域专家的经验表达；第三，推理方向自然，顺着前提推到结论；第四，便于向用户解释为什么这么判。谓词逻辑三个长处：第一，语法语义严格，没有歧义；第二，能精确刻画对象、属性以及对象之间的关系；第三，支持形式化演绎和一致性检查，推出来的结论可靠。"},{"start":480.197,"end":501.466,"qIndex":3,"slideKind":"worked","narration":"避坑提醒：第一，别把前提拆成“逾期就停”和“未续借就停”两条规则，这在逻辑上是错的。第二，写优势别用大白话“简单好用”糊弄，要把“模块化、便于解释、形式化演绎、一致性检查”这几个词写上去。右边这张表按四行对比记忆，默写一遍不到三分钟。"},{"start":501.466,"end":523.821,"qIndex":4,"slideKind":"stem","narration":"第五讲，农夫带狼羊菜过河，状态空间表示法的招牌大题。船一次只能载农夫和一样东西，农夫不在场时，狼吃羊、羊吃菜。题目要求用四元组表示状态，写初始状态、目标状态、全部合法算子、合法性条件和状态数很大时的代价。这道题规范步骤比速度重要。"},{"start":523.821,"end":548.978,"qIndex":4,"slideKind":"mnemonic","narration":"背诵口诀：一在本岸零对岸，幺幺幺幺到零零；一独三带四算子，先查同岸后避险；n个对象二幂加一，空间爆炸靠剪枝。解释一下：F、W、S、V 依次是农夫、狼、羊、菜，1代表还在本岸，0代表已到对岸。一开始全在本岸，所以是四个1；目标全运过去，就是四个0。四个算子就是农夫自己过、带狼过、带羊过、带菜过。"},{"start":548.978,"end":588.375,"qIndex":4,"slideKind":"steps","narration":"写算子要既写条件又写变换。独过没有前提，把 F 取反变成 ¬F 即可。带狼的前提条件记作 W 等于 F，意思是狼必须和农夫在同一岸；满足后农夫和狼一起换边，所以是 ¬F 逗号 ¬W。带羊、带菜同理。状态合法性分两步：先看这次动作能不能做，被带的东西在不在农夫这岸；再看动作做完安不安全，如果某一岸没有农夫，就不能出现狼和羊待在一起，或者羊和菜待在一起。顺带一个加分冷知识：十六种组合里，扣掉农夫不在场而自相残杀的六种，真正合法的状态只有十个。"},{"start":588.375,"end":623.852,"qIndex":4,"slideKind":"worked","narration":"最后两问别忘升华：把它变成状态空间后，“求解”就是在状态图上找一条从初态到终态的合法路径，用广度优先或深度优先搜索就能解，好处是搜索算法和问题语义解耦，换问题只需换状态定义和算子。代价是状态数随对象数量指数增长：n 个对象对应 2 的 n 加 1 次方个状态，本题十六个尚可枚举，对象增多后必须靠启发信息剪枝。避开三个坑：别漏同岸前提、别只查一岸、别忘写指数增长。"},{"start":623.852,"end":657.021,"qIndex":5,"slideKind":"stem","narration":"第六讲，肺结节影像辅助诊断，人工智能伦理与数据治理的综合大题。系统厂商自报准确率百分之九十六，但上线三个月后，基层医院用老旧设备拍的片子漏诊率明显偏高；而且患者被提示高风险后，没有任何人向他解释依据。第一问从数据角度找问题并说明成因，第二问站在即将从业的技术人员角度，谈开发环节怎么落实技术向善。注意，百分之九十六是个烟雾弹，测试集好看不代表换家医院还准。"},{"start":657.021,"end":685.704,"qIndex":5,"slideKind":"mnemonic","narration":"口诀很长但拆开极顺：分布偏、代表少、缺质控，单源采样少专家；数据多元查偏见，算法解释低信转；产品人工做复核，伦理审查告知责。前半段对应第（1）问：数据三个毛病是分布偏移、代表性不足、缺质量校验和分层采集；成因是来源太单一、没做多源采集和分层抽样、标注没请临床专家把关，导致偏倚在训练之前就已经种下。"},{"start":685.704,"end":725.899,"qIndex":5,"slideKind":"steps","narration":"后半段口诀就是第（2）问的“四层向善法”。第一层数据层：多源采集和分层抽样，主动把基层老旧设备影像收进来，再做偏见检测、隐私脱敏和授权。第二层算法层：用可解释模型或特征归因技术，让系统说清“凭哪块结节影像判高风险”，并设置信度阈值，低置信度自动转人工。第三层产品层：高风险结果强制医生人工复核，全程留决策日志，给医生和患者看解释界面，始终坚持辅助医生而非替代医生。第四层伦理合规层：上线前做伦理审查和影响评估，明确责任归属，履行对患者的告知义务。"},{"start":725.899,"end":751.605,"qIndex":5,"slideKind":"worked","narration":"避坑三点：第一，审题看清“从数据角度”，别跑去写神经网络层数不够深。第二，第二问必须落在“开发环节”的具体动作上，只喊“以人为本、科技向善”的口号最多拿一半分。第三，检查材料里两个抱怨——“漏诊高”和“没解释”，我们的四层措施分别用分层抽样和特征归因、解释界面精准回应了，这种闭环最讨阅卷老师喜欢。"},{"start":751.605,"end":776.494,"qIndex":6,"slideKind":"stem","narration":"第七讲进入计算题，第一道是八数码 A 算法。规则：0 表示空格，启发函数 h 是“与目标状态相比位置不对的棋子个数”，注意括号里特别强调“不计空格”；g 是已走步数，f 等于 g 加 h。第一问算初始的 h 和 f，第二问写出从初始状态起第一步的扩展过程，列出子节点 f 值并指出下一步优先扩展谁。"},{"start":776.494,"end":802.918,"qIndex":6,"slideKind":"mnemonic","narration":"口诀：错位计数不数零，g步加h算f值；空格居中能三走，子代g加一再重数h；开表挑最小f扩展。这道题有个经典陷阱：初始正中间是 6，有人以为中心位置固定不变所以 6 到位了——错！目标状态的正中心是空格 0，6 应该在左下角隔壁的第二行？我们看目标第三行是 7 6 5，所以 6 的目标位在第三行中间，初始的 6 不在位！"},{"start":802.918,"end":844.479,"qIndex":6,"slideKind":"steps","narration":"逐格核对初始与目标：左上角 2 对 1 错位，上中 8 对 2 错位，右上 3 对 3 到位；左中 1 对 8 错位，正中 6 对空格 0 也算错位，右中 4 对 4 到位；下左 7 对 7 到位，下中 0 是空格不计，下右 5 对 5 到位。所以错位的是 2、8、1、6，一共 4 个，h 等于 4，g 等于 0，f 等于 4。初始空格 0 在第三行正中间，只能往上、左、右三个方向移。空格上移和 6 互换后，6 恰好回到目标第三行中间，所以新盘面只剩 2、8、1 三个错位，h 变成 3，g 为 1，f 为 4。左移和右移都会把原本到位的 7 或 5 挪乱，h 都变成 5，f 都是 6。"},{"start":844.479,"end":871.204,"qIndex":6,"slideKind":"worked","narration":"所以下一步扩展谁？A 算法每次从 open 开表里挑 f 值最小的节点扩展。三个子节点里最小的是 f 等于 4 的节点①，也就是空格上移那一支。避坑总结：第一，空格不计入 h；第二，中心 6 算错位；第三，每个子节点都要写出 g、h、f 三个数值和完整三行盘面；第四，最后一句写明“因开表中 f 值最小（为4），优先扩展节点①”，采分点闭环。"},{"start":871.204,"end":893.392,"qIndex":7,"slideKind":"stem","narration":"第八讲，谓词公式化子句集，送分计算题。给定公式是存在 y，括号里 P y 且 Q y 推出 R y。三小问已经把台阶搭好了：第一问把里面的箭头改写成非和或；第二问用新常量 c 替换 y 并去掉存在量词；第三问按最外层的“且”拆成两个子句并用集合列出来。"},{"start":893.392,"end":910.68,"qIndex":7,"slideKind":"mnemonic","narration":"口诀：箭头先化非与或，存在直接换常量；最外且字切一刀，花括逗号装子句。核心等价公式就一条：A 推出 B，等价于 非A 或 B。所谓“非前或后”——把前件 Q 加个否定号，再和后件 R 用“或”连起来，就是 ¬Q(y)∨R(y)。"},{"start":910.68,"end":941.713,"qIndex":7,"slideKind":"steps","narration":"第二步去存在量词有个小考点：什么时候换常量，什么时候换函数？口诀叫“全称管不着，存在换常量；全程套存在，函数带变量”。本题头顶上只有一个存在量词，没有全称量词管着它，所以直接用全新常量 c 替换 y。注意式子里有两处 y，一个在 P 里，一个在 R 里，两处都要换成 c，得到 P(c) 且 (¬Q(c)∨R(c))。第三步切分：最外层只有一个“且”字连接左右两块，沿它切开，得到两个独立子句。"},{"start":941.713,"end":966.429,"qIndex":7,"slideKind":"worked","narration":"最后特别强调书写规范：子句集是一个集合，必须用花括号包起来，两个子句之间写逗号：{ P(c)，¬Q(c)∨R(c) }。每个子句里面只能是文字的析取，也就是只准出现“非”和“或”，绝对不能再保留外面的“且”字。这道题一分钟就能写完，但每年大把同学丢分在“忘了写花括号”或“子句间保留且字”上，千万别大意。"},{"start":966.429,"end":987.254,"qIndex":8,"slideKind":"stem","narration":"第九讲，遗传算法里的轮盘赌选择、交叉和变异。个体 A 编码 1001，适应度 2；个体 B 编码 0110，适应度 6。第一问算选中概率并判断随机数 0.60 选谁；第二问把 A、B 各保留前三位互换末位得到两个子代，再把“首位为 1 的子代”的首位翻转。"},{"start":987.254,"end":1022.398,"qIndex":8,"slideKind":"mnemonic","narration":"口诀：己除总得概率，按题给区间判；前三留末位换，首位为一就翻转。总适应度是二加六等于八，所以 A 的选中概率是八分之二等于零点二五，B 是八分之六等于零点七五。这道题最坑人的地方在题目给的规则：它写的是“随机数小于 A 的概率时选 A，其余情况选 B”。零点六零不小于零点二五，所以落入“其余情况”，选中的是 B。千万别想当然用别的区间画法写错理由，直接把不等式写清楚：0.60 大于 0.25，故选 B。"},{"start":1022.398,"end":1055.638,"qIndex":8,"slideKind":"steps","narration":"交叉部分画条竖线最直观：A 写成 100 竖线 1，B 写成 011 竖线 0。题目说各自保留前三位并互换末位，那就只交换竖线右边那一位：左边 A 拿走 B 的 0 拼成 1000，右边 B 拿走 A 的 1 拼成 0111。接着看变异条件，注意它带前提——“将首位为 1 开头的子代首位翻转”。两个子代里只有 1000 的首位是 1，翻转后 1 变 0 得到 0000；而 0111 的首位是 0，不满足条件，原样不动，还是 0111。"},{"start":1055.638,"end":1081.448,"qIndex":8,"slideKind":"worked","narration":"避坑总结三点：第一，概率分母用适应度之和 8，别写成除以人数 2。第二，选择理由写明“0.60 大于 0.25，按题设规则选 B”，这样即使阅卷规则细看也无懈可击。第三，变异只作用于符合条件的那一个子代，最后把变异后的两个编码“0000 和 0111”并排写全，漏写一个都算没答完。"},{"start":1081.448,"end":1107.637,"qIndex":9,"slideKind":"stem","narration":"第十讲，变电站冷却系统故障诊断，考可信度方法的证据合成。规则一：油温高于八十五度则冷却系统故障，规则强度零点六；规则二：油位低于下限则故障，强度零点七；规则三：风扇转速正常则故障，强度负零点五。注意第三条是负值，代表反向证据！三个前提本身的可信度分别是零点八、零点九、一点零。"},{"start":1107.637,"end":1129.808,"qIndex":9,"slideKind":"mnemonic","narration":"口诀：单推规则乘前提，同正相加减小积；异号相加除一减最小绝；正数故障中等偏上，反证削弱未推翻。先把两条合成公式在草稿纸上写熟：同正合成是 CF1 加 CF2 减去两者乘积；异号合成是两者相加做分子，除以“一减去两者绝对值的较小者”做分母。"},{"start":1129.808,"end":1188.644,"qIndex":9,"slideKind":"steps","narration":"跟着公式走三步。第一，单条规则结论等于规则强度乘前提可信度：零点六乘零点八得零点四八；零点七乘零点九得零点六三；负零点五乘一点零得负零点五。第二，零点四八和零点六三都是正数，套同正公式：零点四八加零点六三得一点一一，减去零点四八乘零点六三（等于零点三零二四），结果是零点八零七六，约等于零点八一。第三，拿这个结果零点八零七六和负零点五合成，一正一负属于异号！分子是零点八零七六减零点五等于零点三零七六；分母是一减去两者绝对值的较小者，零点八零七六和零点五比，较小的是零点五，一减零点五等于零点五。零点三零七六除以零点五，正好等于零点六一五二，约等于零点六二。"},{"start":1188.644,"end":1220.356,"qIndex":9,"slideKind":"worked","narration":"最后第（3）问的后半句“说明含义”千万不能空着，这是白送的三分。标准表述背下来：最终可信度零点六二大于零，说明冷却系统故障成立的可信度为中等偏上；风扇转速正常这一反向证据把可信度由零点八一压低到了零点六二，起到了削弱作用，但不足以推翻故障结论。避坑提醒：中间值别急着四舍五入成零点八一再往下算；分母取 min 最小绝对值，别写成 max。"},{"start":1220.356,"end":1245.807,"qIndex":10,"slideKind":"stem","narration":"第十一讲，场景应用第一道，电梯故障诊断专家系统。小区电梯能采集四种现象：运行异响、平层误差大、门不能关闭、按钮无响应。三小问：专家系统组成结构，以及知识库、综合数据库、推理机三者分工；多规则同时触发为什么必须冲突消解，写出至少两种策略；针对“运行中有异响”写至少三条产生式规则。"},{"start":1245.807,"end":1279.983,"qIndex":10,"slideKind":"mnemonic","narration":"口诀：知库工存与推理，获取解释加界面；规则事实分两家，匹配顺序推理机；冲突先专一，异响搭子断系统。前两句背六大组成：知识库、综合数据库也叫工作存储器、推理机，再加上知识获取机构、解释机构、人机界面。中间两句背三大件分工：知识库存的是静态诊断规则，质量决定系统水平；综合数据库存的是动态事实和中间推理结果；推理机负责把规则和事实做匹配，决定先启用哪条，并执行推理。"},{"start":1279.983,"end":1346.393,"qIndex":10,"slideKind":"steps","narration":"第二问为什么必须冲突消解？因为一条事实往往同时满足多条规则的前提，形成一堆待执行规则的“冲突集”。如果不定个先后顺序，可能出现结论互相矛盾、这次这么推下次那么推不可复现，甚至规则反复激活造成死循环。常用策略背四个：专一性排序（前提条件写得更具体的那条规则优先）、规则优先级排序（事先给规则定等级）、数据新近性排序（刚进来的事实优先用）、上下文限制或就近原则。第三问写异响规则，诀窍是“异响搭子断系统”：单独一个异响太笼统，要拿异响和其他现象做“且”组合——异响加平层误差大，判曳引系统异常，建议查钢丝绳和曳引轮；异响加门不能关闭，判门机系统卡阻，建议查门锁和门机皮带；异响加按钮无响应，判控制柜或供电异常，建议查接触器和电源。学有余力再补第四条三条件综合故障，建议停机检修。"},{"start":1346.393,"end":1370.517,"qIndex":10,"slideKind":"worked","narration":"这题三个避坑点：第一，六大组成别只写前三个，后三个名词各值一分。第二，写冲突策略把“专一性排序”放第一个，它最经典。第三，产生式规则一律写成“IF … AND … THEN 故障类型 + 检查建议”的完整结构，别只写口语短句。右边这张规则表直接背，考场上换一套规则默下来又快又专业。"},{"start":1370.517,"end":1403.062,"qIndex":11,"slideKind":"stem","narration":"第十二讲收官大题，ID3 决策树与过拟合。八个学生样本：编号一到二出勤高作业已完成结果通过；三到四出勤高作业未完成结果不通过；五到六出勤低作业已完成结果通过；七到八出勤低作业未完成结果不通过。第一问用 ID3 算两个特征的信息增益定根结点；第二画画第一层树；第三问训练集准确率百分之百、测试集只有百分之六十二，指出现象名称、成因和两种改进措施。"},{"start":1403.062,"end":1427.672,"qIndex":11,"slideKind":"mnemonic","narration":"口诀：熵减加权得增益，纯零半一是速记；作业纯度高它当根，出勤增益零出局；训练满分测崩是过拟合，加数剪枝交叉集成。先背熵的速记结论：一个集合两类五五开时熵等于一；如果一个子集里全是同一类、纯净了，熵就是零。信息增益等于划分前的总熵，减去划分后各分支按样本比例加权的条件熵。"},{"start":1427.672,"end":1500.934,"qIndex":11,"slideKind":"steps","narration":"咱们算起来。八个样本四个通过四个不通过，总熵 H(S) 等于一。先看按出勤率分：高组四个人，编号一到二通过、三到四不通过，正好是二通二不通，熵是一；低组五到六通过、七到八不通过，也是二通二不通，熵也是一。加权条件熵就是八分之四乘一加上八分之四乘一，等于一。增益等于一减一等于零！再看作业：已完成组四个人全通过，纯集熵为零；未完成组四个人全不通过，也是纯集熵为零。加权条件熵是零，增益等于一减零等于一。一比零大，根结点选“作业完成情况”。画第一层树：根是作业完成情况，拉两条分支——已完成通向叶结点“通过”，未完成通向叶结点“不通过”。两个分支都纯了，树直接停止生长。至于过拟合，训练满分、测试才六十二分就是典型过拟合：模型把训练数据的偶然细节背下来了。成因写样本只有八条太少、作业恰好和结果一一对应造成绝对规则、特征只有两个太单一。改进措施写两三条：扩大样本并补充特征、剪枝限制树深、交叉验证选参或集成学习降方差。"},{"start":1500.934,"end":1529.795,"qIndex":11,"slideKind":"worked","narration":"最后三个易错点：第一，算条件熵要体现权重四分之四，虽然本题都是零点五不影响结果，但过程写全才规范。第二，树画到纯净叶结点就停，别继续往下长出子树。第三，措施题目说“任答两种”，你写三到四种最保险，按“样本、特征、剪枝、验证”四个角度挑着写，绝对不踩空。到这里十二道重点题全部讲完，把口诀连起来再过一遍上考场！"},{"start":1529.795,"end":1570.707,"qIndex":99,"slideKind":"outro","narration":"十二道重点题到这里就全部讲完了。最后帮你收个口：案例分析题靠框架得分，伦理题抓三方责任，学派题抓知识来源，过河题抓状态与算子，向善题抓四层落地。计算题靠规范步骤得分，A 算法数清错位，子句集写花括号逗号，遗传算法看清题目不等式，可信度先判正负号再套公式，最后别忘写含义。应用题里专家系统写全六大件、异响配子系统，ID3 记住纯零半一、过拟合加数据加剪枝。网页下面还有一页速记表和自测模式，今晚再过一遍口诀，明天上考场稳扎稳打，祝你旗开得胜！"}],"overviewStart":5.167,"outroStart":1529.795,"totalDur":1570.707,"totalMin":"26.2"};
+</script>
+<script>
+(function() {
+  const G = window.AI_GUIDE;
+  const video = document.getElementById('video');
+  const params = new URLSearchParams(location.search);
+  const isEmbed = params.get('embed') === '1';
+  if (isEmbed) document.body.classList.add('embed-mode');
+  if (params.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+
+  const state = { cat: 'all', mode: 'full', kw: '', revealed: new Set(), allRevealed: false };
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt = s => { const t = Math.max(0, Math.floor(s)); return String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'); };
+
+  function seekTo(t, autoplay) {
+    const run = () => { try { video.currentTime = t + 0.05; } catch(e){} if (autoplay) video.play().catch(function(){}); };
+    if (video.readyState >= 1) run(); else { video.addEventListener('loadedmetadata', run, { once: true }); video.load(); }
+    if (window.innerWidth < 1080 && !isEmbed) video.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const chapList = document.getElementById('chapList');
+  const extraChaps = [
+    { index: 0, shortTitle: '导览与课程介绍', start: 0, kind: 'intro', qIndex: -2 },
+    ...G.chapters.filter(c => c.kind === 'question'),
+    { index: 99, shortTitle: '口诀总复盘（考前5分钟）', start: G.outroStart, kind: 'outro', qIndex: 99 }
+  ];
+  const skLabel = { stem: '读题考点', mnemonic: '背诵口诀', steps: '解题思路', worked: '规范作答' };
+
+  chapList.innerHTML = extraChaps.map(function(c) {
+    const q = (c.qIndex >= 0 && c.qIndex < 12) ? G.questions[c.qIndex] : null;
+    const subs = q ? Object.keys(skLabel).map(function(k) {
+      return '<button class="sub-chip" data-seek="' + q.stepsTime[k].start + '">' + skLabel[k] + '</button>';
+    }).join('') : '';
+    const num = (c.qIndex >= 0 && c.qIndex < 12) ? String(c.qIndex+1).padStart(2,'0') : (c.kind==='intro' ? '序' : '末');
+    return '<div class="chap-row" data-chap-q="' + c.qIndex + '">' +
+      '<button class="chap-main" data-seek="' + c.start + '">' +
+      '<span class="chap-num">' + num + '</span>' +
+      '<span class="chap-title">' + esc(c.shortTitle || c.title) + '</span>' +
+      '<span class="chap-time">' + fmt(c.start) + '</span></button>' +
+      (subs ? '<div class="chap-subs">' + subs + '</div>' : '') + '</div>';
+  }).join('');
+
+  document.getElementById('embedChips').innerHTML = extraChaps.map(function(c) {
+    return '<button class="embed-chip" data-seek="' + c.start + '" data-chip-q="' + c.qIndex + '">' + esc(c.shortTitle) + '</button>';
+  }).join('');
+
+  document.addEventListener('click', function(e) {
+    const sEl = e.target.closest('[data-seek]');
+    if (sEl) { seekTo(parseFloat(sEl.dataset.seek), true); return; }
+    const playEl = e.target.closest('[data-play-q]');
+    if (playEl) { const qi = +playEl.dataset.playQ; seekTo(G.questions[qi].startTime, true); return; }
+    const revEl = e.target.closest('[data-reveal]');
+    if (revEl) {
+      const qi = +revEl.dataset.reveal;
+      if (state.revealed.has(qi)) state.revealed.delete(qi); else state.revealed.add(qi);
+      applyReveal(); return;
+    }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) {
+      const txt = document.getElementById(cp.dataset.copy).textContent;
+      const done = function() { const old = cp.textContent; cp.textContent = '已复制到剪贴板！'; setTimeout(function(){ cp.textContent = old; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function() { prompt('请手动复制：', txt); });
+      else prompt('请手动复制：', txt);
+    }
+  });
+
+  function renderCards() {
+    const kw = state.kw.trim().toLowerCase();
+    const list = G.questions.map(function(q, qi) { return { q: q, qi: qi }; }).filter(function(x) {
+      const q = x.q;
+      if (state.cat !== 'all' && q.group !== state.cat) return false;
+      if (kw && (q.title + q.mnemonic + q.coreOne + q.stem + q.mnemonicSub).toLowerCase().indexOf(kw) < 0) return false;
+      return true;
+    });
+
+    document.getElementById('cardsRoot').innerHTML = list.length ? list.map(function(item) {
+      const q = item.q, qi = item.qi;
+      const jumps = [['stem','① 读题考点'],['mnemonic','② 背诵口诀'],['steps','③ 解题步骤'],['worked','④ 规范作答']].map(function(pair) {
+        return '<button class="jpill" data-seek="' + q.stepsTime[pair[0]].start + '">' + pair[1] + ' (' + fmt(q.stepsTime[pair[0]].start) + ')</button>';
+      }).join('');
+
+      let workedHtml = '';
+      if (q.table) {
+        workedHtml = '<div class="table-wrap"><table><thead><tr>' + q.table.headers.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          q.table.rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+      } else if (q.boxes) {
+        workedHtml = q.boxes.map(function(b) {
+          return '<div class="mm-card" style="margin-bottom:8px"><div class="mm-label">' + esc(b.t) + '</div>' + b.lines.map(function(l){ return '<div>' + esc(l) + '</div>'; }).join('') + '</div>';
+        }).join('');
+      }
+
+      return '<article class="qcard" id="q-' + q.id + '" data-qi="' + qi + '">' +
+        '<div class="qcard-head"><div>' +
+        '<span class="badge ' + q.group + '">' + esc(q.category.replace('题','')) + ' ' + esc(q.no) + '</span><span class="badge key">★ 重点</span>' +
+        '<h2>' + String(qi+1).padStart(2,'0') + ' · ' + esc(q.title) + '</h2></div>' +
+        '<div class="q-actions"><button class="btn btn-primary" data-play-q="' + qi + '">▶ 播放本题 (' + fmt(q.startTime) + ')</button></div></div>' +
+        '<div class="qcard-body">' +
+        '<div class="jump-pills">' + jumps + '</div>' +
+        '<div class="mn-box"><div class="mn-title">背诵口诀 · 一句话记住全题框架</div>' +
+          '<div class="maskable"><div class="mn-text">' + esc(q.mnemonic) + '</div><div class="mn-sub">' + esc(q.mnemonicSub) + '</div></div>' +
+          '<div class="selftest-hint">口诀已遮住——先在脑中默背一遍，再点击下方按钮核对。</div>' +
+          '<button class="btn reveal-toggle" data-reveal="' + qi + '" style="margin-top:8px">显示口诀与答案核对</button>' +
+        '</div>' +
+
+        '<div class="hide-in-mn"><details class="fold"' + (state.mode === 'selftest' ? '' : ' open') + '><summary>题目材料与设问（点击展开 / 收起）</summary><div class="fold-body">' + esc(q.stem) + '</div></details></div>' +
+
+        '<div class="maskable">' +
+          '<div class="sec-title">口诀拆解（每一句对应哪些采分点）</div>' +
+          '<div class="mm-grid">' + q.memoryMap.map(function(m) { return '<div class="mm-card"><div class="mm-label">' + esc(m.label) + '</div><div>' + esc(m.text) + '</div></div>'; }).join('') + '</div>' +
+          '<div class="hide-in-mn"><div class="sec-title">解题思路 · 四步拿分法</div><div class="step-list">' +
+            q.solveSteps.map(function(s) { return '<div class="step-row"><b>' + esc(s.t) + '</b><div>' + esc(s.d) + '</div></div>'; }).join('') +
+          '</div></div>' +
+          '<div class="sec-title">' + esc(q.workedTitle) + '</div>' + workedHtml +
+          '<div class="ans-box"><b style="color:var(--green);font-size:13.5px">高分作答清单（对照题库参考答案浓缩）</b><ul>' +
+            q.answerOutline.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>' +
+
+        '<div class="hide-in-mn maskable"><details class="fold answer-fold"><summary>查看题库完整标准参考答案（与题库原文一致）</summary><div class="fold-body">' + esc(q.answer) + '</div></details></div>' +
+
+        '<div class="pit-box maskable" style="margin-top:12px"><b>避坑提醒（阅卷最易扣的 3 处）</b><ul>' +
+          q.pitfalls.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>' +
+        '</div></article>';
+    }).join('') : '<div class="qcard" style="padding:32px;text-align:center;color:var(--muted)">没有匹配的题目，换个关键词或切换分类试试。</div>';
+    applyReveal();
+  }
+
+  function applyReveal() {
+    document.querySelectorAll('.qcard').forEach(function(card) {
+      const qi = +card.dataset.qi;
+      const stMode = state.mode === 'selftest';
+      const rev = !stMode || state.revealed.has(qi);
+      card.classList.toggle('revealed', rev && stMode);
+      card.querySelectorAll('.reveal-toggle').forEach(function(btn) {
+        btn.textContent = rev ? '已核对，重新遮住自测' : '显示口诀与答案核对';
+      });
+      card.querySelector('.mn-box .selftest-hint').style.display = (stMode && !rev) ? 'block' : 'none';
+      card.querySelector('.mn-box .mn-title').textContent = stMode ? (rev ? '背诵口诀 · 核对正确后继续' : '背诵口诀 · 先自己默背一遍') : '背诵口诀 · 一句话记住全题框架';
+      const mb = card.querySelector('.mn-box .maskable');
+      mb.style.display = rev ? '' : 'none';
+      card.querySelectorAll('.qcard-body > .maskable').forEach(function(el) {
+        el.style.display = rev ? '' : 'none';
+      });
+    });
+  }
+
+  document.body.classList.add('mode-' + state.mode);
+  renderCards();
+
+  document.getElementById('filterTabs').addEventListener('click', function(e) {
+    const b = e.target.closest('.tab'); if (!b) return;
+    document.querySelectorAll('#filterTabs .tab').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active'); state.cat = b.dataset.cat; renderCards();
+  });
+  document.getElementById('modeGroup').addEventListener('click', function(e) {
+    const b = e.target.closest('.mode-btn'); if (!b) return;
+    document.querySelectorAll('#modeGroup .mode-btn').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active'); state.mode = b.dataset.mode;
+    document.body.classList.remove('mode-full', 'mode-mnemonic', 'mode-selftest');
+    document.body.classList.add('mode-' + state.mode);
+    document.getElementById('revealAllBtn').style.display = state.mode === 'selftest' ? 'inline-flex' : 'none';
+    if (state.mode !== 'selftest') { state.revealed.clear(); state.allRevealed = false; }
+    renderCards();
+  });
+  document.getElementById('revealAllBtn').addEventListener('click', function() {
+    state.allRevealed = !state.allRevealed;
+    state.revealed = state.allRevealed ? new Set(G.questions.map(function(_, i){ return i; })) : new Set();
+    this.textContent = state.allRevealed ? '全部遮住' : '全部揭示';
+    applyReveal();
+  });
+  document.getElementById('searchInput').addEventListener('input', function(e) { state.kw = e.target.value; renderCards(); });
+
+  document.getElementById('themeBtn').addEventListener('click', function() {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  document.getElementById('printBtn').addEventListener('click', function() { window.print(); });
+  document.getElementById('wideBtn').addEventListener('click', function() {
+    const layout = document.querySelector('.layout');
+    const wide = layout.dataset.wide === '1';
+    layout.dataset.wide = wide ? '0' : '1';
+    layout.style.gridTemplateColumns = wide ? '' : 'minmax(0, 7fr) minmax(0, 5fr)';
+    document.querySelector('.player-col').style.position = wide ? '' : 'static';
+    document.querySelector('.player-col').style.maxHeight = wide ? '' : 'none';
+  });
+
+  let lastSegIdx = -1, lastQi = -999;
+  video.addEventListener('timeupdate', function() {
+    const t = video.currentTime;
+    document.getElementById('curTime').textContent = fmt(t);
+    let si = G.segments.findIndex(function(s) { return t >= s.start && t < s.end; });
+    if (t >= G.totalDur - 0.3) si = G.segments.length - 1;
+    const seg = si >= 0 ? G.segments[si] : null;
+    if (si !== lastSegIdx) {
+      lastSegIdx = si;
+      const tag = document.getElementById('liveTag'), txt = document.getElementById('liveText');
+      if (seg) {
+        const kindName = { overview: '导览总览', outro: '口诀总复盘', stem: '① 读题与考点', mnemonic: '② 背诵口诀', steps: '③ 解题思路', worked: '④ 规范作答' }[seg.slideKind];
+        tag.textContent = (seg.qIndex >= 0 && seg.qIndex < 12 ? '正在讲解：' + G.questions[seg.qIndex].title + ' · ' : '') + kindName;
+        txt.textContent = seg.narration;
+      } else {
+        tag.textContent = '正在播放：AI 主题片头';
+        txt.textContent = '片头结束后进入 12 道重点题逐题精讲。可直接点击任意题目或四步小标签跳转。';
+      }
+    }
+    const qi = seg ? seg.qIndex : (t < G.overviewStart ? -1 : 99);
+    if (qi !== lastQi) {
+      lastQi = qi;
+      const chapBox = document.getElementById('chapBox');
+      document.querySelectorAll('.chap-row').forEach(function(r) {
+        const active = +r.dataset.chapQ === qi;
+        r.classList.toggle('active', active);
+        if (active && chapBox) {
+          // Adjust only the chapter box scroll position; never move the video above it
+          const itemTop = r.offsetTop, itemBottom = itemTop + r.offsetHeight;
+          const viewTop = chapBox.scrollTop, viewBottom = viewTop + chapBox.clientHeight;
+          if (itemTop < viewTop + 8) chapBox.scrollTop = Math.max(0, itemTop - 8);
+          else if (itemBottom > viewBottom - 8) chapBox.scrollTop = itemBottom - chapBox.clientHeight + 8;
+        }
+      });
+      document.querySelectorAll('.embed-chip').forEach(function(c) { c.classList.toggle('active', +c.dataset.chipQ === qi); });
+      document.querySelectorAll('.qcard').forEach(function(c) { c.classList.toggle('playing', +c.dataset.qi === qi); });
+    }
+  });
+
+  if (location.hash.indexOf('#q=') === 0) {
+    const id = location.hash.slice(3);
+    const q = G.questions.find(function(x) { return x.id === id; });
+    if (q) setTimeout(function() { seekTo(q.startTime, true); }, 400);
+  }
+})();
+</script>
+</body>
+</html>
