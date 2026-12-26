@@ -17,7 +17,7 @@
     "appId": "com.beanti.tiku",
     "productName": "背题助手",
     "directories": {
-      "output": "release-1.1.1"
+      "output": "release-1.1.3"
     },
     "files": [
       "main.js",

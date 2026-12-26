@@ -55,6 +55,8 @@ function main() {
   const pkg = JSON.parse(fs.readFileSync(PKG_JSON, 'utf8'));
   pkg.version = version;
   if (pkg.build) {
+    pkg.build.directories = pkg.build.directories || {};
+    pkg.build.directories.output = `release-${version}`;
     pkg.build.nsis = pkg.build.nsis || {};
     pkg.build.portable = pkg.build.portable || {};
     pkg.build.nsis.artifactName = '背题助手-Windows安装版-v${version}.exe';
