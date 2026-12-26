@@ -75,22 +75,27 @@ python -m http.server 8000
 - **检查更新（仅 EXE / APK 离线客户端显示，GitHub Pages 网页版不显示）**：左侧栏底部有版本卡片与「检查更新」按钮；客户端每天首次启动 2 秒后也会静默查询一次 `https://api.github.com/repos/Rewmington/EndTerm202612/releases/latest`。发现比当前版本更新的 tag 时侧栏按钮变为琥珀色「新版本 vx.y.z」并自动弹出提示（可「跳过此版本」不再提醒）。Windows 弹窗提供安装版/便携版直链下载并提示覆盖安装方式；安卓跳系统浏览器下载 APK（正式签名一致可直接覆盖安装）。安卓的 GitHub 请求由 Java 原生层 `HttpURLConnection` 发起并回调 JS（绕开 WebView `file://` 跨域限制），桌面端由 Electron 主进程 `net.fetch` + IPC 发起。
 - 安卓 App 题库离线可用、无需打开网站；只有 WebDAV 同步或手动/每日「检查更新」时才访问网络。手机返回键依次关闭弹窗/侧栏/字号面板并返回首页，在首页连按两次退出。
 
-### 题库更新后重新打包
+### 版本号与重新打包（本地或 GitHub Actions）
+
+统一版本脚本 `scripts/set-version.js`：传入 `vX.Y.Z`（或 `X.Y.Z`），一次性同步修改 `desktop-app/package.json`、`package-lock.json`、`android-app/app/build.gradle`（`versionName` 与 `versionCode = 主*10000 + 次*100 + 修订`），并固定安装包文件名中的版本号宏。
 
 ```bash
-# 重新生成安卓 APK（自动同步最新 index.html、assets/、data/）
+# 1. 修改版本号（例如 v1.1.4；不带参数运行则只查看当前版本）
+node scripts/set-version.js v1.1.4
+
+# 2a. 本地生成安卓正式签名 APK（自动同步最新网页资源，按 versionName 命名并复制到仓库根目录）
 python android-app/build_release.py
 
-# 重新生成 Windows 安装版与便携版
+# 2b. 本地生成 Windows 安装版与便携版（同样复制到仓库根目录）
 cd desktop-app
 npm run build
 ```
 
 也可以用 GitHub Actions 在云端打包（工作流：`.github/workflows/build-apps.yml`）：
 
-- **手动触发**：仓库 **Actions → Build Offline Apps (Windows & Android) → Run workflow**。可选填 `release_tag`（如 `v1.1.2`）：填了会在构建成功后自动创建（或更新同名）GitHub Release 并附上安装包；留空则只在本次 Action 运行页底部提供 Artifacts 下载（保留 14 天）。
-- **标签自动触发**：推送 `v*` 开头的标签（如 `git tag v1.1.2 && git push origin v1.1.2`）会自动构建并发布 Release。
-- **版本号自动对齐标签**：填了 `release_tag`（或推 `v*` 标签）构建时，工作流会自动把 EXE 的 `package.json` version 与 APK 的 `versionName` 改为标签去 `v` 后的版本号，APK `versionCode` 按 `主*10000 + 次*100 + 修订` 生成，安装包文件名也对应同一版本号，保证客户端「检查更新」比对准确。
+- **手动触发**：仓库 **Actions → Build Offline Apps (Windows & Android) → Run workflow**。可选填 `release_tag`（如 `v1.1.4`）：填了会在构建成功后自动创建（或更新同名）GitHub Release 并附上安装包；留空则只在本次 Action 运行页底部提供 Artifacts 下载（保留 14 天）。
+- **标签自动触发**：推送 `v*` 开头的标签（如 `git tag v1.1.4 && git push origin v1.1.4`）会自动构建并发布 Release。
+- **版本号自动对齐标签**：填了 `release_tag`（或推 `v*` 标签）构建时，工作流在打包前会自动调用 `node scripts/set-version.js "$TAG_NAME"` 统一改写 EXE 与 APK 的版本号，安装包文件名也对应同一版本号，保证客户端「检查更新」比对准确。
 - **Release 附件命名**（GitHub Release 会把中文文件名替换为点号，故统一用 ASCII 名）：`beanti-windows-setup-vX.Y.Z.exe`（安装版）、`beanti-windows-portable-vX.Y.Z.exe`（便携版）、`beanti-android-vX.Y.Z.apk`（正式签名版），另附 `SHA256SUMS-*.txt`。
 - **安卓签名 Secrets**：工作流已配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（对应本地 `release-keystore.jks` 与 `keystore.properties`），云端打出的 APK 与本地正式版签名一致，可直接覆盖安装升级。证书与口令本身不提交进仓库。
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,9 +13,15 @@ from pathlib import Path
 
 ANDROID_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = ANDROID_DIR.parent
-APK_NAME = "背题助手-v1.1.2.apk"
 BUILT_APK = ANDROID_DIR / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
-DEST_APK = PROJECT_ROOT / APK_NAME
+
+
+def apk_name() -> str:
+    gradle = (ANDROID_DIR / "app" / "build.gradle").read_text(encoding="utf-8")
+    m = re.search(r"versionName\s+'([^']+)'", gradle)
+    if not m:
+        raise SystemExit("未在 app/build.gradle 中找到 versionName")
+    return f"背题助手-v{m.group(1)}.apk"
 
 
 def find_sdk() -> Path:
@@ -74,6 +81,7 @@ def main() -> None:
     if apksigner:
         run([str(apksigner), "verify", "--verbose", str(BUILT_APK)])
 
+    DEST_APK = PROJECT_ROOT / apk_name()
     shutil.copy2(BUILT_APK, DEST_APK)
     digest = hashlib.sha256(DEST_APK.read_bytes()).hexdigest()
     print(f"\nAPK 已生成：{DEST_APK}")
