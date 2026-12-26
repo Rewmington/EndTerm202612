@@ -71,7 +71,61 @@ function normalizeServer(raw) {
   return u.toString();
 }
 
+async function fetchLatestReleaseInfo() {
+  const apiUrl = 'https://api.github.com/repos/Rewmington/EndTerm202612/releases/latest';
+  try {
+    const response = await net.fetch(apiUrl, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'Beanti-Desktop-Updater'
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 403 || response.status === 429) {
+      return { ok: false, error: 'GitHub 接口访问过于频繁，请稍后再试，或直接打开发布页查看' };
+    }
+    if (!response.ok) {
+      return { ok: false, error: '获取最新版本失败（HTTP ' + response.status + '），请稍后重试' };
+    }
+    const data = await response.json();
+    if (!data || !data.tag_name) return { ok: false, error: '暂未找到正式发布的版本信息' };
+    const assets = Array.isArray(data.assets) ? data.assets.map((a) => ({
+      name: String(a.name || ''),
+      size: Number(a.size || 0),
+      url: String(a.browser_download_url || '')
+    })).filter((a) => a.url) : [];
+    return {
+      ok: true,
+      tagName: String(data.tag_name),
+      htmlUrl: String(data.html_url || 'https://github.com/Rewmington/EndTerm202612/releases/latest'),
+      publishedAt: String(data.published_at || ''),
+      body: String(data.body || ''),
+      assets
+    };
+  } catch (err) {
+    const msg = err && err.name === 'TimeoutError'
+      ? '检查更新超时，请检查网络连接后重试'
+      : '网络请求失败：' + (err && err.message ? err.message : String(err));
+    return { ok: false, error: msg };
+  }
+}
+
 function registerIpc() {
+  ipcMain.handle('app:getInfo', () => ({
+    version: app.getVersion(),
+    isPackaged: app.isPackaged,
+    isPortable: !!process.env.PORTABLE_EXECUTABLE_FILE
+  }));
+
+  ipcMain.handle('update:checkLatest', () => fetchLatestReleaseInfo());
+
+  ipcMain.handle('app:openExternal', async (_event, rawUrl) => {
+    const url = String(rawUrl || '');
+    if (!/^https:\/\//i.test(url)) throw new Error('仅允许打开 https 链接');
+    await shell.openExternal(url);
+    return { ok: true };
+  });
+
   ipcMain.handle('sync:getCredentialMeta', () => {
     const creds = readCredentials();
     let hasPassword = false;

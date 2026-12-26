@@ -44,13 +44,13 @@ python -m http.server 8000
 
 浏览器打开 `http://localhost:8000`。
 
-## 电脑与安卓客户端（电脑 v1.1.1 / 安卓 v1.1.2，支持坚果云 WebDAV 同步）
+## 电脑与安卓客户端（电脑 / 安卓 v1.1.3，支持坚果云 WebDAV 同步与检查更新）
 
 ### 安装包
 
-- **Windows 安装版**：`背题助手-Windows安装版-v1.1.1.exe`（约 95.7 MB，64 位 Windows，默认装到当前用户目录，创建桌面与开始菜单快捷方式）。
-- **Windows 便携版**：`背题助手-Windows便携版-v1.1.1.exe`（约 88.1 MB，单文件双击即用，无需安装）。安装版与便携版共用 `%APPDATA%\BeantiTiku` 下的本地数据。
-- **安卓 App**：`背题助手-v1.1.2.apk`（versionCode 3，约 784 KB，Android 8.0 及以上手机/平板，可直接覆盖 v1.0.0 / v1.1.0 安装）。
+- **Windows 安装版**：`背题助手-Windows安装版-v1.1.3.exe`（64 位 Windows，默认装到当前用户目录，创建桌面与开始菜单快捷方式）。
+- **Windows 便携版**：`背题助手-Windows便携版-v1.1.3.exe`（单文件双击即用，无需安装）。安装版与便携版共用 `%APPDATA%\BeantiTiku` 下的本地数据。
+- **安卓 App**：`beanti-android-v1.1.3.apk`（versionCode 10103，Android 8.0 及以上手机/平板，可直接覆盖安装）。
 - Windows 客户端未购买商业代码签名证书，首次运行若出现 SmartScreen 提示，点「更多信息 → 仍要运行」即可。
 - 安卓 APK 若在微信里被改成 `.apk.1`，请用文件管理器重命名为 `.apk` 再安装；系统拦截时按提示允许本次来源安装。
 
@@ -72,7 +72,8 @@ python -m http.server 8000
 ### 安装与升级注意
 
 - 安卓后续安装更新包需沿用本机签名证书与口令配置（`android-app/release-keystore.jks` 和 `android-app/keystore.properties`，均已被 `.gitignore` 忽略，请一起备份）。覆盖安装通常保留学习记录；卸载 App 会清除记录，建议升级前先导出一次完整备份。
-- 安卓 App 题库离线可用、无需打开网站；只有 WebDAV 同步时才访问网络。手机返回键依次关闭弹窗/侧栏/字号面板并返回首页，在首页连按两次退出。
+- **检查更新（仅 EXE / APK 离线客户端显示，GitHub Pages 网页版不显示）**：左侧栏底部有版本卡片与「检查更新」按钮；客户端每天首次启动 2 秒后也会静默查询一次 `https://api.github.com/repos/Rewmington/EndTerm202612/releases/latest`。发现比当前版本更新的 tag 时侧栏按钮变为琥珀色「新版本 vx.y.z」并自动弹出提示（可「跳过此版本」不再提醒）。Windows 弹窗提供安装版/便携版直链下载并提示覆盖安装方式；安卓跳系统浏览器下载 APK（正式签名一致可直接覆盖安装）。安卓的 GitHub 请求由 Java 原生层 `HttpURLConnection` 发起并回调 JS（绕开 WebView `file://` 跨域限制），桌面端由 Electron 主进程 `net.fetch` + IPC 发起。
+- 安卓 App 题库离线可用、无需打开网站；只有 WebDAV 同步或手动/每日「检查更新」时才访问网络。手机返回键依次关闭弹窗/侧栏/字号面板并返回首页，在首页连按两次退出。
 
 ### 题库更新后重新打包
 
@@ -89,7 +90,8 @@ npm run build
 
 - **手动触发**：仓库 **Actions → Build Offline Apps (Windows & Android) → Run workflow**。可选填 `release_tag`（如 `v1.1.2`）：填了会在构建成功后自动创建（或更新同名）GitHub Release 并附上安装包；留空则只在本次 Action 运行页底部提供 Artifacts 下载（保留 14 天）。
 - **标签自动触发**：推送 `v*` 开头的标签（如 `git tag v1.1.2 && git push origin v1.1.2`）会自动构建并发布 Release。
-- **Release 附件命名**（GitHub Release 会把中文文件名替换为点号，故统一用 ASCII 名）：`beanti-windows-setup-vX.exe`（安装版）、`beanti-windows-portable-vX.exe`（便携版）、`beanti-android-vX.apk`（正式签名版），另附 `SHA256SUMS-*.txt`。
+- **版本号自动对齐标签**：填了 `release_tag`（或推 `v*` 标签）构建时，工作流会自动把 EXE 的 `package.json` version 与 APK 的 `versionName` 改为标签去 `v` 后的版本号，APK `versionCode` 按 `主*10000 + 次*100 + 修订` 生成，安装包文件名也对应同一版本号，保证客户端「检查更新」比对准确。
+- **Release 附件命名**（GitHub Release 会把中文文件名替换为点号，故统一用 ASCII 名）：`beanti-windows-setup-vX.Y.Z.exe`（安装版）、`beanti-windows-portable-vX.Y.Z.exe`（便携版）、`beanti-android-vX.Y.Z.apk`（正式签名版），另附 `SHA256SUMS-*.txt`。
 - **安卓签名 Secrets**：工作流已配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（对应本地 `release-keystore.jks` 与 `keystore.properties`），云端打出的 APK 与本地正式版签名一致，可直接覆盖安装升级。证书与口令本身不提交进仓库。
 
 ## 部署到 GitHub Pages

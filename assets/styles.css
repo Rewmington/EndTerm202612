@@ -143,6 +143,18 @@ a { color: var(--primary); text-decoration: none; }
   background: var(--surface-2); font-size: calc(11.5px * var(--fs)); color: var(--muted); line-height: 1.6;
 }
 .sidebar-foot b { color: var(--text-2); }
+.update-box { margin: 16px 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+.update-box-top { display: flex; align-items: center; justify-content: space-between; font-size: calc(11.5px * var(--fs)); color: var(--muted); margin-bottom: 8px; }
+.update-box-top b { color: var(--text-2); font-weight: 600; }
+.update-btn { width: 100%; }
+.update-banner { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 14px; font-size: calc(13.5px * var(--fs)); line-height: 1.6; color: var(--text); }
+.update-banner.new { background: var(--amber-soft); border-color: var(--amber-border); }
+.update-kv { display: flex; gap: 12px; margin-bottom: 12px; font-size: calc(13px * var(--fs)); }
+.update-kv > div { flex: 1; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.update-kv span { display: block; color: var(--muted); font-size: calc(11.5px * var(--fs)); margin-bottom: 4px; }
+.update-kv b { font-size: calc(15px * var(--fs)); color: var(--text); }
+.update-notes { max-height: 180px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); white-space: pre-wrap; word-break: break-word; font-size: calc(12px * var(--fs)); color: var(--text-2); line-height: 1.65; margin: 6px 0 12px; }
+.update-tip { font-size: calc(12px * var(--fs)); color: var(--muted); line-height: 1.65; margin: 6px 0 0; }
 
 .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
@@ -643,7 +655,7 @@ button.option.wrong .opt-mark { color: var(--danger); }
 .close-btn:hover { color: var(--text); }
 .close-btn svg { width: 16px; height: 16px; }
 .modal-body { padding: 18px 20px; font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
-.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px; }
+.modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px; }
 
 /* ---------- exam schedule popup ---------- */
 .exam-fab {

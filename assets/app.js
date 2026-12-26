@@ -429,6 +429,7 @@
           state.view === 'key' && (state.keyCol || 'culture') === k,
           'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item')).join('')}
       </div>
+      <div id="sidebarUpdateBox">${appUpdater ? appUpdater.cardHtml() : ''}</div>
       <div class="sidebar-foot">
         <b>小提示</b><br>点击题卡上的「答案」可单独显隐；标记错题后可在错题本集中复习。数据只保存在本机浏览器。
       </div>`;
@@ -438,6 +439,212 @@
       <span class="ico">${svg(icon)}</span><span class="txt">${esc(label)}</span>
       ${badge !== '' && badge !== 0 ? `<span class="nav-count">${badge}</span>` : ''}</button>`;
   }
+
+  /* ---------- app update checker（仅离线 EXE / APK 启用，网页版不显示） ---------- */
+  const appUpdater = (() => {
+    const isDesktop = !!(window.desktopSync && typeof window.desktopSync.checkLatestRelease === 'function');
+    const isAndroid = !isDesktop && !!(window.AndroidApp && typeof window.AndroidApp.checkLatestRelease === 'function');
+    if (!isDesktop && !isAndroid) return null;
+    const RELEASES_PAGE = 'https://github.com/Rewmington/EndTerm202612/releases/latest';
+    const u = {
+      kind: isDesktop ? 'desktop' : 'android',
+      currentVersion: '',
+      isPortable: false,
+      checking: false,
+      latest: load('updateLatestCache', null),
+      lastCheck: Number(load('updateLastCheck', 0)) || 0,
+      error: ''
+    };
+
+    function parseVer(s) {
+      const m = String(s || '').replace(/^v/i, '').match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+      if (!m) return [0, 0, 0];
+      return [Number(m[1]), Number(m[2] || 0), Number(m[3] || 0)];
+    }
+    function compareVer(a, b) {
+      const pa = parseVer(a), pb = parseVer(b);
+      for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+      return 0;
+    }
+    function hasNew() {
+      return !!(u.currentVersion && u.latest && u.latest.tagName && compareVer(u.latest.tagName, u.currentVersion) > 0);
+    }
+    function ignoredTag() { return String(load('updateIgnoreTag', '') || ''); }
+    function refreshCard() {
+      const box = document.getElementById('sidebarUpdateBox');
+      if (box) box.innerHTML = cardHtml();
+    }
+    function cardHtml() {
+      const verLabel = u.currentVersion ? 'v' + esc(u.currentVersion) : '读取中…';
+      const btn = hasNew()
+        ? `<button class="btn btn-sm btn-amber update-btn" data-act="check-update" title="发现新版本 ${esc(u.latest.tagName)}">${svg('alert')} 新版本 ${esc(u.latest.tagName)}</button>`
+        : `<button class="btn btn-sm update-btn" data-act="check-update" ${u.checking ? 'disabled' : ''}>${svg('refresh')} ${u.checking ? '正在检查…' : '检查更新'}</button>`;
+      return `<div class="update-box"><div class="update-box-top"><span>应用版本</span><b>${verLabel}</b></div>${btn}</div>`;
+    }
+    function findAsset(kind) {
+      const list = (u.latest && Array.isArray(u.latest.assets)) ? u.latest.assets : [];
+      const pick = (re) => { const a = list.find((x) => re.test(x.name || '')); return a ? a.url : ''; };
+      if (kind === 'apk') return pick(/^beanti-android-.*\.apk$/i) || pick(/\.apk$/i);
+      if (kind === 'portable') return pick(/^beanti-windows-portable-.*\.exe$/i) || pick(/portable.*\.exe$|便携.*\.exe$/i);
+      return pick(/^beanti-windows-setup-.*\.exe$/i) || pick(/setup.*\.exe$|安装.*\.exe$/i);
+    }
+    function openUrl(url) {
+      const target = url || (u.latest && u.latest.htmlUrl) || RELEASES_PAGE;
+      if (u.kind === 'desktop') {
+        Promise.resolve(window.desktopSync.openExternal(target)).catch(() => window.open(target, '_blank', 'noopener'));
+      } else {
+        try { window.AndroidApp.openExternal(target); }
+        catch (e) { location.href = target; }
+      }
+    }
+    function callNativeCheck() {
+      if (u.kind === 'desktop') return Promise.resolve(window.desktopSync.checkLatestRelease());
+      return new Promise((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => { if (!settled) { settled = true; resolve({ ok: false, error: '检查更新超时，请稍后重试' }); } }, 20000);
+        window.__beantiUpdateCallback = (raw) => {
+          if (settled) return;
+          settled = true; clearTimeout(timer);
+          try { resolve(typeof raw === 'string' ? JSON.parse(raw) : raw); }
+          catch (e) { resolve({ ok: false, error: '解析更新信息失败' }); }
+        };
+        try { window.AndroidApp.checkLatestRelease(); }
+        catch (e) { clearTimeout(timer); settled = true; resolve({ ok: false, error: '无法调用系统网络模块：' + e.message }); }
+      });
+    }
+    function runCheck(manual) {
+      if (u.checking) return Promise.resolve(null);
+      u.checking = true; u.error = '';
+      refreshCard(); renderModalBody();
+      return callNativeCheck().then((res) => {
+        u.checking = false;
+        u.lastCheck = Date.now();
+        save('updateLastCheck', u.lastCheck);
+        if (res && res.ok) {
+          u.latest = res;
+          save('updateLatestCache', res);
+        } else {
+          u.error = (res && res.error) || '检查更新失败，请稍后重试';
+          if (manual) toast(u.error);
+        }
+        refreshCard(); renderModalBody();
+        return res;
+      }).catch((e) => {
+        u.checking = false; u.error = '网络请求异常：' + (e && e.message ? e.message : e);
+        refreshCard(); renderModalBody();
+        if (manual) toast(u.error);
+        return null;
+      });
+    }
+    function openModalUi() {
+      openModal(`
+        <div class="modal-head"><div class="modal-title">检查更新</div><button class="close-btn" data-act="close-modal">${svg('close')}</button></div>
+        <div class="modal-body" id="updateModalBody"></div>
+        <div class="modal-foot" id="updateModalFoot"></div>`);
+      renderModalBody();
+    }
+    function renderModalBody() {
+      const body = document.getElementById('updateModalBody');
+      const foot = document.getElementById('updateModalFoot');
+      if (!body || !foot) return;
+      const releaseUrl = (u.latest && u.latest.htmlUrl) || RELEASES_PAGE;
+      let html = '';
+      let footHtml = `<button class="btn" data-act="close-modal">关闭</button>`;
+      if (u.checking && !u.latest) {
+        body.innerHTML = `<div class="update-banner">正在连接 GitHub 检查最新版本，请稍候…</div>`;
+        foot.innerHTML = footHtml;
+        return;
+      }
+      if (u.error && !u.checking) {
+        html += `<div class="update-banner new"><b>检查失败：</b>${esc(u.error)}</div>`;
+        footHtml = `<button class="btn" data-act="open-update-url" data-url="${esc(RELEASES_PAGE)}">打开发布页</button>
+          <button class="btn btn-primary" data-act="check-update-now">${svg('refresh')} 重新检查</button>` + footHtml;
+      }
+      if (u.latest && u.latest.tagName) {
+        const newAvailable = hasNew();
+        const same = compareVer(u.latest.tagName, u.currentVersion) === 0;
+        if (u.latest.tagName) {
+          html += `<div class="update-banner ${newAvailable ? 'new' : ''}"><b>${newAvailable ? '发现新版本，建议更新' : (same ? '当前已是最新版本' : '已获取版本信息')}</b>${u.checking ? '（正在后台重新检查…）' : ''}</div>`;
+        }
+        html += `<div class="update-kv"><div><span>当前版本</span><b>v${esc(u.currentVersion || '未知')}</b></div><div><span>最新发布版本</span><b>${esc(u.latest.tagName)}</b></div></div>`;
+        if (u.latest.publishedAt) {
+          const d = new Date(u.latest.publishedAt);
+          if (!isNaN(d.getTime())) html += `<p class="small muted" style="margin:0 0 8px">发布时间：${d.toLocaleString()}</p>`;
+        }
+        if (u.latest.body && u.latest.body.trim()) {
+          html += `<div class="small muted" style="margin:4px 0">更新说明</div><div class="update-notes">${esc(u.latest.body.trim())}</div>`;
+        }
+        if (newAvailable) {
+          if (u.kind === 'desktop') {
+            const setupUrl = findAsset('setup') || releaseUrl;
+            const portUrl = findAsset('portable') || releaseUrl;
+            html += `<p class="update-tip"><b>安装提示：</b>安装版直接运行会覆盖旧版本并保留错题/笔记记录；便携版下载后直接替换原来的便携版 exe 即可（同一台电脑学习记录保留）。若换电脑使用，请先用左上角导出完整备份。</p>`;
+            footHtml = (u.isPortable
+              ? `<button class="btn" data-act="open-update-url" data-url="${esc(setupUrl)}">下载安装版</button>
+                 <button class="btn btn-primary" data-act="open-update-url" data-url="${esc(portUrl)}">${svg('down')} 下载便携版</button>`
+              : `<button class="btn" data-act="open-update-url" data-url="${esc(portUrl)}">下载便携版</button>
+                 <button class="btn btn-primary" data-act="open-update-url" data-url="${esc(setupUrl)}">${svg('down')} 下载安装版</button>`)
+              + `<button class="btn btn-ghost" data-act="ignore-update-version" data-tag="${esc(u.latest.tagName)}">跳过此版本</button>`;
+          } else {
+            const apkUrl = findAsset('apk') || releaseUrl;
+            html += `<p class="update-tip"><b>安装提示：</b>点击下方按钮会跳转到系统浏览器下载新版 APK。下载完成后在通知栏或「下载管理」里点开安装即可，证书一致可直接覆盖安装，错题本、笔记和作答记录都会保留。若系统提示「不允许安装未知应用」，授权一次当前浏览器即可。</p>`;
+            footHtml = `<button class="btn" data-act="open-update-url" data-url="${esc(releaseUrl)}">发布页</button>
+              <button class="btn btn-primary" data-act="open-update-url" data-url="${esc(apkUrl)}">${svg('down')} 下载新版 APK</button>
+              <button class="btn btn-ghost" data-act="ignore-update-version" data-tag="${esc(u.latest.tagName)}">跳过此版本</button>`;
+          }
+        } else if (!u.checking) {
+          footHtml += `<button class="btn" data-act="check-update-now">重新检查</button>`;
+        }
+      }
+      body.innerHTML = html || `<div class="update-banner">点击「重新检查」获取最新版本信息。</div>`;
+      foot.innerHTML = footHtml;
+    }
+
+    return {
+      cardHtml,
+      open(manual) { openModalUi(); if (!u.checking) runCheck(manual !== false); },
+      retry() { runCheck(true); },
+      openUrl,
+      ignore(tag) {
+        if (tag) save('updateIgnoreTag', tag);
+        closeModal();
+        toast('已跳过 ' + tag + '，可在侧栏随时手动检查更新');
+      },
+      init() {
+        if (u.kind === 'android') {
+          try {
+            const info = JSON.parse(window.AndroidApp.getAppInfo() || '{}');
+            u.currentVersion = String(info.versionName || '').replace(/^v/i, '');
+          } catch (e) { /* ignore */ }
+          this._afterVersion();
+        } else {
+          Promise.resolve(window.desktopSync.getAppInfo()).then((info) => {
+            u.currentVersion = String((info && info.version) || '').replace(/^v/i, '');
+            u.isPortable = !!(info && info.isPortable);
+            this._afterVersion();
+          }).catch(() => { this._afterVersion(); });
+        }
+      },
+      _afterVersion() {
+        refreshCard();
+        setTimeout(() => {
+          const autoPrompt = (tag) => updateCheckerAutoPrompt(tag);
+          const tag0 = u.latest && u.latest.tagName;
+          if (hasNew() && ignoredTag() !== tag0) {
+            autoPrompt(tag0);
+          } else if (Date.now() - u.lastCheck > 24 * 3600 * 1000) {
+            runCheck(false).then((res) => {
+              if (res && res.ok && hasNew() && ignoredTag() !== u.latest.tagName) autoPrompt(u.latest.tagName);
+            });
+          }
+        }, 2200);
+      }
+    };
+    function updateCheckerAutoPrompt(tag) {
+      openModalUi();
+      toast('检测到新版本 ' + tag + '，可选择下载或稍后提醒');
+    }
+  })();
 
   /* ---------- hash routing ---------- */
   function hashFor() {
@@ -909,6 +1116,14 @@
       exportData('full'); closeModal();
     } else if (act === 'export-wrong') {
       exportData('wrong'); closeModal();
+    } else if (act === 'check-update') {
+      if (appUpdater) appUpdater.open(true);
+    } else if (act === 'check-update-now') {
+      if (appUpdater) appUpdater.retry();
+    } else if (act === 'open-update-url') {
+      if (appUpdater) appUpdater.openUrl(el.dataset.url || '');
+    } else if (act === 'ignore-update-version') {
+      if (appUpdater) appUpdater.ignore(el.dataset.tag || '');
     } else if (act === 'close-modal') {
       closeModal();
     } else if (act === 'pick-file') {
@@ -1198,4 +1413,5 @@
   updateFontPop();
   bind();
   render();
+  if (appUpdater) appUpdater.init();
 })();

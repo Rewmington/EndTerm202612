@@ -27,9 +27,13 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
 import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -289,6 +293,115 @@ public class MainActivity extends Activity {
         public void webdavRequest(String requestId, String method, String url, String body, String etag) {
             performWebDav(requestId, method, url, body, etag);
         }
+
+        @JavascriptInterface
+        public String getAppInfo() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+                JSONObject obj = new JSONObject();
+                obj.put("versionName", pi.versionName == null ? "" : pi.versionName);
+                obj.put("versionCode", code);
+                return obj.toString();
+            } catch (Exception e) {
+                return "{\"versionName\":\"\",\"versionCode\":0}";
+            }
+        }
+
+        @JavascriptInterface
+        public void checkLatestRelease() {
+            performCheckLatestRelease();
+        }
+
+        @JavascriptInterface
+        public void openExternal(String url) {
+            if (url == null || !url.toLowerCase(Locale.ROOT).startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "未找到可打开链接的浏览器", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
+
+    private void performCheckLatestRelease() {
+        davExecutor.execute(() -> {
+            String jsonResult;
+            HttpURLConnection conn = null;
+            try {
+                URL target = new URL("https://api.github.com/repos/Rewmington/EndTerm202612/releases/latest");
+                conn = (HttpURLConnection) target.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "Beanti-Android-Updater");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
+
+                int status = conn.getResponseCode();
+                JSONObject result = new JSONObject();
+                if (status == 403 || status == 429) {
+                    result.put("ok", false);
+                    result.put("error", "GitHub 接口访问过于频繁，请稍后再试，或直接打开发布页查看");
+                } else if (status < 200 || status >= 300) {
+                    result.put("ok", false);
+                    result.put("error", "获取最新版本失败（HTTP " + status + "），请稍后重试");
+                } else {
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) sb.append(line).append('\n');
+                    }
+                    JSONObject data = new JSONObject(sb.toString());
+                    String tag = data.optString("tag_name", "");
+                    if (tag.isEmpty()) {
+                        result.put("ok", false);
+                        result.put("error", "暂未找到正式发布的版本信息");
+                    } else {
+                        result.put("ok", true);
+                        result.put("tagName", tag);
+                        result.put("htmlUrl", data.optString("html_url", "https://github.com/Rewmington/EndTerm202612/releases/latest"));
+                        result.put("publishedAt", data.optString("published_at", ""));
+                        result.put("body", data.optString("body", ""));
+                        JSONArray assetsIn = data.optJSONArray("assets");
+                        JSONArray assetsOut = new JSONArray();
+                        if (assetsIn != null) {
+                            for (int i = 0; i < assetsIn.length(); i++) {
+                                JSONObject a = assetsIn.optJSONObject(i);
+                                if (a == null) continue;
+                                String dlUrl = a.optString("browser_download_url", "");
+                                if (dlUrl.isEmpty()) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("name", a.optString("name", ""));
+                                item.put("size", a.optLong("size", 0));
+                                item.put("url", dlUrl);
+                                assetsOut.put(item);
+                            }
+                        }
+                        result.put("assets", assetsOut);
+                    }
+                }
+                jsonResult = result.toString();
+            } catch (Exception e) {
+                try {
+                    JSONObject err = new JSONObject();
+                    err.put("ok", false);
+                    String msg = String.valueOf(e.getMessage() == null ? "网络连接异常，请检查网络后重试" : e.getMessage());
+                    if (e instanceof java.net.SocketTimeoutException) msg = "检查更新超时，请检查网络连接后重试";
+                    err.put("error", "网络请求失败：" + msg);
+                    jsonResult = err.toString();
+                } catch (Exception ignored) {
+                    jsonResult = "{\"ok\":false,\"error\":\"网络请求失败，请稍后重试\"}";
+                }
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            final String script = "window.__beantiUpdateCallback(" + JSONObject.quote(jsonResult) + ");";
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(script, null);
+            });
+        });
     }
 
     private SecretKey getOrCreateSyncKey() throws Exception {
