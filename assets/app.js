@@ -251,6 +251,7 @@
   const state = {
     view: 'dashboard',
     courseId: null,
+    wrongCourse: 'all',
     keyCol: 'culture',
     type: 'all',
     category: 'all',
@@ -650,7 +651,7 @@
   function hashFor() {
     if (state.view === 'course') return '#/course/' + encodeURIComponent(state.courseId || 'all') + '/' + state.type;
     if (state.view === 'key') return '#/key/' + (state.keyCol || 'culture') + '/' + state.type;
-    if (state.view === 'wrong') return '#/wrong/' + state.type;
+    if (state.view === 'wrong') return '#/wrong/' + (state.wrongCourse && state.wrongCourse !== 'all' ? encodeURIComponent(state.wrongCourse) + '/' : '') + state.type;
     return '#/';
   }
   function syncHash() {
@@ -665,8 +666,10 @@
       if (KEY_COLUMNS[parts[1]]) return { view: 'key', keyCol: parts[1], type: TYPES[parts[2]] ? parts[2] : 'all' };
       return { view: 'key', keyCol: 'culture', type: TYPES[parts[1]] ? parts[1] : 'all' };
     }
-    const t = TYPES[parts[1]] ? parts[1] : 'all';
-    if (parts[0] === 'wrong') return { view: 'wrong', type: t };
+    if (parts[0] === 'wrong') {
+      if (!parts[1] || TYPES[parts[1]]) return { view: 'wrong', wrongCourse: 'all', type: TYPES[parts[1]] ? parts[1] : 'all' };
+      return { view: 'wrong', wrongCourse: parts[1], type: TYPES[parts[2]] ? parts[2] : 'all' };
+    }
     return { view: 'dashboard' };
   }
 
@@ -820,19 +823,47 @@
   }
 
   function renderWrong() {
-    let list = allQuestions().filter((q) => state.wrong.has(q.id));
-    if (state.courseId && state.courseId !== 'all') list = list.filter((q) => q.courseId === state.courseId);
-    const shown = filterQuestions(list, { ignoreType: false });
-    const pg = paginate(shown);
-    const categories = Array.from(new Set(list.map((q) => q.category).filter(Boolean)));
+    const wrongAll = allQuestions().filter((q) => state.wrong.has(q.id));
+    // 学科顺序与侧栏一致：按考试时间先后，未列入考试表的排后
+    const examOrder = {};
+    EXAMS.forEach((ex, i) => { if (ex.courseId && examOrder[ex.courseId] === undefined) examOrder[ex.courseId] = i; });
+    const wrongCourses = allCourses().filter((co) => wrongAll.some((q) => q.courseId === co.id)).sort((a, b) => {
+      const ia = examOrder[a.id], ib = examOrder[b.id];
+      if (ia === undefined && ib === undefined) return 0;
+      if (ia === undefined) return 1;
+      if (ib === undefined) return -1;
+      return ia - ib;
+    });
+    const wc = state.wrongCourse || 'all';
+    if (wc !== 'all' && !wrongCourses.some((co) => co.id === wc)) state.wrongCourse = 'all';
+    const activeCourse = state.wrongCourse || 'all';
+
+    const list = activeCourse === 'all' ? wrongAll : wrongAll.filter((q) => q.courseId === activeCourse);
+    const byType = filterQuestions(list, { ignoreCategory: true });
+    const categories = Array.from(new Set(byType.map((q) => q.category).filter(Boolean)));
+    if (state.category !== 'all' && categories.indexOf(state.category) < 0) state.category = 'all';
     const c = counts(list);
+    if (state.type !== 'all' && !c[state.type]) state.type = 'all';
+    const shown = filterQuestions(list);
+    const pg = paginate(shown);
     const tabs = [['all', '全部', c.all]].concat(Object.keys(TYPES).filter((t) => c[t]).map((t) => [t, TYPES[t].label, c[t]]));
+
+    const courseBar = wrongAll.length ? `
+      <div class="chip-row wrong-course-bar">
+        <span class="wrong-course-label">按学科筛选</span>
+        <button class="chip wrong-course-chip ${activeCourse === 'all' ? 'active' : ''}" data-act="set-wrong-course" data-course="all">全部学科 <i>${wrongAll.length}</i></button>
+        ${wrongCourses.map((co) => `<button class="chip wrong-course-chip ${activeCourse === co.id ? 'active' : ''}" data-act="set-wrong-course" data-course="${esc(co.id)}">${esc(co.name)} <i>${wrongAll.filter((q) => q.courseId === co.id).length}</i></button>`).join('')}
+      </div>` : '';
+
+    const emptyTitle = wrongAll.length === 0 ? '错题本还是空的' : '当前筛选条件下没有错题';
+    const emptyDesc = wrongAll.length === 0 ? '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。' : '换个学科、题型或章节试试。';
     return `
       <div class="page-head">
         <div class="eyebrow">Mistake Notebook</div>
         <h1 class="page-title">错题本</h1>
-        <p class="page-desc">在任意题卡上点击「加入错题」即可收录到这里。掌握后可以移除，也可以一键导出备份。</p>
+        <p class="page-desc">按学科集中复习错题；掌握后可以移除，也可以一键导出备份。当前全部共 ${wrongAll.length} 道错题。</p>
       </div>
+      ${courseBar}
       <div class="toolbar">
         <div class="tabs">${tabs.map(([t, label, n]) => `<button class="tab ${state.type === t ? 'active' : ''}" data-act="set-type" data-type="${t}">${label} <i>${n}</i></button>`).join('')}</div>
         <span class="spacer"></span>
@@ -841,8 +872,8 @@
         <button class="btn btn-sm btn-danger" data-act="clear-wrong">${svg('trash')} 清空错题本</button>
       </div>
       ${categories.length ? `<div class="chip-row"><button class="chip ${state.category === 'all' ? 'active' : ''}" data-act="set-cat" data-cat="all">全部章节</button>${categories.map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-act="set-cat" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}</div>` : ''}
-      <p class="filter-note">共 ${shown.length} 道错题</p>
-      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('错题本还是空的', '做题时点击题卡右上角的「加入错题」，就能在这里集中复习。')}</div>`;
+      <p class="filter-note">${activeCourse === 'all' ? '全部学科' : '《' + esc(courseName(activeCourse)) + '》'}共 ${shown.length} 道错题</p>
+      <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml(emptyTitle, emptyDesc)}</div>`;
   }
 
   function toolbarHtml(tabs, categories, n, course) {
@@ -921,6 +952,7 @@
       <div class="qhead">
         <div class="qno">${esc(q.no || '·')}</div>
         <div class="qtags">
+          ${state.view === 'wrong' && (state.wrongCourse || 'all') === 'all' ? `<span class="qtag course-tag">${esc(courseName(q.courseId))}</span>` : ''}
           <span class="qtag type-${q.type}">${type.label}</span>
           ${q.category ? `<span class="qtag">${esc(q.category)}</span>` : ''}
           ${key ? `<span class="qtag key-tag${keyTagCls}">${esc(keyTag)}</span>` : ''}
@@ -970,6 +1002,11 @@
       state.page = 1;
       render();
       document.querySelector('.toolbar') && document.querySelector('.toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'set-wrong-course') {
+      state.wrongCourse = el.dataset.course || 'all';
+      state.category = 'all';
+      state.page = 1;
+      render();
     } else if (act === 'set-cat') {
       state.category = el.dataset.cat;
       state.page = 1;
@@ -1390,7 +1427,7 @@
     });
     window.addEventListener('hashchange', () => {
       if (state._skipHash) { state._skipHash = false; return; }
-      Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, readHash());
+      Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false, courseId: null }, readHash());
       render();
     });
   }
@@ -1408,7 +1445,7 @@
 
   const forcedTheme = new URLSearchParams(location.search).get('theme');
   if (forcedTheme === 'dark' || forcedTheme === 'light') state.theme = forcedTheme;
-  Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false }, readHash());
+  Object.assign(state, { type: 'all', category: 'all', page: 1, onlyWrong: false, courseId: null }, readHash());
   applyFont();
   updateFontPop();
   bind();

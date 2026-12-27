@@ -44,13 +44,13 @@ python -m http.server 8000
 
 浏览器打开 `http://localhost:8000`。
 
-## 电脑与安卓客户端（电脑 / 安卓 v1.1.3，支持坚果云 WebDAV 同步与检查更新）
+## 电脑与安卓客户端（电脑 / 安卓 v1.1.4，支持坚果云 WebDAV 同步与检查更新）
 
 ### 安装包
 
-- **Windows 安装版**：`背题助手-Windows安装版-v1.1.3.exe`（64 位 Windows，默认装到当前用户目录，创建桌面与开始菜单快捷方式）。
-- **Windows 便携版**：`背题助手-Windows便携版-v1.1.3.exe`（单文件双击即用，无需安装）。安装版与便携版共用 `%APPDATA%\BeantiTiku` 下的本地数据。
-- **安卓 App**：`beanti-android-v1.1.3.apk`（versionCode 10103，Android 8.0 及以上手机/平板，可直接覆盖安装）。
+- **Windows 安装版**：`背题助手-Windows安装版-v1.1.4.exe`（64 位 Windows，默认装到当前用户目录，创建桌面与开始菜单快捷方式）。
+- **Windows 便携版**：`背题助手-Windows便携版-v1.1.4.exe`（单文件双击即用，无需安装）。安装版与便携版共用 `%APPDATA%\BeantiTiku` 下的本地数据。
+- **安卓 App**：`beanti-android-v1.1.4.apk`（versionCode 10104，Android 8.0 及以上手机/平板，可直接覆盖安装）。
 - Windows 客户端未购买商业代码签名证书，首次运行若出现 SmartScreen 提示，点「更多信息 → 仍要运行」即可。
 - 安卓 APK 若在微信里被改成 `.apk.1`，请用文件管理器重命名为 `.apk` 再安装；系统拦截时按提示允许本次来源安装。
 

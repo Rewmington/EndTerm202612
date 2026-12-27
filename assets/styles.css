@@ -402,6 +402,10 @@ a { color: var(--primary); text-decoration: none; }
 }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
 .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.wrong-course-bar { align-items: center; margin-bottom: 12px; }
+.wrong-course-label { font-size: calc(12px * var(--fs)); font-weight: 650; color: var(--text-2); margin-right: 4px; }
+.wrong-course-chip i { font-style: normal; opacity: 0.75; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.qtag.course-tag { background: var(--primary-soft); color: var(--primary-ink); border-color: transparent; font-weight: 700; }
 .filter-note { font-size: calc(12px * var(--fs)); color: var(--muted); margin: 0 0 12px; }
 .perpage {
   display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 5px;
