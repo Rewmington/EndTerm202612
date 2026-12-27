@@ -230,6 +230,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     pin: '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     refresh: '<path d="M20 11a8 8 0 1 0-2.2 6.4"/><path d="M20 4v7h-7"/>',
+    archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
     chev: '<path d="m9 6 6 6-6 6"/>'
   };
   const svg = (name) => '<svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg>';
@@ -266,7 +267,9 @@
     notes: load('notes', {}),
     perPage: load('perPage', 10),
     fontScale: load('fontScale', 1),
-    theme: load('theme', 'light')
+    theme: load('theme', 'light'),
+    courseDone: load('courseDone', {}),
+    finishedOpen: load('finishedOpen', false)
   };
 
   /* ---------- helpers ---------- */
@@ -288,6 +291,29 @@
     const c = allCourses().find((x) => x.id === id);
     return c ? c.name : id;
   };
+
+  /* ---------- 已考完：按考试时间自动收起 + 手动覆盖 ---------- */
+  function examForCourse(courseId) {
+    return EXAMS.find((ex) => ex.courseId === courseId) || null;
+  }
+  function autoExamFinished(courseId) {
+    const ex = examForCourse(courseId);
+    if (!ex) return false;
+    const end = new Date(ex.end).getTime();
+    return isFinite(end) && Date.now() > end;
+  }
+  function isCourseFinished(courseId) {
+    const ov = state.courseDone && state.courseDone[courseId];
+    if (ov === true) return true;
+    if (ov === false) return false;
+    return autoExamFinished(courseId);
+  }
+  function setCourseFinished(courseId, finished) {
+    if (!state.courseDone || typeof state.courseDone !== 'object') state.courseDone = {};
+    if (!!finished === autoExamFinished(courseId)) delete state.courseDone[courseId];
+    else state.courseDone[courseId] = !!finished;
+    save('courseDone', state.courseDone);
+  }
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -405,10 +431,20 @@
       if (ib === undefined) return -1;
       return ia - ib;
     });
-    const coursesHtml = courseList.map((co) =>
+    const activeCourses = courseList.filter((co) => !isCourseFinished(co.id));
+    const finishedCourses = courseList.filter((co) => isCourseFinished(co.id));
+    const coursesHtml = activeCourses.map((co) =>
       navItem('course', 'book', co.name, qs.filter((q) => q.courseId === co.id).length,
         state.view === 'course' && state.courseId === co.id, 'data-course="' + esc(co.id) + '"')
     ).join('');
+    const finishedHtml = finishedCourses.map((co) => `
+      <div class="finished-row">
+        <button class="nav-item finished-item ${state.view === 'course' && state.courseId === co.id ? 'active' : ''}" data-act="nav" data-view="course" data-course="${esc(co.id)}">
+          <span class="ico">${svg('book')}</span><span class="txt">${esc(co.name)}</span>
+          <span class="nav-count">${qs.filter((q) => q.courseId === co.id).length}</span>
+        </button>
+        <button type="button" class="finished-unfinish" data-act="unfinish-course" data-course="${esc(co.id)}" title="移回「课程题库」" aria-label="将《${esc(co.name)}》移回课程题库">${svg('refresh')}</button>
+      </div>`).join('');
     document.getElementById('sidebar').innerHTML = `
       <div class="brand">
         <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 4h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H5z"/><path d="M19 4h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6z"/></svg></div>
@@ -422,7 +458,13 @@
       </div>
       <div class="nav-group">
         <div class="nav-label">课程题库</div>
-        ${coursesHtml}
+        ${coursesHtml || '<div class="finished-empty">未考科目已全部收入下方「已考完」</div>'}
+        <button type="button" class="finished-toggle ${state.finishedOpen ? 'open' : ''}" data-act="toggle-finished" aria-expanded="${state.finishedOpen ? 'true' : 'false'}">
+          <span class="ico">${svg('archive')}</span><span class="txt">已考完</span>
+          <span class="nav-count">${finishedCourses.length}</span>
+          <span class="finished-chev">${svg('chev')}</span>
+        </button>
+        ${state.finishedOpen ? `<div class="finished-list">${finishedHtml || '<div class="finished-empty">暂无已考完的科目，到考试结束时间后会自动收入这里</div>'}</div>` : ''}
       </div>
       <div class="nav-group">
         <div class="nav-label">专题专栏</div>
@@ -707,6 +749,7 @@
         <div class="course-name">${esc(co.name)}</div>
         <div class="course-desc">${esc(co.desc)}</div>
         <div class="course-meta"><span class="tag">${co.count} 道题</span>
+          ${isCourseFinished(co.id) ? '<span class="tag done-tag">已考完</span>' : ''}
           ${Object.keys(TYPES).filter((t) => qs.some((q) => q.courseId === co.id && q.type === t)).map((t) => `<span class="tag">${TYPES[t].short}</span>`).join('')}
           ${keyN ? `<span class="tag" style="color:var(--amber)">★ 重点 ${keyN}</span>` : ''}
         </div>
@@ -883,11 +926,14 @@
         <span class="spacer"></span>
         ${perPageHtml()}
         ${course ? `<button class="btn btn-sm" data-act="redo-course" data-course="${esc(course.id)}" title="重做《${esc(course.name)}》全部题目：清除选择题选项并隐藏答案">${svg('refresh')} 重做本科目</button>` : ''}
+        ${course ? (isCourseFinished(course.id)
+          ? `<button class="btn btn-sm" data-act="toggle-course-done" data-course="${esc(course.id)}" title="将本科目移回侧栏「课程题库」">${svg('up')} 移回未考</button>`
+          : `<button class="btn btn-sm" data-act="toggle-course-done" data-course="${esc(course.id)}" title="提前把本科目收进侧栏「已考完」折叠栏（不影响刷题和错题）">${svg('archive')} 标记已考完</button>`) : ''}
         <button class="btn btn-sm ${state.onlyWrong ? 'btn-amber' : ''}" data-act="only-wrong">${svg('alert')} 只看错题</button>
         <button class="btn btn-sm" data-act="toggle-all" data-mode="${state.answersShown ? 'hide' : 'show'}">${svg(state.answersShown ? 'eyeoff' : 'eye')} ${state.answersShown ? '全部隐藏' : '显示全部'}</button>
       </div>
       ${categories.length ? `<div class="chip-row"><button class="chip ${state.category === 'all' ? 'active' : ''}" data-act="set-cat" data-cat="all">全部章节</button>${categories.map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-act="set-cat" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}</div>` : ''}
-      <p class="filter-note">当前显示 ${n} 道题 · 点击「答案」单独显隐，标记后可进入错题本</p>`;
+      <p class="filter-note">当前显示 ${n} 道题 · 点击「答案」单独显隐，标记后可进入错题本${course && isCourseFinished(course.id) ? ' · 本科目已收入侧栏「已考完」' : ''}</p>`;
   }
   function emptyHtml(title, desc) {
     return `<div class="empty-state"><div class="empty-icon">${svg('book')}</div>
@@ -1032,6 +1078,22 @@
         const list = document.querySelector('.question-list');
         if (list) window.scrollTo({ top: Math.max(0, list.getBoundingClientRect().top + window.scrollY - 150), behavior: 'smooth' });
       }
+    } else if (act === 'toggle-finished') {
+      state.finishedOpen = !state.finishedOpen;
+      save('finishedOpen', state.finishedOpen);
+      renderSidebar();
+    } else if (act === 'unfinish-course' && el.dataset.course) {
+      const cid = el.dataset.course;
+      setCourseFinished(cid, false);
+      render();
+      toast('《' + courseName(cid) + '》已移回「课程题库」');
+    } else if (act === 'toggle-course-done' && el.dataset.course) {
+      const cid = el.dataset.course;
+      const next = !isCourseFinished(cid);
+      setCourseFinished(cid, next);
+      if (next) { state.finishedOpen = true; save('finishedOpen', true); }
+      render();
+      toast(next ? '《' + courseName(cid) + '》已收入侧栏「已考完」' : '《' + courseName(cid) + '》已移回「课程题库」');
     } else if (act === 'toggle-all') {
       state.answersShown = el.dataset.mode === 'show';
       state.answerOverrides = {};
@@ -1195,7 +1257,8 @@
       app: 'beanti', kind: 'full', version: 1, exportedAt: new Date().toISOString(),
       wrong: Array.from(state.wrong),
       mastered: Array.from(state.mastered), notes: state.notes,
-      answerOverrides: state.answerOverrides, attempts: state.attempts, perPage: pageSize(), theme: state.theme, fontScale: state.fontScale
+      answerOverrides: state.answerOverrides, attempts: state.attempts, perPage: pageSize(), theme: state.theme, fontScale: state.fontScale,
+      courseDone: state.courseDone
     }, null, 2));
     toast('完整备份已导出');
   }
@@ -1207,7 +1270,7 @@
       toast('仅支持导入本站导出的错题本或备份文件');
       return;
     }
-    const known = ['wrong', 'mastered', 'notes', 'answerOverrides', 'attempts', 'perPage', 'theme'].some((k) => k in data);
+    const known = ['wrong', 'mastered', 'notes', 'answerOverrides', 'attempts', 'perPage', 'theme', 'courseDone'].some((k) => k in data);
     if (!known) { toast('未识别的文件，请选择本站导出的错题本或备份'); return; }
     let wrongAdded = 0;
     if (Array.isArray(data.wrong)) {
@@ -1228,7 +1291,14 @@
     save('wrong', Array.from(state.wrong));
     save('mastered', Array.from(state.mastered)); save('notes', state.notes);
     save('answerOverrides', state.answerOverrides); save('attempts', state.attempts);
+    if (data.courseDone && typeof data.courseDone === 'object') {
+      Object.keys(data.courseDone).forEach((cid) => {
+        const v = data.courseDone[cid];
+        if (v === true || v === false) state.courseDone[cid] = v;
+      });
+    }
     save('theme', state.theme); save('fontScale', state.fontScale); save('perPage', state.perPage);
+    save('courseDone', state.courseDone);
     closeModal(); render();
     toast(data.kind === 'wrong' ? '错题本已导入，新增 ' + wrongAdded + ' 题' : '备份已导入，已恢复错题、进度与笔记');
   }
@@ -1439,6 +1509,7 @@
       state.wrong = new Set(load('wrong', []));
       state.mastered = new Set(load('mastered', []));
       state.notes = load('notes', {});
+      state.courseDone = load('courseDone', {});
       render();
     }
   };
@@ -1451,4 +1522,23 @@
   bind();
   render();
   if (appUpdater) appUpdater.init();
+
+  /* ---------- 考试结束自动收起（只刷新侧栏，绝不打断正在作答的主区域） ---------- */
+  let lastFinishedIds = new Set(allCourses().filter((co) => isCourseFinished(co.id)).map((co) => co.id));
+  function checkAutoFold() {
+    const nowFinished = allCourses().filter((co) => isCourseFinished(co.id));
+    const sig = nowFinished.map((co) => co.id).sort().join(',');
+    if (sig === Array.from(lastFinishedIds).sort().join(',')) return;
+    const newlyDone = nowFinished.filter((co) => !lastFinishedIds.has(co.id));
+    lastFinishedIds = new Set(nowFinished.map((co) => co.id));
+    renderSidebar();
+    if (newlyDone.length) {
+      const names = newlyDone.map((co) => '《' + co.name + '》').join('、');
+      toast(names + '已收入侧栏「已考完」');
+    }
+  }
+  setInterval(checkAutoFold, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkAutoFold();
+  });
 })();

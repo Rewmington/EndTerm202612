@@ -137,6 +137,39 @@ a { color: var(--primary); text-decoration: none; }
 .nav-item.key-item { color: var(--amber); }
 .nav-item.key-item.active { background: var(--amber-soft); color: var(--amber); }
 .nav-item.key-item .nav-count { background: var(--amber-soft); color: var(--amber); }
+.finished-toggle {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 8px 10px; margin: 6px 0 2px;
+  border: 1px dashed var(--border-strong); border-radius: 10px;
+  background: transparent; color: var(--muted);
+  font-size: calc(13.5px * var(--fs)); text-align: left; cursor: pointer;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.finished-toggle:hover { background: var(--surface-2); color: var(--text-2); border-style: solid; }
+.finished-toggle .ico { width: 18px; height: 18px; flex: 0 0 18px; display: flex; align-items: center; }
+.finished-toggle .ico svg { width: 17px; height: 17px; }
+.finished-toggle .txt { flex: 1; min-width: 0; font-weight: 600; }
+.finished-toggle .nav-count {
+  font-size: calc(11px * var(--fs)); font-weight: 700; color: var(--muted);
+  background: var(--surface-2); border-radius: 20px; padding: 1px 7px;
+}
+.finished-chev { display: flex; transition: transform .18s; opacity: .7; }
+.finished-chev svg { width: 14px; height: 14px; }
+.finished-toggle.open .finished-chev { transform: rotate(90deg); }
+.finished-list { margin: 4px 0 2px; padding: 4px 0 2px 6px; border-left: 2px solid var(--border); }
+.finished-row { display: flex; align-items: center; gap: 4px; }
+.finished-row .finished-item { flex: 1; min-width: 0; color: var(--muted); }
+.finished-row .finished-item:hover { color: var(--text-2); }
+.finished-row .finished-item.active { color: var(--primary-ink); }
+.finished-unfinish {
+  flex: 0 0 28px; width: 28px; height: 28px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.finished-unfinish:hover { background: var(--surface-2); color: var(--primary-ink); }
+.finished-unfinish svg { width: 14px; height: 14px; }
+.finished-empty { padding: 6px 10px; font-size: calc(12px * var(--fs)); color: var(--muted); line-height: 1.5; }
+.tag.done-tag { color: var(--success); background: var(--success-soft); }
 .nav-divider { height: 1px; background: var(--border); margin: 16px 10px; }
 .sidebar-foot {
   margin: 22px 8px 0; padding: 12px; border-radius: 10px;

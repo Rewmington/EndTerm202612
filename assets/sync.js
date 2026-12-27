@@ -14,7 +14,7 @@
   const DEFAULT_FOLDER = 'beanti-sync';
   const REMOTE_FILENAME = 'beanti-sync-v1.json';
   const SET_FIELDS = ['wrong', 'mastered'];
-  const MAP_FIELDS = ['notes', 'answerOverrides', 'attempts'];
+  const MAP_FIELDS = ['notes', 'answerOverrides', 'attempts', 'courseDone'];
   const ALL_FIELDS = SET_FIELDS.concat(MAP_FIELDS);
 
   function loadLS(key, fallback) {
