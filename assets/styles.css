@@ -182,6 +182,13 @@ a { color: var(--primary); text-decoration: none; }
 .update-btn { width: 100%; }
 .update-banner { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 14px; font-size: calc(13.5px * var(--fs)); line-height: 1.6; color: var(--text); }
 .update-banner.new { background: var(--amber-soft); border-color: var(--amber-border); }
+.update-banner.update-error { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+.update-progress { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+.update-progress-top { display: flex; justify-content: space-between; font-size: calc(13px * var(--fs)); color: var(--text-2); margin-bottom: 8px; }
+.update-progress-top b { color: var(--primary-ink); }
+.update-progress-track { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.update-progress-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .2s ease; }
+.update-progress-sub { margin-top: 7px; font-size: calc(12px * var(--fs)); color: var(--muted); }
 .update-kv { display: flex; gap: 12px; margin-bottom: 12px; font-size: calc(13px * var(--fs)); }
 .update-kv > div { flex: 1; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .update-kv span { display: block; color: var(--muted); font-size: calc(11.5px * var(--fs)); margin-bottom: 4px; }

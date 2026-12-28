@@ -9,7 +9,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
@@ -31,7 +33,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.io.OutputStream;
@@ -60,6 +65,8 @@ public class MainActivity extends Activity {
     private long lastBackPressedAt = 0L;
     private SharedPreferences syncPrefs;
     private ExecutorService davExecutor;
+    private ExecutorService apkExecutor;
+    private volatile String pendingInstallFile = null;
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
@@ -67,6 +74,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         syncPrefs = getSharedPreferences("beanti_sync", Context.MODE_PRIVATE);
         davExecutor = Executors.newCachedThreadPool();
+        apkExecutor = Executors.newSingleThreadExecutor();
 
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -314,6 +322,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void downloadApk(String url, String tag, String expectedSize) {
+            performApkDownload(url, tag, expectedSize);
+        }
+
+        @JavascriptInterface
+        public void installApk(String fileName) {
+            runOnUiThread(() -> requestInstallApk(fileName));
+        }
+
+        @JavascriptInterface
         public void openExternal(String url) {
             if (url == null || !url.toLowerCase(Locale.ROOT).startsWith("https://")) return;
             runOnUiThread(() -> {
@@ -324,6 +342,187 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    private void emitApkEvent(JSONObject obj) {
+        final String script = "window.__beantiApkDownloadCallback(" + JSONObject.quote(obj.toString()) + ");";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(script, null);
+        });
+    }
+
+    private void performApkDownload(String urlString, String tag, String expectedSizeStr) {
+        apkExecutor.execute(() -> {
+            HttpURLConnection conn = null;
+            File dir = new File(getFilesDir(), "updates");
+            String cleanTag = (tag == null ? "latest" : tag).replaceAll("[^A-Za-z0-9._-]", "");
+            if (cleanTag.isEmpty()) cleanTag = "latest";
+            String targetName = "update-" + cleanTag + ".apk";
+            File partFile = new File(dir, targetName + ".part");
+            File finalFile = new File(dir, targetName);
+            long expectedSize = 0L;
+            try { expectedSize = Long.parseLong(String.valueOf(expectedSizeStr).trim()); } catch (Exception ignored) { }
+
+            try {
+                if (urlString == null || !urlString.startsWith("https://github.com/")) {
+                    throw new IOException("下载地址不在允许的 GitHub 发布页范围内");
+                }
+                if (!dir.exists() && !dir.mkdirs()) throw new IOException("无法创建更新缓存目录");
+                try { if (partFile.exists()) partFile.delete(); } catch (Exception ignored) { }
+
+                String currentUrl = urlString;
+                boolean connected = false;
+                long total = 0L;
+                for (int hop = 0; hop <= 5; hop++) {
+                    if (conn != null) conn.disconnect();
+                    conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setRequestMethod("GET");
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestProperty("User-Agent", "Beanti-Android-Updater");
+                    int code = conn.getResponseCode();
+                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                        String loc = conn.getHeaderField("Location");
+                        if (loc == null || loc.isEmpty()) throw new IOException("下载重定向地址为空");
+                        currentUrl = new URL(new URL(currentUrl), loc).toString();
+                        if (!currentUrl.startsWith("https://")) throw new IOException("下载重定向到了非 https 地址");
+                        continue;
+                    }
+                    if (code != 200) throw new IOException("下载更新包失败（HTTP " + code + "）");
+                    total = conn.getContentLengthLong();
+                    if (total <= 0) total = expectedSize;
+                    connected = true;
+                    break;
+                }
+                if (!connected || conn == null) throw new IOException("下载重定向次数过多");
+
+                JSONObject startEv = new JSONObject();
+                startEv.put("state", "progress");
+                startEv.put("percent", 0);
+                startEv.put("received", 0);
+                startEv.put("total", total);
+                emitApkEvent(startEv);
+
+                long received = 0L;
+                long lastEmit = 0L;
+                byte[] buf = new byte[32768];
+                try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(partFile)) {
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        received += n;
+                        long now = System.currentTimeMillis();
+                        if (now - lastEmit >= 400) {
+                            lastEmit = now;
+                            int pct = total > 0 ? (int) Math.min(99, received * 100L / total) : 0;
+                            JSONObject ev = new JSONObject();
+                            ev.put("state", "progress");
+                            ev.put("percent", pct);
+                            ev.put("received", received);
+                            ev.put("total", total);
+                            emitApkEvent(ev);
+                        }
+                    }
+                    out.flush();
+                }
+                if (total > 0 && received != total) {
+                    throw new IOException("下载不完整（" + (received / 1048576) + " MB / " + (total / 1048576) + " MB）");
+                }
+                if (finalFile.exists() && !finalFile.delete()) {
+                    throw new IOException("旧更新包被占用，无法替换");
+                }
+                if (!partFile.renameTo(finalFile)) {
+                    throw new IOException("保存更新包失败");
+                }
+                // 清理旧版本 APK 缓存，避免堆积
+                File[] files = dir.listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (f != null && f.isFile() && !f.getName().equals(finalFile.getName())) {
+                            try { f.delete(); } catch (Exception ignored) { }
+                        }
+                    }
+                }
+
+                JSONObject doneEv = new JSONObject();
+                doneEv.put("state", "done");
+                doneEv.put("percent", 100);
+                doneEv.put("fileName", finalFile.getName());
+                doneEv.put("size", finalFile.length());
+                emitApkEvent(doneEv);
+            } catch (Exception e) {
+                try { if (partFile.exists()) partFile.delete(); } catch (Exception ignored) { }
+                try {
+                    JSONObject errEv = new JSONObject();
+                    errEv.put("state", "error");
+                    String msg = e.getMessage() == null ? String.valueOf(e) : e.getMessage();
+                    errEv.put("error", msg.contains("timeout") || e instanceof java.net.SocketTimeoutException ? "下载超时，请检查网络后重试" : msg);
+                    emitApkEvent(errEv);
+                } catch (Exception ignored) { }
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    private void requestInstallApk(String fileName) {
+        if (fileName == null || !fileName.matches("[A-Za-z0-9._-]+\\.apk")) {
+            Toast.makeText(this, "更新包文件名无效", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        File file = new File(new File(getFilesDir(), "updates"), fileName);
+        if (!file.isFile()) {
+            Toast.makeText(this, "未找到已下载的安装包，请重新下载", Toast.LENGTH_LONG).show();
+            try {
+                JSONObject ev = new JSONObject();
+                ev.put("state", "missing");
+                emitApkEvent(ev);
+            } catch (Exception ignored) { }
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            pendingInstallFile = fileName;
+            try {
+                JSONObject ev = new JSONObject();
+                ev.put("state", "need-permission");
+                emitApkEvent(ev);
+            } catch (Exception ignored) { }
+            Toast.makeText(this, "请在系统设置中允许「安装未知应用」，返回后会自动继续安装", Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException e) {
+                startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
+            }
+            return;
+        }
+        launchSystemInstaller(fileName);
+    }
+
+    private void launchSystemInstaller(String fileName) {
+        Uri uri = new Uri.Builder().scheme("content")
+                .authority("com.beanti.tiku.apkprovider")
+                .appendPath(fileName).build();
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            try {
+                Intent alt = new Intent(Intent.ACTION_INSTALL_PACKAGE, uri);
+                alt.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(alt);
+            } catch (Exception ex) {
+                Toast.makeText(this, "无法调起系统安装器：" + ex.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }
+        try {
+            JSONObject ev = new JSONObject();
+            ev.put("state", "installing");
+            emitApkEvent(ev);
+        } catch (Exception ignored) { }
     }
 
     private void performCheckLatestRelease() {
@@ -556,11 +755,19 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        if (pendingInstallFile != null) {
+            String f = pendingInstallFile;
+            if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) {
+                pendingInstallFile = null;
+                launchSystemInstaller(f);
+            }
+        }
     }
 
     @Override
     protected void onDestroy() {
         if (davExecutor != null) davExecutor.shutdownNow();
+        if (apkExecutor != null) apkExecutor.shutdownNow();
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidApp");
             webView.stopLoading();

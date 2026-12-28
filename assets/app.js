@@ -519,8 +519,28 @@
       checking: false,
       latest: load('updateLatestCache', null),
       lastCheck: Number(load('updateLastCheck', 0)) || 0,
-      error: ''
+      error: '',
+      downloading: false,
+      progress: { percent: 0, received: 0, total: 0 },
+      downloadedPath: '',
+      downloadedTag: '',
+      downloadError: '',
+      installHint: ''
     };
+
+    function canInApp() {
+      if (u.kind === 'desktop') {
+        return !!(window.desktopSync && typeof window.desktopSync.downloadUpdate === 'function' && typeof window.desktopSync.applyUpdate === 'function');
+      }
+      return !!(window.AndroidApp && typeof window.AndroidApp.downloadApk === 'function' && typeof window.AndroidApp.installApk === 'function');
+    }
+    function isDownloadReady() {
+      return !!(u.downloadedPath && u.downloadedTag && u.latest && u.downloadedTag === u.latest.tagName);
+    }
+    function fmtMb(bytes) {
+      const n = Number(bytes) || 0;
+      return (n / 1048576).toFixed(1) + ' MB';
+    }
 
     function parseVer(s) {
       const m = String(s || '').replace(/^v/i, '').match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
@@ -542,17 +562,25 @@
     }
     function cardHtml() {
       const verLabel = u.currentVersion ? 'v' + esc(u.currentVersion) : '读取中…';
-      const btn = hasNew()
-        ? `<button class="btn btn-sm btn-amber update-btn" data-act="check-update" title="发现新版本 ${esc(u.latest.tagName)}">${svg('alert')} 新版本 ${esc(u.latest.tagName)}</button>`
-        : `<button class="btn btn-sm update-btn" data-act="check-update" ${u.checking ? 'disabled' : ''}>${svg('refresh')} ${u.checking ? '正在检查…' : '检查更新'}</button>`;
+      const btn = u.downloading
+        ? `<button class="btn btn-sm btn-amber update-btn" data-act="check-update">${svg('down')} 下载中 ${u.progress.percent || 0}%</button>`
+        : (hasNew()
+          ? `<button class="btn btn-sm btn-amber update-btn" data-act="check-update" title="发现新版本 ${esc(u.latest.tagName)}">${svg('alert')} 新版本 ${esc(u.latest.tagName)}</button>`
+          : `<button class="btn btn-sm update-btn" data-act="check-update" ${u.checking ? 'disabled' : ''}>${svg('refresh')} ${u.checking ? '正在检查…' : '检查更新'}</button>`);
       return `<div class="update-box"><div class="update-box-top"><span>应用版本</span><b>${verLabel}</b></div>${btn}</div>`;
     }
-    function findAsset(kind) {
+    function findAssetObj(kind) {
       const list = (u.latest && Array.isArray(u.latest.assets)) ? u.latest.assets : [];
-      const pick = (re) => { const a = list.find((x) => re.test(x.name || '')); return a ? a.url : ''; };
-      if (kind === 'apk') return pick(/^beanti-android-.*\.apk$/i) || pick(/\.apk$/i);
-      if (kind === 'portable') return pick(/^beanti-windows-portable-.*\.exe$/i) || pick(/portable.*\.exe$|便携.*\.exe$/i);
-      return pick(/^beanti-windows-setup-.*\.exe$/i) || pick(/setup.*\.exe$|安装.*\.exe$/i);
+      const pick = (re) => list.find((x) => re.test(x.name || ''));
+      let a = null;
+      if (kind === 'apk') a = pick(/^beanti-android-.*\.apk$/i) || pick(/\.apk$/i);
+      else if (kind === 'portable') a = pick(/^beanti-windows-portable-.*\.exe$/i) || pick(/portable.*\.exe$|便携.*\.exe$/i);
+      else a = pick(/^beanti-windows-setup-.*\.exe$/i) || pick(/setup.*\.exe$|安装.*\.exe$/i);
+      return a || null;
+    }
+    function findAsset(kind) {
+      const a = findAssetObj(kind);
+      return a ? a.url : '';
     }
     function openUrl(url) {
       const target = url || (u.latest && u.latest.htmlUrl) || RELEASES_PAGE;
@@ -589,6 +617,7 @@
         if (res && res.ok) {
           u.latest = res;
           save('updateLatestCache', res);
+          if (u.downloadedTag && res.tagName !== u.downloadedTag) u.downloadedPath = '';
         } else {
           u.error = (res && res.error) || '检查更新失败，请稍后重试';
           if (manual) toast(u.error);
@@ -641,7 +670,34 @@
           html += `<div class="small muted" style="margin:4px 0">更新说明</div><div class="update-notes">${esc(u.latest.body.trim())}</div>`;
         }
         if (newAvailable) {
-          if (u.kind === 'desktop') {
+          if (u.downloadError) {
+            html += `<div class="update-banner update-error"><b>提示：</b>${esc(u.downloadError)}</div>`;
+          }
+          if (canInApp()) {
+            const kindAsset = u.kind === 'android' ? 'apk' : (u.isPortable ? 'portable' : 'setup');
+            const assetUrl = findAsset(kindAsset) || releaseUrl;
+            if (u.kind === 'desktop') {
+              html += `<p class="update-tip"><b>应用内更新：</b>当前为「${u.isPortable ? '便携版' : '安装版'}」，将自动下载对应版本并在本软件内完成${u.isPortable ? '替换便携版文件' : '静默安装'}后自动重启，全程无需打开浏览器；错题、笔记和作答记录都会保留。</p>`;
+            } else {
+              html += `<p class="update-tip"><b>应用内更新：</b>APK 将直接在应用内下载（可关闭弹窗后台下载），下好后点「立即安装」会调起系统安装器覆盖安装，签名一致学习记录全部保留。若系统首次提示「不允许安装未知应用」，授权后返回会自动继续。</p>`;
+            }
+            if (u.downloading || isDownloadReady()) html += progressBlockHtml();
+            if (u.installHint) html += `<p class="update-tip">${esc(u.installHint)}</p>`;
+            if (u.downloading) {
+              footHtml = `<button class="btn btn-primary" disabled>正在下载 ${u.progress.percent || 0}%</button>
+                <button class="btn" data-act="close-modal">关闭（后台继续）</button>`;
+            } else if (isDownloadReady()) {
+              footHtml = (u.kind === 'desktop'
+                ? `<button class="btn btn-primary" data-act="apply-update">${svg('refresh')} ${u.isPortable ? '立即替换并重启' : '立即安装并重启'}</button>`
+                : `<button class="btn btn-primary" data-act="install-apk">${svg('check')} 立即安装更新</button>`)
+                + `<button class="btn" data-act="start-update-download">重新下载</button>
+                   <button class="btn btn-ghost" data-act="close-modal">稍后</button>`;
+            } else {
+              footHtml = `<button class="btn btn-primary" data-act="start-update-download">${svg('down')} ${u.kind === 'desktop' ? '应用内下载并更新' : '应用内下载新版 APK'}</button>
+                <button class="btn" data-act="open-update-url" data-url="${esc(assetUrl)}">浏览器下载</button>
+                <button class="btn btn-ghost" data-act="ignore-update-version" data-tag="${esc(u.latest.tagName)}">跳过此版本</button>`;
+            }
+          } else if (u.kind === 'desktop') {
             const setupUrl = findAsset('setup') || releaseUrl;
             const portUrl = findAsset('portable') || releaseUrl;
             html += `<p class="update-tip"><b>安装提示：</b>安装版直接运行会覆盖旧版本并保留错题/笔记记录；便携版下载后直接替换原来的便携版 exe 即可（同一台电脑学习记录保留）。若换电脑使用，请先用左上角导出完整备份。</p>`;
@@ -653,7 +709,7 @@
               + `<button class="btn btn-ghost" data-act="ignore-update-version" data-tag="${esc(u.latest.tagName)}">跳过此版本</button>`;
           } else {
             const apkUrl = findAsset('apk') || releaseUrl;
-            html += `<p class="update-tip"><b>安装提示：</b>点击下方按钮会跳转到系统浏览器下载新版 APK。下载完成后在通知栏或「下载管理」里点开安装即可，证书一致可直接覆盖安装，错题本、笔记和作答记录都会保留。若系统提示「不允许安装未知应用」，授权一次当前浏览器即可。</p>`;
+            html += `<p class="update-tip"><b>安装提示：</b>点击下方按钮会跳转到系统浏览器下载新版 APK。下载完成后在通知栏或「下载管理」里点开安装即可，证书一致可直接覆盖安装，错题本、笔记和作答记录都会保留。</p>`;
             footHtml = `<button class="btn" data-act="open-update-url" data-url="${esc(releaseUrl)}">发布页</button>
               <button class="btn btn-primary" data-act="open-update-url" data-url="${esc(apkUrl)}">${svg('down')} 下载新版 APK</button>
               <button class="btn btn-ghost" data-act="ignore-update-version" data-tag="${esc(u.latest.tagName)}">跳过此版本</button>`;
@@ -666,11 +722,135 @@
       foot.innerHTML = footHtml;
     }
 
+    function progressBlockHtml() {
+      const pct = Math.max(0, Math.min(100, Number(u.progress.percent) || 0));
+      const sizeText = u.progress.total > 0 ? fmtMb(u.progress.received) + ' / ' + fmtMb(u.progress.total) : fmtMb(u.progress.received);
+      return `<div class="update-progress">
+        <div class="update-progress-top"><span>${u.downloading ? '正在应用内下载…' : '更新包下载完成'}</span><b id="updatePctLabel">${pct}%</b></div>
+        <div class="update-progress-track"><div class="update-progress-fill" id="updateDlFill" style="width:${pct}%"></div></div>
+        <div class="update-progress-sub" id="updateDlSize">${sizeText}${u.downloading ? ' · 关闭弹窗不中断下载' : ''}</div>
+      </div>`;
+    }
+    let lastCardSync = 0;
+    function syncProgressDom() {
+      const pct = Math.max(0, Math.min(100, Number(u.progress.percent) || 0));
+      const fill = document.getElementById('updateDlFill');
+      if (fill) fill.style.width = pct + '%';
+      const lbl = document.getElementById('updatePctLabel');
+      if (lbl) lbl.textContent = pct + '%';
+      const sub = document.getElementById('updateDlSize');
+      if (sub) sub.textContent = (u.progress.total > 0 ? fmtMb(u.progress.received) + ' / ' + fmtMb(u.progress.total) : fmtMb(u.progress.received)) + ' · 关闭弹窗不中断下载';
+      const now = Date.now();
+      if (now - lastCardSync > 1200) { lastCardSync = now; refreshCard(); }
+    }
+    function startDownload() {
+      if (u.downloading || !u.latest) return;
+      const kindAsset = u.kind === 'android' ? 'apk' : (u.isPortable ? 'portable' : 'setup');
+      const asset = findAssetObj(kindAsset);
+      if (!asset || !asset.url) { toast('未找到对应的安装包附件，请改用浏览器下载'); return; }
+      u.downloading = true;
+      u.downloadError = '';
+      u.downloadedPath = '';
+      u.installHint = '';
+      u.progress = { percent: 0, received: 0, total: Number(asset.size || 0) };
+      renderModalBody();
+      refreshCard();
+      if (u.kind === 'desktop') {
+        Promise.resolve(window.desktopSync.downloadUpdate({ url: asset.url, size: Number(asset.size || 0) })).then((res) => {
+          u.downloading = false;
+          if (res && res.ok) {
+            u.downloadedPath = String(res.path || '');
+            u.downloadedTag = u.latest.tagName;
+            u.progress = { percent: 100, received: Number(res.size || asset.size || 0), total: Number(res.size || asset.size || 0) };
+            toast('更新包已下载完成，可以一键安装了');
+          } else {
+            u.downloadError = (res && res.error) || '下载失败，请检查网络后重试';
+          }
+          renderModalBody();
+          refreshCard();
+        }).catch((e) => {
+          u.downloading = false;
+          u.downloadError = '下载失败：' + (e && e.message ? e.message : String(e));
+          renderModalBody();
+          refreshCard();
+        });
+      } else {
+        window.__beantiApkDownloadCallback = onApkEvent;
+        try {
+          window.AndroidApp.downloadApk(asset.url, u.latest.tagName || '', String(Number(asset.size || 0)));
+        } catch (e) {
+          u.downloading = false;
+          u.downloadError = '无法启动应用内下载：' + (e && e.message ? e.message : String(e));
+          renderModalBody();
+          refreshCard();
+        }
+      }
+    }
+    function onApkEvent(raw) {
+      let p;
+      try { p = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
+      if (!p || !p.state) return;
+      if (p.state === 'progress') {
+        u.downloading = true;
+        u.progress = { percent: Number(p.percent) || 0, received: Number(p.received) || 0, total: Number(p.total) || 0 };
+        syncProgressDom();
+      } else if (p.state === 'done') {
+        u.downloading = false;
+        u.downloadError = '';
+        u.downloadedPath = String(p.fileName || '');
+        u.downloadedTag = (u.latest && u.latest.tagName) || '';
+        u.progress.percent = 100;
+        renderModalBody();
+        refreshCard();
+        toast('APK 已下载完成，点击「立即安装更新」即可');
+      } else if (p.state === 'error') {
+        u.downloading = false;
+        u.downloadError = String(p.error || '下载失败，请重试');
+        renderModalBody();
+        refreshCard();
+      } else if (p.state === 'need-permission') {
+        u.installHint = '请在打开的系统设置页中允许背题助手「安装未知应用」，返回本软件后会自动继续安装。';
+        renderModalBody();
+      } else if (p.state === 'installing') {
+        u.installHint = '已调起系统安装界面，点击「安装」即可完成覆盖更新。';
+        renderModalBody();
+      } else if (p.state === 'missing') {
+        u.downloadedPath = '';
+        u.downloadedTag = '';
+        u.downloadError = '本地安装包已失效，请重新下载。';
+        renderModalBody();
+      }
+    }
+    function applyDesktop() {
+      if (!isDownloadReady()) { toast('请先下载更新包'); return; }
+      Promise.resolve(window.desktopSync.applyUpdate()).then((res) => {
+        if (res && res.ok) {
+          u.installHint = '正在关闭软件并自动安装更新，稍后会自动重新打开…';
+          renderModalBody();
+        } else {
+          u.downloadError = (res && res.error) || '启动安装失败';
+          renderModalBody();
+          toast(u.downloadError);
+        }
+      }).catch((e) => {
+        u.downloadError = '启动安装失败：' + (e && e.message ? e.message : String(e));
+        renderModalBody();
+      });
+    }
+    function installAndroid() {
+      if (!u.downloadedPath) { toast('请先下载更新包'); return; }
+      try { window.AndroidApp.installApk(u.downloadedPath); }
+      catch (e) { toast('调起安装失败：' + e.message); }
+    }
+
     return {
       cardHtml,
       open(manual) { openModalUi(); if (!u.checking) runCheck(manual !== false); },
       retry() { runCheck(true); },
       openUrl,
+      startDownload,
+      applyDesktop,
+      installAndroid,
       ignore(tag) {
         if (tag) save('updateIgnoreTag', tag);
         closeModal();
@@ -678,12 +858,20 @@
       },
       init() {
         if (u.kind === 'android') {
+          window.__beantiApkDownloadCallback = onApkEvent;
           try {
             const info = JSON.parse(window.AndroidApp.getAppInfo() || '{}');
             u.currentVersion = String(info.versionName || '').replace(/^v/i, '');
           } catch (e) { /* ignore */ }
           this._afterVersion();
         } else {
+          if (typeof window.desktopSync.onUpdateProgress === 'function') {
+            window.desktopSync.onUpdateProgress((p) => {
+              if (!p) return;
+              u.progress = { percent: Number(p.percent) || 0, received: Number(p.received) || 0, total: Number(p.total) || 0 };
+              syncProgressDom();
+            });
+          }
           Promise.resolve(window.desktopSync.getAppInfo()).then((info) => {
             u.currentVersion = String((info && info.version) || '').replace(/^v/i, '');
             u.isPortable = !!(info && info.isPortable);
@@ -1257,6 +1445,12 @@
       if (appUpdater) appUpdater.retry();
     } else if (act === 'open-update-url') {
       if (appUpdater) appUpdater.openUrl(el.dataset.url || '');
+    } else if (act === 'start-update-download') {
+      if (appUpdater) appUpdater.startDownload();
+    } else if (act === 'apply-update') {
+      if (appUpdater) appUpdater.applyDesktop();
+    } else if (act === 'install-apk') {
+      if (appUpdater) appUpdater.installAndroid();
     } else if (act === 'ignore-update-version') {
       if (appUpdater) appUpdater.ignore(el.dataset.tag || '');
     } else if (act === 'close-modal') {
