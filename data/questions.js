@@ -490,7 +490,7 @@ window.QUESTION_BANKS = {
       "type": "blank",
       "category": "名词解释",
       "stem": "<p>ML teaches a machine how to make inferences and decisions based on past experience.</p>",
-      "answer": "<p>It identifies patterns and analyses past data to infer the meaning of these data points to reach a possible conclusion without having to involve human experience. This automation to reach conclusion by evaluating data saves a human time for businesses and help them make a better decision.</p>",
+      "answer": "<p>It identifies patterns and analyses past data to infer the meaning of these data points to reach a possible conclusion without having to involve human experience. This automation to reach conclusion by evaluating data saves a human time for businesses and helps them make a better decision.</p>",
       "key": true,
       "courseId": "english",
       "keyLabel": "必考",
