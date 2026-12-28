@@ -269,7 +269,8 @@
     fontScale: load('fontScale', 1),
     theme: load('theme', 'light'),
     courseDone: load('courseDone', {}),
-    finishedOpen: load('finishedOpen', false)
+    finishedOpen: load('finishedOpen', false),
+    finishedColOpen: load('finishedColOpen', false)
   };
 
   /* ---------- helpers ---------- */
@@ -468,9 +469,31 @@
       </div>
       <div class="nav-group">
         <div class="nav-label">专题专栏</div>
-        ${keyColumnKeys().map((k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
-          state.view === 'key' && (state.keyCol || 'culture') === k,
-          'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item')).join('')}
+        ${(() => {
+          const allKeys = keyColumnKeys();
+          const activeCols = allKeys.filter((k) => !isCourseFinished(KEY_COLUMNS[k].courseId));
+          const finishedCols = allKeys.filter((k) => isCourseFinished(KEY_COLUMNS[k].courseId));
+          const colBtn = (k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
+            state.view === 'key' && (state.keyCol || 'culture') === k,
+            'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item');
+          const finishedRows = finishedCols.map((k) => {
+            const col = KEY_COLUMNS[k];
+            return `<div class="finished-row">
+              <button class="nav-item finished-item ${state.view === 'key' && (state.keyCol || 'culture') === k ? 'active' : ''}" data-act="nav" data-view="key" data-col="${esc(k)}">
+                <span class="ico">${svg('star')}</span><span class="txt">${esc(col.label)}</span>
+                <span class="nav-count">${col.ids.length}</span>
+              </button>
+              <button type="button" class="finished-unfinish" data-act="unfinish-course" data-course="${esc(col.courseId)}" title="将《${esc(col.courseName)}》连同题库一起移回未考" aria-label="恢复《${esc(col.courseName)}》">${svg('refresh')}</button>
+            </div>`;
+          }).join('');
+          return activeCols.map(colBtn).join('') + (finishedCols.length ? `
+        <button type="button" class="finished-toggle ${state.finishedColOpen ? 'open' : ''}" data-act="toggle-finished-col" aria-expanded="${state.finishedColOpen ? 'true' : 'false'}">
+          <span class="ico">${svg('star')}</span><span class="txt">已考完专栏</span>
+          <span class="nav-count">${finishedCols.length}</span>
+          <span class="finished-chev">${svg('chev')}</span>
+        </button>
+        ${state.finishedColOpen ? `<div class="finished-list">${finishedRows}</div>` : ''}` : '');
+        })()}
       </div>
       <div id="sidebarUpdateBox">${appUpdater ? appUpdater.cardHtml() : ''}</div>
       <div class="sidebar-foot">
@@ -778,7 +801,15 @@
       <div class="course-grid">
         ${courseCards}
       </div>
-      ${keyColumnKeys().map(spotlightSectionHtml).join('')}`;
+      ${(() => {
+        const allKeys = keyColumnKeys();
+        const activeCols = allKeys.filter((k) => !isCourseFinished(KEY_COLUMNS[k].courseId));
+        const finishedCols = allKeys.filter((k) => isCourseFinished(KEY_COLUMNS[k].courseId));
+        return activeCols.map(spotlightSectionHtml).join('') + (finishedCols.length ? `
+      <div class="section-head"><h2>已考完专栏</h2><span>对应科目已考完，专栏默认收起</span><span class="spacer"></span>
+        <button type="button" class="btn btn-sm" data-act="toggle-finished-col">${state.finishedColOpen ? '收起专栏' : '展开复习（' + finishedCols.length + '）'}</button></div>
+      ${state.finishedColOpen ? finishedCols.map(spotlightSectionHtml).join('') : ''}` : '');
+      })()}`;
   }
   function spotlightSectionHtml(colKey) {
     const col = KEY_COLUMNS[colKey];
@@ -861,7 +892,7 @@
         <h1 class="page-title">${esc(col.title)}</h1>
         <p class="page-desc">${esc(col.desc)}</p>
       </div>
-      ${toolbarHtml(tabs, [], shown.length)}
+      ${toolbarHtml(tabs, [], shown.length, { id: col.courseId, name: col.courseName })}
       <div class="question-list">${shown.length ? pg.items.map((q) => qcardHtml(q)).join('') + pagerHtml(pg) : emptyHtml('没有匹配的题目', '清除筛选条件后再试试。')}</div>`;
   }
 
@@ -1082,6 +1113,11 @@
       state.finishedOpen = !state.finishedOpen;
       save('finishedOpen', state.finishedOpen);
       renderSidebar();
+    } else if (act === 'toggle-finished-col') {
+      state.finishedColOpen = !state.finishedColOpen;
+      save('finishedColOpen', state.finishedColOpen);
+      if (state.view === 'dashboard') render();
+      else renderSidebar();
     } else if (act === 'unfinish-course' && el.dataset.course) {
       const cid = el.dataset.course;
       setCourseFinished(cid, false);
