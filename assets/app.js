@@ -31,29 +31,6 @@
         'ai-app-06': ['应用 06', 'ID3 决策树与过拟合']
       }
     },
-    culture: {
-      courseId: 'culture', courseName: '产业前沿与企业文化', label: '企业文化 · 必考与重点',
-      title: '企业文化重点题', eyebrow: '产业前沿与企业文化 · 必考与重点专栏', tag: '★ 重点题目',
-      sectionTitle: '企业文化 · 必考与重点专栏',
-      sectionSub: '必考 01 / 04 / 07 / 10 · 02 / 03 背一个 · 另重点 13 / 16 / 19 / 22 / 25',
-      spotTitle: '企业文化重点 11 题',
-      spotDesc: '第 01、04、07、10 题必考；第 02、03 题背一个；第 13、16、19、22、25 题为重点。题卡分别带「必考」「背一个」「重点题目」标记，点下面任意一块可直达。',
-      desc: '《产业前沿与企业文化》考前重点：第 01、04、07、10 题必考；第 02、03 题背一个；第 13、16、19、22、25 题重点掌握（共 11 题）。',
-      ids: ['cw-01', 'cw-02', 'cw-03', 'cw-04', 'cw-07', 'cw-10', 'cw-13', 'cw-16', 'cw-19', 'cw-22', 'cw-25'],
-      hints: {
-        'cw-01': ['01', '新能源电池 · 产业化路径'],
-        'cw-02': ['02', '工业软件 · 卡脖子突破'],
-        'cw-03': ['03', '低空经济 · 无人机与 eVTOL'],
-        'cw-04': ['04', '互联网企业 · 文化重塑'],
-        'cw-07': ['07', '瑞幸造假 · 文化诊断'],
-        'cw-10': ['10', '制造企业 · ESG 与利益相关者'],
-        'cw-13': ['13', '家电并购 · 跨文化管理'],
-        'cw-16': ['16', '未来产业 · 文化创新'],
-        'cw-19': ['19', '智能制造 · 转型文化'],
-        'cw-22': ['22', '医疗 AI · 负责任创新'],
-        'cw-25': ['25', '运动服饰 · 供应链伦理']
-      }
-    },
     english: {
       courseId: 'english', courseName: '专业英语', label: '专业英语 · 必考题',
       title: '专业英语必考题', eyebrow: '专业英语 · 必考题专栏', tag: '★ 必考',
@@ -192,10 +169,15 @@
       return ia - ib;
     });
   }
+  function defaultKeyCol() {
+    const keys = keyColumnKeys();
+    const active = keys.find((k) => !isCourseFinished(KEY_COLUMNS[k].courseId));
+    return active || keys[0] || '';
+  }
   function keyColumnOf(q) {
     return Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].ids.indexOf(q.id) >= 0) ||
       Object.keys(KEY_COLUMNS).find((k) => KEY_COLUMNS[k].courseId === q.courseId) ||
-      (q.key && q.courseId === 'culture' ? 'culture' : null);
+      null;
   }
   const TYPES = {
     single: { label: '单选题', short: '单选' },
@@ -253,7 +235,7 @@
     view: 'dashboard',
     courseId: null,
     wrongCourse: 'all',
-    keyCol: 'culture',
+    keyCol: '',
     type: 'all',
     category: 'all',
     query: '',
@@ -270,8 +252,10 @@
     theme: load('theme', 'light'),
     courseDone: load('courseDone', {}),
     finishedOpen: load('finishedOpen', false),
-    finishedColOpen: load('finishedColOpen', false)
+    finishedColOpen: false,
+    dashFinishedOpen: false
   };
+  state.keyCol = defaultKeyCol();
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -414,7 +398,7 @@
   /* ---------- rendering: shell ---------- */
   function titleFor() {
     if (state.view === 'dashboard') return '总览';
-    if (state.view === 'key') return (KEY_COLUMNS[state.keyCol] || KEY_COLUMNS.culture).label;
+    if (state.view === 'key') { const col = KEY_COLUMNS[state.keyCol] || KEY_COLUMNS[defaultKeyCol()]; return col ? col.label : '专题专栏'; }
     if (state.view === 'wrong') return '错题本';
     if (state.view === 'course') return courseName(state.courseId);
     return '背题助手';
@@ -474,12 +458,12 @@
           const activeCols = allKeys.filter((k) => !isCourseFinished(KEY_COLUMNS[k].courseId));
           const finishedCols = allKeys.filter((k) => isCourseFinished(KEY_COLUMNS[k].courseId));
           const colBtn = (k) => navItem('key', 'star', KEY_COLUMNS[k].label, KEY_COLUMNS[k].ids.length,
-            state.view === 'key' && (state.keyCol || 'culture') === k,
+            state.view === 'key' && (state.keyCol || defaultKeyCol()) === k,
             'data-col="' + k + '" title="' + esc(KEY_COLUMNS[k].eyebrow) + '专栏"', 'key-item');
           const finishedRows = finishedCols.map((k) => {
             const col = KEY_COLUMNS[k];
             return `<div class="finished-row">
-              <button class="nav-item finished-item ${state.view === 'key' && (state.keyCol || 'culture') === k ? 'active' : ''}" data-act="nav" data-view="key" data-col="${esc(k)}">
+              <button class="nav-item finished-item ${state.view === 'key' && (state.keyCol || defaultKeyCol()) === k ? 'active' : ''}" data-act="nav" data-view="key" data-col="${esc(k)}">
                 <span class="ico">${svg('star')}</span><span class="txt">${esc(col.label)}</span>
                 <span class="nav-count">${col.ids.length}</span>
               </button>
@@ -903,7 +887,7 @@
   /* ---------- hash routing ---------- */
   function hashFor() {
     if (state.view === 'course') return '#/course/' + encodeURIComponent(state.courseId || 'all') + '/' + state.type;
-    if (state.view === 'key') return '#/key/' + (state.keyCol || 'culture') + '/' + state.type;
+    if (state.view === 'key') return '#/key/' + (state.keyCol || defaultKeyCol()) + '/' + state.type;
     if (state.view === 'wrong') return '#/wrong/' + (state.wrongCourse && state.wrongCourse !== 'all' ? encodeURIComponent(state.wrongCourse) + '/' : '') + state.type;
     return '#/';
   }
@@ -917,7 +901,7 @@
     if (parts[0] === 'course') return { view: 'course', courseId: parts[1] || 'all', type: TYPES[parts[2]] ? parts[2] : 'all' };
     if (parts[0] === 'key') {
       if (KEY_COLUMNS[parts[1]]) return { view: 'key', keyCol: parts[1], type: TYPES[parts[2]] ? parts[2] : 'all' };
-      return { view: 'key', keyCol: 'culture', type: TYPES[parts[1]] ? parts[1] : 'all' };
+      return { view: 'key', keyCol: defaultKeyCol(), type: TYPES[parts[1]] ? parts[1] : 'all' };
     }
     if (parts[0] === 'wrong') {
       if (!parts[1] || TYPES[parts[1]]) return { view: 'wrong', wrongCourse: 'all', type: TYPES[parts[1]] ? parts[1] : 'all' };
@@ -951,7 +935,19 @@
     const mastered = qs.filter((q) => state.mastered.has(q.id)).length;
     const hour = new Date().getHours();
     const hello = hour < 11 ? '早上好' : (hour < 18 ? '下午好' : '晚上好');
-    const courseCards = allCourses().map((co) => {
+    // 首页课程卡片同样按考试时间排序，未考在前、已考完自动收纳折叠
+    const examOrder = {};
+    EXAMS.forEach((ex, i) => { if (ex.courseId && examOrder[ex.courseId] === undefined) examOrder[ex.courseId] = i; });
+    const courseList = allCourses().slice().sort((a, b) => {
+      const ia = examOrder[a.id], ib = examOrder[b.id];
+      if (ia === undefined && ib === undefined) return 0;
+      if (ia === undefined) return 1;
+      if (ib === undefined) return -1;
+      return ia - ib;
+    });
+    const activeCourses = courseList.filter((co) => !isCourseFinished(co.id));
+    const finishedCourses = courseList.filter((co) => isCourseFinished(co.id));
+    const courseCardHtml = (co) => {
       const keyN = qs.filter((q) => q.courseId === co.id && isKey(q)).length;
       return `
       <button class="course-card" data-act="nav" data-view="course" data-course="${esc(co.id)}">
@@ -960,12 +956,22 @@
         <div class="course-name">${esc(co.name)}</div>
         <div class="course-desc">${esc(co.desc)}</div>
         <div class="course-meta"><span class="tag">${co.count} 道题</span>
-          ${isCourseFinished(co.id) ? '<span class="tag done-tag">已考完</span>' : ''}
           ${Object.keys(TYPES).filter((t) => qs.some((q) => q.courseId === co.id && q.type === t)).map((t) => `<span class="tag">${TYPES[t].short}</span>`).join('')}
           ${keyN ? `<span class="tag" style="color:var(--amber)">★ 重点 ${keyN}</span>` : ''}
         </div>
       </button>`;
-    }).join('');
+    };
+    const finishedRows = finishedCourses.map((co) => `
+      <div class="dash-finished-card">
+        <div class="dash-finished-info">
+          <div class="dash-finished-name">${esc(co.name)}</div>
+          <div class="dash-finished-meta">${co.count} 道题 · 已考完自动收纳</div>
+        </div>
+        <div class="dash-finished-acts">
+          <button type="button" class="btn btn-sm" data-act="nav" data-view="course" data-course="${esc(co.id)}">进入复习</button>
+          <button type="button" class="btn btn-sm" data-act="unfinish-course" data-course="${esc(co.id)}" title="恢复为未考科目，显示在首页与侧栏课程题库">移回未考</button>
+        </div>
+      </div>`).join('');
     return `
       <div class="hero">
         <div class="hero-text">
@@ -974,7 +980,6 @@
           <p class="hero-sub">按课程与题型进入题库，点击选项或卡片即可作答、显隐答案；做错的题一键收进错题本，学习记录可随时导出备份。</p>
           <div class="row">
             <button class="btn btn-primary" data-act="nav" data-view="course" data-course="culture" data-type="all">进入企业文化题库 ${svg('book')}</button>
-            <button class="btn btn-amber" data-act="nav" data-view="key">${svg('star')} 只看企业文化重点题</button>
           </div>
         </div>
         <div class="hero-art">${svg('cup')}</div>
@@ -985,18 +990,22 @@
         ${statCard('red', 'alert', state.wrong.size, '错题待复习')}
         ${statCard('amber', 'star', ALL_KEY_IDS.length, '重点标记题')}
       </div>
-      <div class="section-head"><h2>课程题库</h2><span>已收录 ${allCourses().length} 门，可持续添加</span><span class="spacer"></span></div>
+      <div class="section-head"><h2>课程题库</h2><span>显示未考 ${activeCourses.length} 门${finishedCourses.length ? ' · 已考完 ' + finishedCourses.length + ' 门已自动收起' : ''}</span><span class="spacer"></span></div>
       <div class="course-grid">
-        ${courseCards}
+        ${activeCourses.length ? activeCourses.map(courseCardHtml).join('') : '<div class="empty-state" style="grid-column:1/-1"><div class="empty-title">未考科目已全部收入下方「已考完」</div><div class="empty-desc">可展开下方折叠区继续复习，或将科目移回未考。</div></div>'}
       </div>
+      ${finishedCourses.length ? `<div class="dash-finished">
+        <button type="button" class="finished-toggle dash-finished-toggle ${state.dashFinishedOpen ? 'open' : ''}" data-act="toggle-dash-finished" aria-expanded="${state.dashFinishedOpen ? 'true' : 'false'}">
+          <span class="ico">${svg('archive')}</span><span class="txt">已考完科目（自动收纳，不影响进入刷题）</span>
+          <span class="nav-count">${finishedCourses.length}</span>
+          <span class="finished-chev">${svg('chev')}</span>
+        </button>
+        ${state.dashFinishedOpen ? `<div class="dash-finished-list">${finishedRows}</div>` : ''}
+      </div>` : ''}
       ${(() => {
         const allKeys = keyColumnKeys();
         const activeCols = allKeys.filter((k) => !isCourseFinished(KEY_COLUMNS[k].courseId));
-        const finishedCols = allKeys.filter((k) => isCourseFinished(KEY_COLUMNS[k].courseId));
-        return activeCols.map(spotlightSectionHtml).join('') + (finishedCols.length ? `
-      <div class="section-head"><h2>已考完专栏</h2><span>对应科目已考完，专栏默认收起</span><span class="spacer"></span>
-        <button type="button" class="btn btn-sm" data-act="toggle-finished-col">${state.finishedColOpen ? '收起专栏' : '展开复习（' + finishedCols.length + '）'}</button></div>
-      ${state.finishedColOpen ? finishedCols.map(spotlightSectionHtml).join('') : ''}` : '');
+        return activeCols.map(spotlightSectionHtml).join('');
       })()}`;
   }
   function spotlightSectionHtml(colKey) {
@@ -1068,7 +1077,8 @@
   }
 
   function renderKey() {
-    const col = KEY_COLUMNS[state.keyCol] || KEY_COLUMNS.culture;
+    const col = KEY_COLUMNS[state.keyCol] || KEY_COLUMNS[defaultKeyCol()];
+    if (!col) return '';
     const list = col.ids.map(getQ).filter(Boolean);
     const shown = filterQuestions(list, { ignoreCategory: true });
     const pg = paginate(shown);
@@ -1260,7 +1270,7 @@
       navigate(el.dataset.view, {
         courseId: el.dataset.course || (el.dataset.view === 'course' ? state.courseId : null),
         type: el.dataset.type || 'all',
-        keyCol: el.dataset.col || state.keyCol || 'culture'
+        keyCol: el.dataset.col || state.keyCol || defaultKeyCol()
       });
     } else if (act === 'set-type') {
       state.type = el.dataset.type;
@@ -1297,6 +1307,9 @@
         const list = document.querySelector('.question-list');
         if (list) window.scrollTo({ top: Math.max(0, list.getBoundingClientRect().top + window.scrollY - 150), behavior: 'smooth' });
       }
+    } else if (act === 'toggle-dash-finished') {
+      state.dashFinishedOpen = !state.dashFinishedOpen;
+      render();
     } else if (act === 'toggle-finished') {
       state.finishedOpen = !state.finishedOpen;
       save('finishedOpen', state.finishedOpen);
@@ -1408,8 +1421,9 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('题目已复制')).catch(() => toast('复制失败，请手动选择'));
       else toast('当前浏览器不支持一键复制');
     } else if (act === 'goto-q' && id) {
-      const colKey = el.dataset.col || 'culture';
-      const col = KEY_COLUMNS[colKey] || KEY_COLUMNS.culture;
+      const colKey = el.dataset.col || defaultKeyCol();
+      const col = KEY_COLUMNS[colKey] || KEY_COLUMNS[defaultKeyCol()];
+      if (!col) return;
       const idx = col.ids.indexOf(id);
       const page = idx >= 0 ? Math.floor(idx / pageSize()) + 1 : 1;
       navigate('key', { keyCol: colKey, page });
@@ -1753,7 +1767,7 @@
   render();
   if (appUpdater) appUpdater.init();
 
-  /* ---------- 考试结束自动收起（只刷新侧栏，绝不打断正在作答的主区域） ---------- */
+  /* ---------- 考试结束自动收起（只刷新侧栏，首页除外——首页停留时同步收纳已考学科，绝不打断正在作答的主区域） ---------- */
   let lastFinishedIds = new Set(allCourses().filter((co) => isCourseFinished(co.id)).map((co) => co.id));
   function checkAutoFold() {
     const nowFinished = allCourses().filter((co) => isCourseFinished(co.id));
@@ -1761,10 +1775,11 @@
     if (sig === Array.from(lastFinishedIds).sort().join(',')) return;
     const newlyDone = nowFinished.filter((co) => !lastFinishedIds.has(co.id));
     lastFinishedIds = new Set(nowFinished.map((co) => co.id));
-    renderSidebar();
+    if (state.view === 'dashboard') render();
+    else renderSidebar();
     if (newlyDone.length) {
       const names = newlyDone.map((co) => '《' + co.name + '》').join('、');
-      toast(names + '已收入侧栏「已考完」');
+      toast(names + '已自动收入「已考完」');
     }
   }
   setInterval(checkAutoFold, 15000);
