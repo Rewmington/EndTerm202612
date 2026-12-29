@@ -1,6 +1,6 @@
 {
   "name": "beanti-desktop",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "背题助手 Windows 离线桌面版（含坚果云 WebDAV 同步）",
   "main": "main.js",
   "author": "Beanti",
@@ -17,7 +17,7 @@
     "appId": "com.beanti.tiku",
     "productName": "背题助手",
     "directories": {
-      "output": "release-1.1.7"
+      "output": "release-1.1.8"
     },
     "files": [
       "main.js",
